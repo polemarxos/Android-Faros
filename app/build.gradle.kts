@@ -61,7 +61,11 @@ android {
             it.systemProperty("screenshots", project.hasProperty("screenshots").toString())
             it.systemProperty("live", project.hasProperty("live").toString())
             it.systemProperty("outDir", rootProject.projectDir.absolutePath)
-            System.getenv("ROBOLECTRIC_REPO")?.let { repo -> it.systemProperty("robolectric.defaultRepositoryUrl", repo) }
+            // Maven Central sometimes answers 429 to CI machines: Robolectric's Android jars come from Google's mirror of it.
+            val repo = System.getenv("ROBOLECTRIC_REPO") ?: "https://maven-central.storage-download.googleapis.com/maven2/"
+            it.systemProperty("robolectric.defaultRepositoryUrl", repo)
+            it.systemProperty("robolectric.dependency.repo.url", repo)
+            it.systemProperty("robolectric.dependency.repo.id", "google-maven-central-mirror")
         }
     }
 }
