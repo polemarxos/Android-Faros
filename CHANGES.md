@@ -1,0 +1,16 @@
+# Changes
+
+## 1.0.0
+- Pharmacies tab: open and on-duty pharmacies nearest first, with today's hours and whether each one is open, on duty or closed right now
+- Hospitals tab: Ministry of Health duties (Athens, Thessaloniki, Patra, Argolida, Heraklion, Ioannina, Larisa), clinic filter, and the nearest hospitals and health centres everywhere else
+- Phone and Navigation (Google Maps) buttons under every pharmacy and hospital
+- Map: pharmacies, hospitals, earthquakes, fires and weather warnings
+- Earthquake alerts from the magnitude and distance you choose, with an "I'm OK" button
+- Alerts for new fires near you (NASA satellites) and the Civil Protection fire-risk map
+- EMY weather warnings for your area: rain and floods, snow and frost, heatwave, strong winds
+- SOS: 112, 166, 199, 100, 108 and the Poison Centre with one tap
+- "I'm OK" SMS with your location to the people you choose
+- Preparedness guide and emergency-kit checklist
+- Home Screen widget: nearest open pharmacy and latest earthquake
+- Greek and English, light and dark theme, Material You colours
+- Updates itself from GitHub Releases

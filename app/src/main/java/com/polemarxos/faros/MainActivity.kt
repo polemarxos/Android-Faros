@@ -1,0 +1,322 @@
+package com.polemarxos.faros
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.ContactsContract
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
+import androidx.lifecycle.lifecycleScope
+import com.polemarxos.faros.data.Area
+import com.polemarxos.faros.data.Contact
+import com.polemarxos.faros.data.Prefs
+import com.polemarxos.faros.data.Repo
+import com.polemarxos.faros.net.Sources
+import com.polemarxos.faros.ui.Actions
+import com.polemarxos.faros.ui.AppScreen
+import com.polemarxos.faros.ui.FarosTheme
+import com.polemarxos.faros.ui.Layer
+import com.polemarxos.faros.ui.MapFocus
+import com.polemarxos.faros.ui.Status
+import com.polemarxos.faros.ui.Tab
+import com.polemarxos.faros.ui.Texts
+import com.polemarxos.faros.ui.UpdateState
+import com.polemarxos.faros.ui.UpdateUi
+import com.polemarxos.faros.update.Updater
+import com.polemarxos.faros.widget.FarosWidget
+import com.polemarxos.faros.work.CheckWorker
+import com.polemarxos.faros.work.Checker
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity(), Actions {
+
+    private var tab by mutableStateOf(Tab.PHARMACIES)
+    private var focus by mutableStateOf<MapFocus?>(null)
+    private var status by mutableStateOf(Status())
+    private var now by mutableLongStateOf(System.currentTimeMillis())
+    private val snackbar = SnackbarHostState()
+    private var loadJob: Job? = null
+    private var imOkAfterPick = false
+
+    private val locationLauncher = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { refresh() }
+    private val notifLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+        refreshStatus()
+        askLocationFirstTime()
+    }
+    private val contactLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
+        val uri = r.data?.data ?: return@registerForActivityResult
+        runCatching {
+            contentResolver.query(
+                uri, arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null,
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    val name = c.getString(0).orEmpty()
+                    val number = c.getString(1).orEmpty().replace(" ", "").replace("-", "")
+                    if (number.isNotBlank()) Prefs.update { s -> s.copy(contacts = (s.contacts + Contact(name.ifBlank { number }, number)).distinctBy { it.number }) }
+                }
+            }
+        }
+        if (imOkAfterPick) { imOkAfterPick = false; if (Prefs.current().contacts.isNotEmpty()) imOk() }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        UpdateUi.onDownload = { downloadUpdate(it) }
+        savedInstanceState?.getString("tab")?.let { t -> runCatching { tab = Tab.valueOf(t) } }
+
+        setContent {
+            val settings by Prefs.settings.collectAsState()
+            val data by Repo.data.collectAsState()
+            LaunchedEffect(Unit) {
+                while (true) { delay(30_000); now = System.currentTimeMillis() }
+            }
+            FarosTheme(settings.theme, settings.dynamicColor) {
+                AppScreen(tab, { tab = it }, data, settings, status, this, now, focus, snackbar)
+            }
+        }
+        CheckWorker.schedule(this)
+        refreshStatus()
+        if (savedInstanceState == null) firstAsk()
+        refresh()
+        handle(intent)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("tab", tab.name)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        now = System.currentTimeMillis()
+        refreshStatus()
+        val d = Repo.data.value
+        // Coming back after a while: refresh the lists.
+        if (System.currentTimeMillis() - d.pharmacies.time > 10 * 60_000 && loadJob?.isActive != true && d.pharmacies.time > 0) refresh()
+    }
+
+    private fun handle(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_SHOW -> {
+                val layer = when (intent.getStringExtra(EXTRA_TARGET)) {
+                    TARGET_QUAKE -> Layer.QUAKES
+                    TARGET_FIRE -> Layer.FIRES
+                    TARGET_WEATHER -> Layer.WEATHER
+                    else -> Layer.PHARMACIES
+                }
+                val zoom = when (layer) { Layer.WEATHER -> 6.5; Layer.QUAKES -> 8.5; else -> 11.0 }
+                showOnMap(MapFocus(layer, intent.getDoubleExtra(EXTRA_LAT, 38.4), intent.getDoubleExtra(EXTRA_LON, 23.8), zoom))
+            }
+            ACTION_IM_OK -> imOk()
+            ACTION_PHARMACIES -> tab = Tab.PHARMACIES
+            else -> return
+        }
+        intent.action = null
+    }
+
+    private fun refreshStatus() {
+        status = Status(
+            notifications = Build.VERSION.SDK_INT < 33 ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED,
+            language = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-'),
+            version = BuildConfig.VERSION_NAME,
+            xiaomi = Build.MANUFACTURER.equals("Xiaomi", true) || Build.BRAND.equals("Redmi", true) || Build.BRAND.equals("POCO", true),
+        )
+    }
+
+    /** First start: notifications first (the alerts are the point), then location. */
+    private fun firstAsk() {
+        if (Build.VERSION.SDK_INT >= 33 && !status.notifications) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else askLocationFirstTime()
+    }
+
+    private fun askLocationFirstTime() {
+        if (!Repo.hasLocation(this)) askLocation()
+    }
+
+    // ---------------- Actions ----------------
+
+    override fun refresh() {
+        loadJob?.cancel()
+        loadJob = lifecycleScope.launch {
+            val greek = Texts.isGreek(this@MainActivity)
+            val hazards = listOf(
+                launch { Repo.refreshQuakes() },
+                launch { Repo.refreshWarnings(greek) },
+                launch { Repo.refreshFires() },
+            )
+            val loc = Repo.locate(this@MainActivity)
+            launch { Repo.refreshHospitals(this@MainActivity, loc) }
+            launch {
+                hazards.forEach { it.join() }
+                val d = Repo.data.value
+                runCatching {
+                    Checker.run(
+                        this@MainActivity,
+                        d.quakes.items.takeIf { !d.quakes.error },
+                        d.fires.items.takeIf { !d.fires.error },
+                        d.warnings.items.takeIf { !d.warnings.error },
+                    )
+                }
+                FarosWidget.updateAll(this@MainActivity)
+            }
+            Repo.refreshPharmacies(this@MainActivity, loc)
+            FarosWidget.updateAll(this@MainActivity)
+        }
+    }
+
+    override fun askLocation() {
+        locationLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+    }
+
+    override fun call(number: String) {
+        openSafely(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + number.filter { it.isDigit() || it == '+' })))
+    }
+
+    override fun navigate(lat: Double, lon: Double, label: String) {
+        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$lat,$lon")).setPackage("com.google.android.apps.maps")
+        if (!openSafely(nav)) openSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$lat,$lon")))
+    }
+
+    override fun navigateTo(address: String) {
+        val q = Uri.encode(address)
+        val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$q")).setPackage("com.google.android.apps.maps")
+        if (!openSafely(nav)) openSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$q")))
+    }
+
+    override fun showOnMap(focus: MapFocus) {
+        this.focus = focus
+        tab = Tab.MAP
+    }
+
+    override suspend fun searchAreas(query: String): List<Area> = Sources.searchAreas(query)
+
+    override fun addArea(area: Area) {
+        Prefs.update { it.copy(areas = (it.areas + area).distinctBy { a -> a.slug }) }
+        lifecycleScope.launch { Repo.refreshPharmacies(this@MainActivity, Repo.data.value.loc) }
+    }
+
+    override fun removeArea(area: Area) {
+        Prefs.update { it.copy(areas = it.areas.filter { a -> a.slug != area.slug }) }
+        lifecycleScope.launch { Repo.refreshPharmacies(this@MainActivity, Repo.data.value.loc) }
+    }
+
+    override fun imOk() {
+        val s = Prefs.current()
+        if (s.contacts.isEmpty()) {
+            Toast.makeText(this, R.string.no_contacts, Toast.LENGTH_LONG).show()
+            imOkAfterPick = true
+            pickContact()
+            return
+        }
+        val loc = Repo.data.value.loc ?: s.last
+        val body = getString(R.string.im_ok_sms) + (loc?.let { "\n" + getString(R.string.im_ok_where, Texts.mapsLink(it.lat, it.lon)) } ?: "")
+        val sms = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + s.contacts.joinToString(";") { it.number })).putExtra("sms_body", body)
+        if (!openSafely(sms)) {
+            openSafely(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, body), getString(R.string.im_ok)))
+        }
+    }
+
+    override fun pickContact() {
+        try {
+            contactLauncher.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.no_contacts_app, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 && !status.notifications) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else openSafely(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+    }
+
+    override fun openUrl(url: String) {
+        openSafely(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+    }
+
+    override fun setLanguage(tag: String) {
+        AppCompatDelegate.setApplicationLocales(if (tag.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(tag))
+    }
+
+    override fun openBatterySettings() {
+        val xiaomi = Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"))
+        if (!openSafely(xiaomi)) openSafely(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+
+    override fun checkUpdate() {
+        UpdateUi.state = UpdateState.Checking
+        lifecycleScope.launch {
+            UpdateUi.state = try {
+                Updater.check()?.let { UpdateState.Available(it) } ?: UpdateState.UpToDate
+            } catch (e: Exception) {
+                UpdateState.Failed(e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    private fun downloadUpdate(release: Updater.Release) {
+        if (!Updater.canInstall(this)) {
+            openSafely(Updater.allowInstallIntent(this))
+            return
+        }
+        UpdateUi.state = UpdateState.Downloading(0f)
+        lifecycleScope.launch {
+            try {
+                val apk = Updater.download(this@MainActivity, release) { UpdateUi.state = UpdateState.Downloading(it) }
+                UpdateUi.state = null
+                Updater.install(this@MainActivity, apk)
+            } catch (e: Exception) {
+                UpdateUi.state = UpdateState.Failed(e.message ?: e.javaClass.simpleName)
+            }
+        }
+    }
+
+    override fun openGitHub() {
+        openSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/${Updater.REPO}")))
+    }
+
+    private fun openSafely(intent: Intent): Boolean = try {
+        startActivity(intent)
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+    companion object {
+        const val ACTION_SHOW = "com.polemarxos.faros.SHOW"
+        const val ACTION_IM_OK = "com.polemarxos.faros.IM_OK"
+        const val ACTION_PHARMACIES = "com.polemarxos.faros.PHARMACIES"
+        const val EXTRA_TARGET = "target"
+        const val EXTRA_LAT = "lat"
+        const val EXTRA_LON = "lon"
+        const val TARGET_QUAKE = "quake"
+        const val TARGET_FIRE = "fire"
+        const val TARGET_WEATHER = "weather"
+    }
+}

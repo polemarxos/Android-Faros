@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">Faros</string>
+    <string name="widget_desc">Nearest open pharmacy and the latest earthquake</string>
+
+    <!-- tabs & bar -->
+    <string name="tab_pharmacies">Pharmacies</string>
+    <string name="tab_hospitals">Hospitals</string>
+    <string name="tab_map">Map</string>
+    <string name="tab_alerts">Alerts</string>
+    <string name="settings">Settings</string>
+    <string name="refresh">Refresh</string>
+    <string name="back">Back</string>
+    <string name="sos">SOS</string>
+
+    <!-- common -->
+    <string name="phone">Phone</string>
+    <string name="navigate">Navigate</string>
+    <string name="map">Map</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="add">Add</string>
+    <string name="remove">Remove</string>
+    <string name="retry">Retry</string>
+    <string name="allow">Allow</string>
+    <string name="send">Send</string>
+    <string name="all">All</string>
+    <string name="less">Show less</string>
+    <string name="name">Name</string>
+    <string name="my_location">My location</string>
+    <string name="load_failed">Could not load the latest data. Check your connection.</string>
+    <string name="loc_needed">Allow location to see the nearest places and alerts near you.</string>
+    <string name="loc_unavailable">Your location is not available right now. Turn on location and try again.</string>
+    <string name="from_you">%1$s from you</string>
+    <string name="depth_km">depth %1$d km</string>
+    <string name="place_from">%1$s %2$s of %3$s</string>
+    <string name="near_town">Area of %1$s</string>
+    <string name="period">%1$s → %2$s</string>
+    <string name="osm_credit" translatable="false">© OpenStreetMap</string>
+
+    <!-- directions -->
+    <string name="dir_n">N</string>
+    <string name="dir_ne">NE</string>
+    <string name="dir_e">E</string>
+    <string name="dir_se">SE</string>
+    <string name="dir_s">S</string>
+    <string name="dir_sw">SW</string>
+    <string name="dir_w">W</string>
+    <string name="dir_nw">NW</string>
+
+    <!-- pharmacies -->
+    <string name="area_auto">My area</string>
+    <string name="area_add">Add area</string>
+    <string name="area_hint">Area, e.g. Kolonaki</string>
+    <string name="area_auto_switch">Find my area automatically</string>
+    <string name="area_auto_sub">Uses your location to pick the area of the pharmacy list</string>
+    <string name="open_now">Open now</string>
+    <string name="all_today">All today</string>
+    <string name="no_area">Allow location or add an area to see the pharmacies.</string>
+    <string name="none_open">No pharmacy of these areas is open right now. Tap “All today” or add a nearby area.</string>
+    <string name="no_pharmacies">No pharmacies found for these areas today.</string>
+    <string name="duty_now_until">On duty now · until %1$s</string>
+    <string name="open_until">Open now · until %1$s</string>
+    <string name="closed_opens">Closed now · opens %1$s</string>
+    <string name="closed_now">Closed now</string>
+    <string name="kind_duty">On duty</string>
+    <string name="kind_extended">Extended hours</string>
+    <string name="kind_open">Opening hours</string>
+    <string name="hours_line">%1$s: %2$s</string>
+    <string name="source_pharmacies">Source: local pharmacists\' associations via vrisko.gr. Call before you go.</string>
+
+    <!-- hospitals -->
+    <string name="on_duty_now">On duty now</string>
+    <string name="clinic_any">Any clinic</string>
+    <plurals name="more_clinics">
+        <item quantity="one">+%1$d more clinic</item>
+        <item quantity="other">+%1$d more clinics</item>
+    </plurals>
+    <string name="duty_not_now">On duty today %1$s</string>
+    <string name="duty_not_today">Not on duty today</string>
+    <string name="duty_unknown">No duty schedule published – call first</string>
+    <string name="private_clinic">Private clinic</string>
+    <string name="no_duty_data">Duty lists are published for Athens, Thessaloniki, Patra, Argolida, Heraklion, Ioannina and Larisa. Elsewhere the nearest hospital or health centre is shown.</string>
+    <string name="no_hospitals">No hospitals found.</string>
+    <string name="source_hospitals">Duties: Ministry of Health (via vrisko.gr). Places: OpenStreetMap. For an emergency call 166 or 112.</string>
+
+    <!-- alerts -->
+    <string name="weather">Weather</string>
+    <string name="quakes">Earthquakes</string>
+    <string name="fires">Fires</string>
+    <string name="prepare">Be ready</string>
+    <string name="your_area">Your warning area: %1$s</string>
+    <string name="no_warnings">No weather warnings for Greece right now.</string>
+    <string name="active_now">In force now</string>
+    <string name="source_weather">Source: Hellenic National Meteorological Service (EMY) via MeteoAlarm.</string>
+    <string name="level_yellow">Yellow</string>
+    <string name="level_orange">Orange</string>
+    <string name="level_red">Red</string>
+    <string name="hz_rain">Heavy rain</string>
+    <string name="hz_flood">Flood</string>
+    <string name="hz_thunder">Thunderstorms</string>
+    <string name="hz_snow">Snow / ice</string>
+    <string name="hz_wind">Strong winds</string>
+    <string name="hz_heat">Heatwave</string>
+    <string name="hz_cold">Low temperatures</string>
+    <string name="hz_fog">Fog</string>
+    <string name="hz_fire">Forest fire danger</string>
+    <string name="hz_coast">Coastal event</string>
+    <string name="hz_other">Weather warning</string>
+    <string name="quake_alert_info">You get an alert for earthquakes of magnitude %1$s or more within %2$s. Change it in Settings.</string>
+    <string name="all_greece">all of Greece</string>
+    <string name="no_quakes">No earthquakes in the last days.</string>
+    <string name="source_quakes">Source: EMSC (with the Geodynamic Institute of the National Observatory of Athens). Magnitudes may be revised.</string>
+    <string name="fire_risk_map">Fire risk map</string>
+    <string name="fires_on_map">Fires on the map</string>
+    <string name="fire_info">Fire spots seen by satellites in the last 24 hours. You get an alert for new ones within %1$d km.</string>
+    <string name="no_fires">No active fires seen in Greece in the last 24 hours.</string>
+    <string name="fire_seen">Seen %1$s</string>
+    <plurals name="spots">
+        <item quantity="one">%1$d spot</item>
+        <item quantity="other">%1$d spots</item>
+    </plurals>
+    <string name="just_now">just now</string>
+    <plurals name="ago_min">
+        <item quantity="one">%1$d min ago</item>
+        <item quantity="other">%1$d min ago</item>
+    </plurals>
+    <plurals name="ago_hour">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="ago_day">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <plurals name="fires_count">
+        <item quantity="one">%1$d fire spot (24 h)</item>
+        <item quantity="other">%1$d fire spots (24 h)</item>
+    </plurals>
+    <string name="source_fires">Source: NASA FIRMS (VIIRS / MODIS satellites). A spot can also be a factory or a controlled burn.</string>
+    <string name="fire_risk_for">Civil Protection forecast for %1$s</string>
+    <string name="fire_risk_legend">1 low · 2 moderate · 3 high · 4 very high · 5 state of alert</string>
+    <string name="fire_risk_none">No map right now. The Civil Protection publishes it every day in the fire season (May – October).</string>
+    <string name="open_site">Open site</string>
+
+    <!-- I'm OK / guide / SOS -->
+    <string name="im_ok">I\'m OK</string>
+    <string name="im_ok_send">Send “I\'m OK”</string>
+    <string name="im_ok_text">One tap writes an SMS with your location to the people you choose. You only press Send.</string>
+    <string name="im_ok_sms">I\'m OK.</string>
+    <string name="im_ok_where">My location: %1$s</string>
+    <string name="im_ok_contacts">“I\'m OK” contacts</string>
+    <string name="no_contacts">Add the people who should get your “I\'m OK” message.</string>
+    <string name="no_contacts_app">No contacts app found</string>
+    <string name="add_contact">From contacts</string>
+    <string name="add_number">Add number</string>
+    <string name="guide">Preparedness guide</string>
+    <string name="guide_text">What to do in an earthquake, fire, flood, snow or heatwave, and an emergency kit checklist.</string>
+    <string name="open_guide">Open guide</string>
+    <string name="numbers">Emergency numbers</string>
+    <string name="sos_title">Emergency</string>
+    <string name="call_112">Call 112</string>
+    <string name="n112">European emergency number (any danger)</string>
+    <string name="n166">EKAB – ambulance</string>
+    <string name="n199">Fire Service</string>
+    <string name="n100">Police</string>
+    <string name="n108">Coast Guard</string>
+    <string name="npoison">Poison Centre</string>
+
+    <string name="g_quake">Earthquake</string>
+    <string name="g_fire">Forest fire</string>
+    <string name="g_flood">Flood</string>
+    <string name="g_snow">Snow and frost</string>
+    <string name="g_heat">Heatwave</string>
+    <string name="g_kit">Emergency kit</string>
+    <string name="g_kit_done" tools:ignore="PluralsCandidate">Ready: %1$d of %2$d</string>
+    <string name="source_guide">Based on the advice of the General Secretariat for Civil Protection (civilprotection.gov.gr).</string>
+    <string-array name="g_quake">
+        <item>During the shaking: Drop, Cover, Hold on – under a sturdy table, away from windows and shelves.</item>
+        <item>Do not run outside or use the stairs or the lift while it shakes.</item>
+        <item>Outdoors: stay in an open space, away from buildings, trees and power lines.</item>
+        <item>In a car: stop safely away from bridges and buildings and stay inside.</item>
+        <item>After it stops: turn off gas and electricity, leave calmly with shoes on and go to your area\'s assembly point.</item>
+        <item>Expect aftershocks. Use the phone only for emergencies – send “I\'m OK” by SMS.</item>
+    </string-array>
+    <string-array name="g_fire">
+        <item>If you see a fire, call 199 or 112 at once and say exactly where it is.</item>
+        <item>Follow the 112 messages and the authorities. If you are told to leave, leave early and by the route they give.</item>
+        <item>Close windows, doors and shutters. Take inside anything that burns easily and wet the area around the house.</item>
+        <item>Do not drive into smoke. If you are trapped, find an area without vegetation or go into the sea.</item>
+        <item>Cover nose and mouth with a wet cloth and wear cotton or wool clothes.</item>
+    </string-array>
+    <string-array name="g_flood">
+        <item>Never cross a flooded road or stream, on foot or by car. Moving water 30 cm deep can carry a car away.</item>
+        <item>Go to higher floors. Do not go down to basements or underground garages.</item>
+        <item>Stay away from rivers, streams and slopes that may slide.</item>
+        <item>Turn off electricity if water comes into the house.</item>
+        <item>Follow the 112 messages and the EMY warnings.</item>
+    </string-array>
+    <string-array name="g_snow">
+        <item>Travel only if you must, with snow chains and a full tank. Tell someone your route.</item>
+        <item>Keep a blanket, water, food and a torch in the car.</item>
+        <item>Never use a brazier, a grill or a heater without ventilation indoors – danger of carbon monoxide.</item>
+        <item>Protect water pipes from frost and check on elderly neighbours.</item>
+    </string-array>
+    <string-array name="g_heat">
+        <item>Stay indoors or in the shade from 12:00 to 17:00. Look for air-conditioned public spaces.</item>
+        <item>Drink plenty of water even if you are not thirsty. Avoid alcohol and heavy meals.</item>
+        <item>Wear light, loose clothes and a hat. Never leave children or pets in a parked car.</item>
+        <item>Check on the elderly and people living alone. Call 166 for dizziness, confusion or high body temperature.</item>
+    </string-array>
+    <string-array name="g_kit">
+        <item>Water: 4 litres per person per day, for 3 days</item>
+        <item>Food that keeps (tins, rusks, nuts) and a can opener</item>
+        <item>Torch and spare batteries</item>
+        <item>Battery radio</item>
+        <item>First-aid kit and your medicines</item>
+        <item>Copies of IDs and important papers in a waterproof bag</item>
+        <item>Cash</item>
+        <item>Power bank and charging cable</item>
+        <item>Whistle</item>
+        <item>Blanket and warm clothes</item>
+        <item>Masks and wet wipes</item>
+        <item>List of important phone numbers on paper</item>
+    </string-array>
+
+    <!-- notifications -->
+    <string name="ch_quakes">Earthquakes</string>
+    <string name="ch_fires">Fires near you</string>
+    <string name="ch_weather">Weather warnings</string>
+    <string name="n_quake_title">Earthquake %1$s · %2$s</string>
+    <string name="n_fire_text">%1$s %2$s of you · %3$s</string>
+    <string name="n_fire_note">Seen by satellite. Call 199 if you see fire, and follow the 112 messages.</string>
+    <string name="n_warning_title">%1$s warning: %2$s · %3$s</string>
+    <plurals name="n_fire_title">
+        <item quantity="one">New fire near you</item>
+        <item quantity="other">%1$d new fires near you</item>
+    </plurals>
+
+    <!-- settings -->
+    <string name="quake_alerts">Earthquake alerts</string>
+    <string name="min_mag">From magnitude %1$s and up</string>
+    <string name="quake_radius">Distance from you</string>
+    <string name="im_ok_prompt">“I\'m OK” button in the alert</string>
+    <string name="im_ok_prompt_sub">When the earthquake was close enough to be felt where you are</string>
+    <string name="fire_alerts">Fire alerts</string>
+    <string name="fire_alerts_sub">New fire spots near your last location</string>
+    <string name="fire_radius">Distance from you</string>
+    <string name="weather_alerts">EMY weather warnings</string>
+    <string name="weather_alerts_sub">For the warning area you are in</string>
+    <string name="min_level">From level</string>
+    <string name="alert_flood">Rain, storms and floods</string>
+    <string name="alert_snow">Snow, ice and frost</string>
+    <string name="alert_heat">Heatwave</string>
+    <string name="alert_wind">Strong winds</string>
+    <string name="extra_regions">Also watch these areas</string>
+    <string name="extra_regions_none">Only the area you are in</string>
+    <string name="places">Pharmacies and hospitals</string>
+    <string name="show_private">Show private clinics</string>
+    <string name="show_private_sub">Besides public hospitals and health centres</string>
+    <string name="notif_off">Notifications are off, so you will not get alerts.</string>
+    <string name="look">Look</string>
+    <string name="theme">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="dynamic_color">Material You colours</string>
+    <string name="language">Language</string>
+    <string name="xiaomi_title">Xiaomi / Redmi / POCO: allow Autostart</string>
+    <string name="xiaomi_text">So that the alerts are checked while the app is closed. Tap to open the setting.</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="sources_all">Data: vrisko.gr (pharmacies, hospital duties of the Ministry of Health), EMSC (earthquakes), NASA FIRMS (fires), EMY via MeteoAlarm (warnings), Civil Protection (fire risk map), OpenStreetMap (map, hospitals). Checks run every 15 minutes.</string>
+    <string name="disclaimer">Faros helps you find information quickly; it does not replace the official 112 messages. In danger, call 112.</string>
+
+    <!-- widget -->
+    <string name="w_no_pharmacy">No open pharmacy found</string>
+    <string name="w_open_app">Open Faros to refresh</string>
+    <string name="w_no_quake">No earthquake ≥ 3 in 3 days</string>
+
+    <!-- updates -->
+    <string name="check_updates">Check for updates</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="up_to_date">You have the latest version.</string>
+    <string name="update_text">A new version is ready to install.</string>
+    <string name="downloading">Downloading…</string>
+    <string name="update_failed">Update failed: %1$s</string>
+    <string name="update">Update</string>
+    <string name="later">Later</string>
+</resources>

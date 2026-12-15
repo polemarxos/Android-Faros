@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_desc">Το πλησιέστερο ανοιχτό φαρμακείο και ο τελευταίος σεισμός</string>
+
+    <string name="tab_pharmacies">Φαρμακεία</string>
+    <string name="tab_hospitals">Νοσοκομεία</string>
+    <string name="tab_map">Χάρτης</string>
+    <string name="tab_alerts">Κίνδυνοι</string>
+    <string name="settings">Ρυθμίσεις</string>
+    <string name="refresh">Ανανέωση</string>
+    <string name="back">Πίσω</string>
+    <string name="sos">SOS</string>
+
+    <string name="phone">Τηλέφωνο</string>
+    <string name="navigate">Πλοήγηση</string>
+    <string name="map">Χάρτης</string>
+    <string name="close">Κλείσιμο</string>
+    <string name="cancel">Άκυρο</string>
+    <string name="add">Προσθήκη</string>
+    <string name="remove">Αφαίρεση</string>
+    <string name="retry">Ξανά</string>
+    <string name="allow">Άδεια</string>
+    <string name="send">Αποστολή</string>
+    <string name="all">Όλα</string>
+    <string name="less">Λιγότερα</string>
+    <string name="name">Όνομα</string>
+    <string name="my_location">Η θέση μου</string>
+    <string name="load_failed">Δεν φορτώθηκαν τα πιο πρόσφατα στοιχεία. Ελέγξτε τη σύνδεση.</string>
+    <string name="loc_needed">Επιτρέψτε την τοποθεσία για να δείτε τα πιο κοντινά σημεία και τους κινδύνους γύρω σας.</string>
+    <string name="loc_unavailable">Η τοποθεσία σας δεν είναι διαθέσιμη τώρα. Ανοίξτε την τοποθεσία και δοκιμάστε ξανά.</string>
+    <string name="from_you">%1$s από εσάς</string>
+    <string name="depth_km">βάθος %1$d km</string>
+    <string name="place_from">%1$s %2$s από %3$s</string>
+    <string name="near_town">Περιοχή: %1$s</string>
+    <string name="period">%1$s → %2$s</string>
+
+    <string name="dir_n">Β</string>
+    <string name="dir_ne">ΒΑ</string>
+    <string name="dir_e">Α</string>
+    <string name="dir_se">ΝΑ</string>
+    <string name="dir_s">Ν</string>
+    <string name="dir_sw">ΝΔ</string>
+    <string name="dir_w">Δ</string>
+    <string name="dir_nw">ΒΔ</string>
+
+    <string name="area_auto">Η περιοχή μου</string>
+    <string name="area_add">Προσθήκη περιοχής</string>
+    <string name="area_hint">Περιοχή, π.χ. Κολωνάκι</string>
+    <string name="area_auto_switch">Αυτόματη εύρεση περιοχής</string>
+    <string name="area_auto_sub">Χρησιμοποιεί την τοποθεσία σας για να διαλέξει την περιοχή της λίστας φαρμακείων</string>
+    <string name="open_now">Ανοιχτά τώρα</string>
+    <string name="all_today">Όλα σήμερα</string>
+    <string name="no_area">Επιτρέψτε την τοποθεσία ή προσθέστε μια περιοχή για να δείτε τα φαρμακεία.</string>
+    <string name="none_open">Κανένα φαρμακείο αυτών των περιοχών δεν είναι ανοιχτό τώρα. Πατήστε «Όλα σήμερα» ή προσθέστε μια κοντινή περιοχή.</string>
+    <string name="no_pharmacies">Δεν βρέθηκαν φαρμακεία για αυτές τις περιοχές σήμερα.</string>
+    <string name="duty_now_until">Εφημερεύει τώρα · έως %1$s</string>
+    <string name="open_until">Ανοιχτό τώρα · έως %1$s</string>
+    <string name="closed_opens">Κλειστό τώρα · ανοίγει %1$s</string>
+    <string name="closed_now">Κλειστό τώρα</string>
+    <string name="kind_duty">Εφημερία</string>
+    <string name="kind_extended">Διευρυμένο ωράριο</string>
+    <string name="kind_open">Ωράριο</string>
+    <string name="hours_line">%1$s: %2$s</string>
+    <string name="source_pharmacies">Πηγή: κατά τόπους Φαρμακευτικοί Σύλλογοι μέσω vrisko.gr. Καλέστε πριν πάτε.</string>
+
+    <string name="on_duty_now">Εφημερεύουν τώρα</string>
+    <string name="clinic_any">Όλες οι κλινικές</string>
+    <plurals name="more_clinics">
+        <item quantity="one">+%1$d ακόμα κλινική</item>
+        <item quantity="other">+%1$d ακόμα κλινικές</item>
+    </plurals>
+    <string name="duty_not_now">Εφημερεύει σήμερα %1$s</string>
+    <string name="duty_not_today">Δεν εφημερεύει σήμερα</string>
+    <string name="duty_unknown">Χωρίς πρόγραμμα εφημεριών – καλέστε πρώτα</string>
+    <string name="private_clinic">Ιδιωτική κλινική</string>
+    <string name="no_duty_data">Πρόγραμμα εφημεριών δημοσιεύεται για Αθήνα, Θεσσαλονίκη, Πάτρα, Αργολίδα, Ηράκλειο, Ιωάννινα και Λάρισα. Αλλού δείχνουμε το πιο κοντινό νοσοκομείο ή κέντρο υγείας.</string>
+    <string name="no_hospitals">Δεν βρέθηκαν νοσοκομεία.</string>
+    <string name="source_hospitals">Εφημερίες: Υπουργείο Υγείας (μέσω vrisko.gr). Σημεία: OpenStreetMap. Σε επείγον καλέστε 166 ή 112.</string>
+
+    <string name="weather">Καιρός</string>
+    <string name="quakes">Σεισμοί</string>
+    <string name="fires">Φωτιές</string>
+    <string name="prepare">Ετοιμότητα</string>
+    <string name="your_area">Η περιοχή προειδοποιήσεών σας: %1$s</string>
+    <string name="no_warnings">Δεν υπάρχουν καιρικές προειδοποιήσεις για την Ελλάδα αυτή τη στιγμή.</string>
+    <string name="active_now">Ισχύει τώρα</string>
+    <string name="source_weather">Πηγή: Εθνική Μετεωρολογική Υπηρεσία (ΕΜΥ) μέσω MeteoAlarm.</string>
+    <string name="level_yellow">Κίτρινη</string>
+    <string name="level_orange">Πορτοκαλί</string>
+    <string name="level_red">Κόκκινη</string>
+    <string name="hz_rain">Έντονες βροχές</string>
+    <string name="hz_flood">Πλημμύρα</string>
+    <string name="hz_thunder">Καταιγίδες</string>
+    <string name="hz_snow">Χιόνι / παγετός</string>
+    <string name="hz_wind">Ισχυροί άνεμοι</string>
+    <string name="hz_heat">Καύσωνας</string>
+    <string name="hz_cold">Χαμηλές θερμοκρασίες</string>
+    <string name="hz_fog">Ομίχλη</string>
+    <string name="hz_fire">Κίνδυνος δασικής πυρκαγιάς</string>
+    <string name="hz_coast">Παράκτιο φαινόμενο</string>
+    <string name="hz_other">Καιρική προειδοποίηση</string>
+    <string name="quake_alert_info">Θα λαμβάνετε ειδοποίηση για σεισμούς από %1$s Ρίχτερ και πάνω, σε απόσταση %2$s. Αλλάζει από τις Ρυθμίσεις.</string>
+    <string name="all_greece">όλη την Ελλάδα</string>
+    <string name="no_quakes">Δεν υπάρχουν σεισμοί τις τελευταίες ημέρες.</string>
+    <string name="source_quakes">Πηγή: EMSC (με το Γεωδυναμικό Ινστιτούτο του Αστεροσκοπείου Αθηνών). Τα μεγέθη μπορεί να αναθεωρηθούν.</string>
+    <string name="fire_risk_map">Χάρτης κινδύνου πυρκαγιάς</string>
+    <string name="fires_on_map">Φωτιές στον χάρτη</string>
+    <string name="fire_info">Εστίες φωτιάς που είδαν οι δορυφόροι τις τελευταίες 24 ώρες. Ειδοποίηση για νέες σε απόσταση έως %1$d km.</string>
+    <string name="no_fires">Δεν εντοπίστηκαν ενεργές φωτιές στην Ελλάδα τις τελευταίες 24 ώρες.</string>
+    <string name="fire_seen">Εντοπίστηκε %1$s</string>
+    <plurals name="spots">
+        <item quantity="one">%1$d εστία</item>
+        <item quantity="other">%1$d εστίες</item>
+    </plurals>
+    <string name="just_now">μόλις τώρα</string>
+    <plurals name="ago_min">
+        <item quantity="one">πριν από %1$d λεπτό</item>
+        <item quantity="other">πριν από %1$d λεπτά</item>
+    </plurals>
+    <plurals name="ago_hour">
+        <item quantity="one">πριν από %1$d ώρα</item>
+        <item quantity="other">πριν από %1$d ώρες</item>
+    </plurals>
+    <plurals name="ago_day">
+        <item quantity="one">πριν από %1$d ημέρα</item>
+        <item quantity="other">πριν από %1$d ημέρες</item>
+    </plurals>
+    <plurals name="fires_count">
+        <item quantity="one">%1$d εστία φωτιάς (24 ώρες)</item>
+        <item quantity="other">%1$d εστίες φωτιάς (24 ώρες)</item>
+    </plurals>
+    <string name="source_fires">Πηγή: NASA FIRMS (δορυφόροι VIIRS / MODIS). Μια εστία μπορεί να είναι και εργοστάσιο ή ελεγχόμενη καύση.</string>
+    <string name="fire_risk_for">Πρόβλεψη Πολιτικής Προστασίας για %1$s</string>
+    <string name="fire_risk_legend">1 χαμηλός · 2 μέσος · 3 υψηλός · 4 πολύ υψηλός · 5 κατάσταση συναγερμού</string>
+    <string name="fire_risk_none">Δεν υπάρχει χάρτης αυτή τη στιγμή. Η Πολιτική Προστασία τον εκδίδει καθημερινά την αντιπυρική περίοδο (Μάιος – Οκτώβριος).</string>
+    <string name="open_site">Άνοιγμα ιστότοπου</string>
+
+    <string name="im_ok">Είμαι καλά</string>
+    <string name="im_ok_send">Στείλε «Είμαι καλά»</string>
+    <string name="im_ok_text">Με ένα πάτημα γράφεται SMS με τη θέση σας προς τα άτομα που επιλέγετε. Εσείς πατάτε μόνο Αποστολή.</string>
+    <string name="im_ok_sms">Είμαι καλά.</string>
+    <string name="im_ok_where">Η θέση μου: %1$s</string>
+    <string name="im_ok_contacts">Επαφές για «Είμαι καλά»</string>
+    <string name="no_contacts">Προσθέστε τα άτομα που θα λαμβάνουν το μήνυμα «Είμαι καλά».</string>
+    <string name="no_contacts_app">Δεν βρέθηκε εφαρμογή επαφών</string>
+    <string name="add_contact">Από τις επαφές</string>
+    <string name="add_number">Προσθήκη αριθμού</string>
+    <string name="guide">Οδηγός ετοιμότητας</string>
+    <string name="guide_text">Τι κάνουμε σε σεισμό, πυρκαγιά, πλημμύρα, χιόνι ή καύσωνα, και λίστα για το σακίδιο έκτακτης ανάγκης.</string>
+    <string name="open_guide">Άνοιγμα οδηγού</string>
+    <string name="numbers">Τηλέφωνα έκτακτης ανάγκης</string>
+    <string name="sos_title">Έκτακτη ανάγκη</string>
+    <string name="call_112">Κλήση 112</string>
+    <string name="n112">Ευρωπαϊκός αριθμός έκτακτης ανάγκης (κάθε κίνδυνος)</string>
+    <string name="n166">ΕΚΑΒ – ασθενοφόρο</string>
+    <string name="n199">Πυροσβεστική</string>
+    <string name="n100">Αστυνομία</string>
+    <string name="n108">Λιμενικό</string>
+    <string name="npoison">Κέντρο Δηλητηριάσεων</string>
+
+    <string name="g_quake">Σεισμός</string>
+    <string name="g_fire">Δασική πυρκαγιά</string>
+    <string name="g_flood">Πλημμύρα</string>
+    <string name="g_snow">Χιόνι και παγετός</string>
+    <string name="g_heat">Καύσωνας</string>
+    <string name="g_kit">Σακίδιο έκτακτης ανάγκης</string>
+    <string name="g_kit_done">Έτοιμα %1$d από %2$d</string>
+    <string name="source_guide">Με βάση τις οδηγίες της Γενικής Γραμματείας Πολιτικής Προστασίας (civilprotection.gov.gr).</string>
+    <string-array name="g_quake">
+        <item>Κατά τη δόνηση: Σκύψε – Κάλυψε – Κρατήσου, κάτω από γερό τραπέζι, μακριά από τζάμια και ράφια.</item>
+        <item>Μη βγαίνετε τρέχοντας έξω και μη χρησιμοποιείτε σκάλες ή ασανσέρ όσο κουνάει.</item>
+        <item>Έξω: μείνετε σε ανοιχτό χώρο, μακριά από κτίρια, δέντρα και καλώδια.</item>
+        <item>Στο αυτοκίνητο: σταματήστε με ασφάλεια μακριά από γέφυρες και κτίρια και μείνετε μέσα.</item>
+        <item>Μόλις σταματήσει: κλείστε γκάζι και ρεύμα, βγείτε ήρεμα με παπούτσια και πηγαίνετε στον χώρο καταφυγής της περιοχής σας.</item>
+        <item>Περιμένετε μετασεισμούς. Τηλέφωνο μόνο για επείγοντα – στείλτε «Είμαι καλά» με SMS.</item>
+    </string-array>
+    <string-array name="g_fire">
+        <item>Αν δείτε φωτιά, καλέστε αμέσως 199 ή 112 και πείτε ακριβώς πού είναι.</item>
+        <item>Ακολουθήστε τα μηνύματα του 112 και τις αρχές. Αν σας πουν να φύγετε, φύγετε νωρίς και από τον δρόμο που σας λένε.</item>
+        <item>Κλείστε παράθυρα, πόρτες και παντζούρια. Βάλτε μέσα ό,τι καίγεται εύκολα και βρέξτε γύρω από το σπίτι.</item>
+        <item>Μην οδηγείτε μέσα στον καπνό. Αν εγκλωβιστείτε, βρείτε χώρο χωρίς βλάστηση ή μπείτε στη θάλασσα.</item>
+        <item>Καλύψτε μύτη και στόμα με βρεγμένο πανί και φορέστε βαμβακερά ή μάλλινα ρούχα.</item>
+    </string-array>
+    <string-array name="g_flood">
+        <item>Ποτέ μη διασχίζετε πλημμυρισμένο δρόμο ή ρέμα, ούτε με τα πόδια ούτε με αυτοκίνητο. Νερό που κινείται με βάθος 30 εκατοστά μπορεί να παρασύρει αυτοκίνητο.</item>
+        <item>Ανεβείτε σε ψηλότερους ορόφους. Μην κατεβαίνετε σε υπόγεια ή υπόγεια γκαράζ.</item>
+        <item>Μείνετε μακριά από ποτάμια, ρέματα και πρανή που μπορεί να κατολισθήσουν.</item>
+        <item>Κλείστε το ρεύμα αν μπει νερό στο σπίτι.</item>
+        <item>Ακολουθήστε τα μηνύματα του 112 και τις προειδοποιήσεις της ΕΜΥ.</item>
+    </string-array>
+    <string-array name="g_snow">
+        <item>Μετακινηθείτε μόνο αν είναι ανάγκη, με αλυσίδες και γεμάτο ρεζερβουάρ. Πείτε σε κάποιον τη διαδρομή σας.</item>
+        <item>Έχετε στο αυτοκίνητο κουβέρτα, νερό, τροφή και φακό.</item>
+        <item>Ποτέ μαγκάλι, ψησταριά ή θερμάστρα χωρίς αερισμό μέσα στο σπίτι – κίνδυνος μονοξειδίου του άνθρακα.</item>
+        <item>Προστατέψτε τις σωληνώσεις από τον παγετό και ελέγξτε ηλικιωμένους γείτονες.</item>
+    </string-array>
+    <string-array name="g_heat">
+        <item>Μείνετε μέσα ή στη σκιά από 12:00 έως 17:00. Αναζητήστε κλιματιζόμενους δημόσιους χώρους.</item>
+        <item>Πίνετε πολύ νερό ακόμα κι αν δεν διψάτε. Αποφύγετε το αλκοόλ και τα βαριά γεύματα.</item>
+        <item>Φορέστε ελαφριά, φαρδιά ρούχα και καπέλο. Ποτέ παιδιά ή ζώα σε σταθμευμένο αυτοκίνητο.</item>
+        <item>Ελέγξτε ηλικιωμένους και όσους ζουν μόνοι. Καλέστε 166 για ζάλη, σύγχυση ή υψηλή θερμοκρασία σώματος.</item>
+    </string-array>
+    <string-array name="g_kit">
+        <item>Νερό: 4 λίτρα το άτομο την ημέρα, για 3 ημέρες</item>
+        <item>Τρόφιμα που διατηρούνται (κονσέρβες, φρυγανιές, ξηροί καρποί) και ανοιχτήρι</item>
+        <item>Φακός και εφεδρικές μπαταρίες</item>
+        <item>Ραδιόφωνο μπαταρίας</item>
+        <item>Φαρμακείο πρώτων βοηθειών και τα φάρμακά σας</item>
+        <item>Αντίγραφα ταυτοτήτων και σημαντικών εγγράφων σε αδιάβροχη θήκη</item>
+        <item>Μετρητά</item>
+        <item>Power bank και καλώδιο φόρτισης</item>
+        <item>Σφυρίχτρα</item>
+        <item>Κουβέρτα και ζεστά ρούχα</item>
+        <item>Μάσκες και υγρά μαντηλάκια</item>
+        <item>Λίστα με σημαντικά τηλέφωνα σε χαρτί</item>
+    </string-array>
+
+    <string name="ch_quakes">Σεισμοί</string>
+    <string name="ch_fires">Φωτιές κοντά σας</string>
+    <string name="ch_weather">Καιρικές προειδοποιήσεις</string>
+    <string name="n_quake_title">Σεισμός %1$s · %2$s</string>
+    <string name="n_fire_text">%1$s %2$s από εσάς · %3$s</string>
+    <string name="n_fire_note">Εντοπισμός από δορυφόρο. Καλέστε 199 αν δείτε φωτιά και ακολουθήστε τα μηνύματα του 112.</string>
+    <string name="n_warning_title">%1$s προειδοποίηση: %2$s · %3$s</string>
+    <plurals name="n_fire_title">
+        <item quantity="one">Νέα φωτιά κοντά σας</item>
+        <item quantity="other">%1$d νέες φωτιές κοντά σας</item>
+    </plurals>
+
+    <string name="quake_alerts">Ειδοποιήσεις σεισμών</string>
+    <string name="min_mag">Από %1$s Ρίχτερ και πάνω</string>
+    <string name="quake_radius">Απόσταση από εσάς</string>
+    <string name="im_ok_prompt">Κουμπί «Είμαι καλά» στην ειδοποίηση</string>
+    <string name="im_ok_prompt_sub">Όταν ο σεισμός ήταν αρκετά κοντά ώστε να έγινε αισθητός εκεί που είστε</string>
+    <string name="fire_alerts">Ειδοποιήσεις φωτιάς</string>
+    <string name="fire_alerts_sub">Νέες εστίες κοντά στην τελευταία σας θέση</string>
+    <string name="fire_radius">Απόσταση από εσάς</string>
+    <string name="weather_alerts">Προειδοποιήσεις ΕΜΥ</string>
+    <string name="weather_alerts_sub">Για την περιοχή προειδοποιήσεων όπου βρίσκεστε</string>
+    <string name="min_level">Από επίπεδο</string>
+    <string name="alert_flood">Βροχές, καταιγίδες και πλημμύρες</string>
+    <string name="alert_snow">Χιόνι, παγετός και κρύο</string>
+    <string name="alert_heat">Καύσωνας</string>
+    <string name="alert_wind">Ισχυροί άνεμοι</string>
+    <string name="extra_regions">Παρακολούθηση και άλλων περιοχών</string>
+    <string name="extra_regions_none">Μόνο η περιοχή όπου βρίσκεστε</string>
+    <string name="places">Φαρμακεία και νοσοκομεία</string>
+    <string name="show_private">Εμφάνιση ιδιωτικών κλινικών</string>
+    <string name="show_private_sub">Εκτός από δημόσια νοσοκομεία και κέντρα υγείας</string>
+    <string name="notif_off">Οι ειδοποιήσεις είναι κλειστές, οπότε δεν θα λαμβάνετε ειδοποιήσεις κινδύνου.</string>
+    <string name="look">Εμφάνιση</string>
+    <string name="theme">Θέμα</string>
+    <string name="theme_system">Συστήματος</string>
+    <string name="theme_light">Φωτεινό</string>
+    <string name="theme_dark">Σκοτεινό</string>
+    <string name="dynamic_color">Χρώματα Material You</string>
+    <string name="language">Γλώσσα</string>
+    <string name="xiaomi_title">Xiaomi / Redmi / POCO: επιτρέψτε την Αυτόματη έναρξη</string>
+    <string name="xiaomi_text">Για να ελέγχονται οι κίνδυνοι και με κλειστή την εφαρμογή. Πατήστε για να ανοίξει η ρύθμιση.</string>
+    <string name="about">Σχετικά</string>
+    <string name="version">Έκδοση %1$s</string>
+    <string name="sources_all">Δεδομένα: vrisko.gr (φαρμακεία, εφημερίες νοσοκομείων του Υπουργείου Υγείας), EMSC (σεισμοί), NASA FIRMS (φωτιές), ΕΜΥ μέσω MeteoAlarm (προειδοποιήσεις), Πολιτική Προστασία (χάρτης κινδύνου πυρκαγιάς), OpenStreetMap (χάρτης, νοσοκομεία). Έλεγχος κάθε 15 λεπτά.</string>
+    <string name="disclaimer">Το Faros σας βοηθά να βρείτε γρήγορα πληροφορίες· δεν αντικαθιστά τα επίσημα μηνύματα του 112. Σε κίνδυνο καλέστε 112.</string>
+
+    <string name="w_no_pharmacy">Δεν βρέθηκε ανοιχτό φαρμακείο</string>
+    <string name="w_open_app">Ανοίξτε το Faros για ανανέωση</string>
+    <string name="w_no_quake">Κανένας σεισμός ≥ 3 σε 3 ημέρες</string>
+
+    <string name="check_updates">Έλεγχος για ενημερώσεις</string>
+    <string name="update_available">Διαθέσιμη η έκδοση %1$s</string>
+    <string name="up_to_date">Έχετε την τελευταία έκδοση.</string>
+    <string name="update_text">Μια νέα έκδοση είναι έτοιμη για εγκατάσταση.</string>
+    <string name="downloading">Λήψη…</string>
+    <string name="update_failed">Η ενημέρωση απέτυχε: %1$s</string>
+    <string name="update">Ενημέρωση</string>
+    <string name="later">Αργότερα</string>
+</resources>

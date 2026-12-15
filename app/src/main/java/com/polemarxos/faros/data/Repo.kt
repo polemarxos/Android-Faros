@@ -1,0 +1,266 @@
+package com.polemarxos.faros.data
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Geocoder
+import android.location.Location
+import android.location.LocationManager
+import android.os.Build
+import androidx.core.content.ContextCompat
+import androidx.core.location.LocationManagerCompat
+import com.polemarxos.faros.net.Parsers
+import com.polemarxos.faros.net.Sources
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import java.text.Normalizer
+import java.util.Locale
+import java.util.concurrent.Executors
+import kotlin.coroutines.resume
+
+/** One list shown in the app: its items, whether it is loading and whether the last refresh failed. */
+data class Feed<T>(
+    val items: List<T> = emptyList(),
+    val loading: Boolean = false,
+    val error: Boolean = false,
+    val time: Long = 0L,
+) {
+    fun start() = copy(loading = true, error = false)
+    fun done(list: List<T>) = Feed(list, loading = false, error = false, time = System.currentTimeMillis())
+    fun failed() = copy(loading = false, error = true)
+}
+
+enum class LocState { NO_PERMISSION, SEARCHING, OK, UNAVAILABLE }
+
+data class AppData(
+    val loc: LatLon? = null,
+    val locState: LocState = LocState.NO_PERMISSION,
+    val autoArea: Area? = null,
+    val pharmacies: Feed<Pharmacy> = Feed(),
+    val hospitals: Feed<Hospital> = Feed(),
+    val dutyCities: List<String> = emptyList(),
+    val quakes: Feed<Quake> = Feed(),
+    val fires: Feed<Fire> = Feed(),
+    val warnings: Feed<Warning> = Feed(),
+)
+
+object Repo {
+    private val state = MutableStateFlow(AppData())
+    val data: StateFlow<AppData> = state
+
+    fun setForTest(d: AppData) { state.value = d }
+
+    private fun update(change: (AppData) -> AppData) = synchronized(this) { state.value = change(state.value) }
+
+    // ---------------- location ----------------
+
+    fun hasLocation(context: Context) =
+        ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+            ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    @SuppressLint("MissingPermission")
+    suspend fun locate(context: Context): LatLon? {
+        if (!hasLocation(context)) {
+            update { it.copy(locState = LocState.NO_PERMISSION, loc = it.loc ?: Prefs.current().last) }
+            return state.value.loc
+        }
+        update { it.copy(locState = LocState.SEARCHING) }
+        val lm = context.getSystemService(LocationManager::class.java)
+        val last = listOf(LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER)
+            .mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
+            .maxByOrNull { it.time }
+        // A fix from the last 10 minutes is good enough; otherwise ask for a fresh one (max 15 s).
+        val fresh = if (last != null && System.currentTimeMillis() - last.time < 10 * 60_000) last else withTimeoutOrNull(15_000) {
+            val provider = when {
+                lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
+                lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
+                else -> null
+            } ?: return@withTimeoutOrNull null
+            suspendCancellableCoroutine<Location?> { cont ->
+                val signal = androidx.core.os.CancellationSignal()
+                cont.invokeOnCancellation { signal.cancel() }
+                LocationManagerCompat.getCurrentLocation(lm, provider, signal, Executors.newSingleThreadExecutor()) { loc ->
+                    if (cont.isActive) cont.resume(loc)
+                }
+            }
+        } ?: last
+        return if (fresh != null) {
+            val ll = LatLon(fresh.latitude, fresh.longitude)
+            Prefs.setLast(ll.lat, ll.lon)
+            update { it.copy(loc = ll, locState = LocState.OK) }
+            ll
+        } else {
+            update { it.copy(locState = LocState.UNAVAILABLE, loc = it.loc ?: Prefs.current().last) }
+            state.value.loc
+        }
+    }
+
+    // ---------------- pharmacies ----------------
+
+    fun norm(s: String): String = Normalizer.normalize(s.lowercase(Locale.ROOT), Normalizer.Form.NFD)
+        .replace(Regex("\\p{Mn}+"), "").replace('ς', 'σ').trim()
+
+    /** Picks the vrisko.gr area of a place from what the geocoder says about it. */
+    suspend fun resolveArea(context: Context, loc: LatLon): Area? {
+        val names = withContext(Dispatchers.IO) { placeNames(context, loc) }
+        for (name in names) {
+            val found = runCatching { Sources.searchAreas(name) }.getOrNull().orEmpty()
+            if (found.isEmpty()) continue
+            val n = norm(name)
+            return found.firstOrNull { norm(it.region) == n || norm(it.name) == n }
+                ?: found.firstOrNull { norm(it.region).startsWith(n) || norm(it.name).startsWith(n) }
+                ?: found.firstOrNull { norm(it.name).contains(n) }
+                ?: continue
+        }
+        return null
+    }
+
+    @Suppress("DEPRECATION")
+    private fun placeNames(context: Context, loc: LatLon): List<String> {
+        if (!Geocoder.isPresent()) return emptyList()
+        val g = Geocoder(context, Locale.forLanguageTag("el-GR"))
+        val list = runCatching { g.getFromLocation(loc.lat, loc.lon, 3) }.getOrNull().orEmpty()
+        return list.flatMap { listOf(it.subLocality, it.locality, it.subAdminArea) }
+            .filterNotNull().map { it.trim() }.filter { it.length >= 3 }.distinct()
+    }
+
+    suspend fun refreshPharmacies(context: Context, loc: LatLon?) {
+        update { it.copy(pharmacies = it.pharmacies.start()) }
+        try {
+            val s = Prefs.current()
+            var auto = state.value.autoArea
+            if (s.autoArea && loc != null && (auto == null || autoFor == null || Geo.km(autoFor!!, loc.lat, loc.lon) > 1.5)) {
+                auto = resolveArea(context, loc)
+                autoFor = loc
+                update { it.copy(autoArea = auto) }
+            }
+            val areas = (listOfNotNull(auto.takeIf { s.autoArea }) + s.areas).distinctBy { it.slug }
+            if (areas.isEmpty()) {
+                update { it.copy(pharmacies = it.pharmacies.done(emptyList())) }
+                return
+            }
+            val lists = coroutineScope { areas.map { a -> async { runCatching { Sources.pharmacies(a) }.getOrNull() } }.awaitAll() }
+            if (lists.all { it == null }) throw java.io.IOException("no pharmacy data")
+            val all = lists.filterNotNull().flatten().distinctBy { it.id }
+                .map { p -> Cache.coords(p.id)?.let { c -> p.copy(lat = c.first, lon = c.second) } ?: p }
+            // Show the list at once; fetch missing coordinates in batches (open ones first) and update as they come.
+            update { it.copy(pharmacies = it.pharmacies.done(all).copy(loading = all.any { p -> p.lat == null && !p.id.startsWith("name:") })) }
+            val now = java.time.ZonedDateTime.now(ATHENS)
+            val missing = all.filter { it.lat == null && !it.id.startsWith("name:") }
+                .sortedBy { if (it.state(now) == OpenState.DUTY_NOW || it.state(now) == OpenState.OPEN_NOW) 0 else 1 }
+            var current = all
+            for (batch in missing.chunked(30)) {
+                val filled = fillCoords(batch).associateBy { it.id }
+                current = current.map { filled[it.id] ?: it }
+                val snapshot = current
+                update { it.copy(pharmacies = it.pharmacies.copy(items = snapshot)) }
+            }
+            Cache.savePharmacies(current)
+            update { it.copy(pharmacies = it.pharmacies.done(current)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            update { it.copy(pharmacies = it.pharmacies.failed()) }
+        }
+    }
+
+    private var autoFor: LatLon? = null
+
+    private suspend fun fillCoords(list: List<Pharmacy>): List<Pharmacy> = coroutineScope {
+        val gate = Semaphore(6)
+        val found = HashMap<String, Pair<Double, Double>>()
+        val out = list.map { p ->
+            async {
+                val c = Cache.coords(p.id) ?: gate.withPermit {
+                    runCatching { Sources.pharmacyCoordinates(p.id) }.getOrNull()?.also { synchronized(found) { found[p.id] = it } }
+                }
+                if (c != null) p.copy(lat = c.first, lon = c.second) else p
+            }
+        }.awaitAll()
+        Cache.putCoords(found)
+        out
+    }
+
+    // ---------------- hospitals ----------------
+
+    private var bundled: List<Hospital>? = null
+
+    fun bundledHospitals(context: Context): List<Hospital> = bundled ?: Parsers.hospitalList(
+        context.assets.open("hospitals.json").bufferedReader().use { it.readText() }
+    ).also { bundled = it }
+
+    /** Joins the bundled list with the Ministry duty lists. */
+    fun mergeHospitals(base: List<Hospital>, duties: List<Hospital>, covered: List<Sources.DutyCity>): List<Hospital> {
+        val used = HashSet<Hospital>()
+        val merged = duties.map { d ->
+            base.filter { it !in used && Geo.km(it.lat, it.lon, d.lat, d.lon) < 1.2 }
+                .minByOrNull { Geo.km(it.lat, it.lon, d.lat, d.lon) }
+                ?.let { used += it; d.copy(phone = d.phone.ifBlank { it.phone }, private = false) } ?: d
+        }
+        val rest = (base - used).map { h ->
+            if (covered.any { it.covers(h.lat, h.lon) } && !h.private) h.copy(dutyKnown = true) else h
+        }
+        return merged + rest
+    }
+
+    suspend fun refreshHospitals(context: Context, loc: LatLon?) {
+        update { it.copy(hospitals = it.hospitals.start()) }
+        val base = withContext(Dispatchers.IO) { bundledHospitals(context) }
+        try {
+            val (duties, cities) = Sources.hospitalDuties(loc)
+            update { it.copy(hospitals = it.hospitals.done(mergeHospitals(base, duties, cities)), dutyCities = cities.map { c -> c.name }) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            update { it.copy(hospitals = Feed(base, error = true, time = System.currentTimeMillis())) }
+        }
+    }
+
+    // ---------------- hazards ----------------
+
+    suspend fun refreshQuakes() {
+        update { it.copy(quakes = it.quakes.start()) }
+        try {
+            val list = Sources.quakes()
+            Cache.saveQuakes(list.filter { it.mag >= 2.5 })
+            update { it.copy(quakes = it.quakes.done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            update { it.copy(quakes = it.quakes.failed()) }
+        }
+    }
+
+    suspend fun refreshFires() {
+        update { it.copy(fires = it.fires.start()) }
+        try {
+            val list = Sources.fires()
+            update { it.copy(fires = it.fires.done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            update { it.copy(fires = it.fires.failed()) }
+        }
+    }
+
+    suspend fun refreshWarnings(greek: Boolean) {
+        update { it.copy(warnings = it.warnings.start()) }
+        try {
+            val list = Sources.warnings(greek)
+            update { it.copy(warnings = it.warnings.done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            update { it.copy(warnings = it.warnings.failed()) }
+        }
+    }
+
+    fun greek(context: Context): Boolean {
+        val l = if (Build.VERSION.SDK_INT >= 24) context.resources.configuration.locales[0] else Locale.getDefault()
+        return l.language == "el"
+    }
+}

@@ -1,0 +1,92 @@
+package com.polemarxos.faros.ui
+
+import android.content.Context
+import com.polemarxos.faros.R
+import com.polemarxos.faros.data.ATHENS
+import com.polemarxos.faros.data.Geo
+import com.polemarxos.faros.data.Hazard
+import com.polemarxos.faros.data.LatLon
+import com.polemarxos.faros.data.Quake
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlin.math.pow
+
+/** Text helpers shared by the screens, the notifications and the widget. */
+object Texts {
+    fun mag(m: Double) = "%.1f".format(Locale.US, m)
+
+    /** Rough distance at which a quake of this size is usually felt. */
+    fun feltKm(m: Double): Double = 10.0.pow(0.43 * m - 0.1).coerceIn(15.0, 400.0)
+
+    private val DIRS = intArrayOf(R.string.dir_n, R.string.dir_ne, R.string.dir_e, R.string.dir_se, R.string.dir_s, R.string.dir_sw, R.string.dir_w, R.string.dir_nw)
+
+    fun direction(context: Context, fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): String =
+        context.getString(DIRS[Geo.octant(Geo.bearing(fromLat, fromLon, toLat, toLon))])
+
+    /** "12 km ΝΔ of Zakynthos" */
+    fun quakePlace(context: Context, q: Quake): String {
+        val t = Geo.nearestTown(q.lat, q.lon) ?: return q.region
+        val (town, km) = t
+        if (km < 3) return town.name
+        return context.getString(R.string.place_from, Geo.formatKm(km), direction(context, town.lat, town.lon, q.lat, q.lon), town.name)
+    }
+
+    fun townNear(context: Context, lat: Double, lon: Double): String {
+        val t = Geo.nearestTown(lat, lon, 10.0) ?: return ""
+        return if (t.second < 3) t.first.name else context.getString(R.string.near_town, t.first.name)
+    }
+
+    fun quakeDetail(context: Context, q: Quake, me: LatLon?): String {
+        val parts = mutableListOf(
+            context.getString(R.string.depth_km, q.depth.toInt()),
+            clock(q.time),
+        )
+        if (me != null) parts += context.getString(R.string.from_you, Geo.formatKm(Geo.km(me, q.lat, q.lon)))
+        return parts.joinToString(" · ")
+    }
+
+    fun clock(t: Long): String = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(t).atZone(ATHENS))
+
+    fun dayClock(t: Long): String = DateTimeFormatter.ofPattern("d/M HH:mm").format(Instant.ofEpochMilli(t).atZone(ATHENS))
+
+    fun ago(context: Context, t: Long, now: Long): String {
+        val min = ((now - t) / 60_000L).coerceAtLeast(0).toInt()
+        val r = context.resources
+        return when {
+            min < 1 -> context.getString(R.string.just_now)
+            min < 60 -> r.getQuantityString(R.plurals.ago_min, min, min)
+            min < 48 * 60 -> r.getQuantityString(R.plurals.ago_hour, min / 60, min / 60)
+            else -> r.getQuantityString(R.plurals.ago_day, min / 1440, min / 1440)
+        }
+    }
+
+    fun period(context: Context, from: Long, to: Long): String =
+        context.getString(R.string.period, dayClock(from), dayClock(to))
+
+    fun level(context: Context, level: Int) = context.getString(
+        when (level) { 4 -> R.string.level_red; 3 -> R.string.level_orange; else -> R.string.level_yellow }
+    )
+
+    fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }
+
+    fun hazard(context: Context, h: Hazard) = context.getString(
+        when (h) {
+            Hazard.RAIN -> R.string.hz_rain
+            Hazard.FLOOD -> R.string.hz_flood
+            Hazard.THUNDER -> R.string.hz_thunder
+            Hazard.SNOW -> R.string.hz_snow
+            Hazard.WIND -> R.string.hz_wind
+            Hazard.HEAT -> R.string.hz_heat
+            Hazard.COLD -> R.string.hz_cold
+            Hazard.FOG -> R.string.hz_fog
+            Hazard.FIRE -> R.string.hz_fire
+            Hazard.COAST -> R.string.hz_coast
+            Hazard.OTHER -> R.string.hz_other
+        }
+    )
+
+    fun isGreek(context: Context): Boolean = context.resources.configuration.locales[0].language == "el"
+
+    fun mapsLink(lat: Double, lon: Double) = "https://maps.google.com/?q=%.5f,%.5f".format(Locale.US, lat, lon)
+}

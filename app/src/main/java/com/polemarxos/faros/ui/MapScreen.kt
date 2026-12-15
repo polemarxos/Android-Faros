@@ -1,0 +1,261 @@
+package com.polemarxos.faros.ui
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import android.graphics.drawable.BitmapDrawable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.polemarxos.faros.R
+import com.polemarxos.faros.data.ATHENS
+import com.polemarxos.faros.data.AppData
+import com.polemarxos.faros.data.EmyRegion
+import com.polemarxos.faros.data.Fire
+import com.polemarxos.faros.data.Geo
+import com.polemarxos.faros.data.Hospital
+import com.polemarxos.faros.data.OpenState
+import com.polemarxos.faros.data.Pharmacy
+import com.polemarxos.faros.data.Quake
+import com.polemarxos.faros.data.Settings
+import com.polemarxos.faros.data.Warning
+import org.osmdroid.tileprovider.tilesource.TileSourceFactory
+import org.osmdroid.util.GeoPoint
+import org.osmdroid.views.MapView
+import org.osmdroid.views.overlay.Marker
+import org.osmdroid.views.overlay.Polygon
+import java.time.Instant
+
+private sealed interface Picked {
+    data class P(val p: Pharmacy) : Picked
+    data class H(val h: Hospital) : Picked
+    data class Q(val q: Quake) : Picked
+    data class F(val f: Fire) : Picked
+    data class W(val region: EmyRegion, val list: List<Warning>) : Picked
+}
+
+private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = null): BitmapDrawable {
+    val d = context.resources.displayMetrics.density
+    val s = (sizeDp * d).toInt().coerceAtLeast(8)
+    val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+    val c = Canvas(bmp)
+    val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    p.color = android.graphics.Color.WHITE
+    c.drawCircle(s / 2f, s / 2f, s / 2f, p)
+    p.color = color
+    c.drawCircle(s / 2f, s / 2f, s / 2f - 2 * d, p)
+    if (label != null) {
+        p.color = android.graphics.Color.WHITE
+        p.textAlign = Paint.Align.CENTER
+        p.typeface = Typeface.DEFAULT_BOLD
+        p.textSize = s * 0.38f
+        c.drawText(label, s / 2f, s / 2f - (p.descent() + p.ascent()) / 2, p)
+    }
+    return BitmapDrawable(context.resources, bmp)
+}
+
+@Composable
+fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?) {
+    val context = LocalContext.current
+    var layer by rememberSaveable { mutableStateOf(focus?.layer ?: Layer.PHARMACIES) }
+    var picked by remember { mutableStateOf<Picked?>(null) }
+    val zNow = Instant.ofEpochMilli(now).atZone(ATHENS)
+    val map = remember {
+        MapView(context).apply {
+            setTileSource(TileSourceFactory.MAPNIK)
+            setMultiTouchControls(true)
+            zoomController.setVisibility(org.osmdroid.views.CustomZoomButtonsController.Visibility.NEVER)
+            minZoomLevel = 5.5
+            controller.setZoom(7.0)
+            controller.setCenter(GeoPoint(38.4, 23.8))
+        }
+    }
+    DisposableEffect(map) {
+        map.onResume()
+        onDispose { map.onPause(); map.onDetach() }
+    }
+    LaunchedEffect(focus?.stamp) {
+        if (focus != null) {
+            layer = focus.layer
+            map.controller.setZoom(focus.zoom)
+            map.controller.setCenter(GeoPoint(focus.lat, focus.lon))
+        } else data.loc?.let {
+            map.controller.setZoom(12.0)
+            map.controller.setCenter(GeoPoint(it.lat, it.lon))
+        }
+    }
+
+    val primary = MaterialTheme.colorScheme.primary.toArgb()
+    // Rebuild the markers whenever the data or the layer changes.
+    LaunchedEffect(layer, data, settings.showPrivate, now) {
+        map.overlays.clear()
+        when (layer) {
+            Layer.PHARMACIES -> data.pharmacies.items.filter { it.lat != null }.forEach { p ->
+                val st = p.state(zNow)
+                val color = when (st) { OpenState.DUTY_NOW -> Tone.teal; OpenState.OPEN_NOW -> Tone.green; else -> Tone.grey }.toArgb()
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(p.lat!!, p.lon!!)
+                    icon = dot(context, color, if (st == OpenState.DUTY_NOW || st == OpenState.OPEN_NOW) 26f else 18f, "+")
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.P(p); true }
+                }
+            }
+            Layer.HOSPITALS -> data.hospitals.items.filter { settings.showPrivate || !it.private }.forEach { h ->
+                val duty = h.onDutyNow(zNow)
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(h.lat, h.lon)
+                    icon = dot(context, (if (duty) Tone.teal else if (h.private) Tone.grey else Tone.red).toArgb(), if (duty) 28f else 20f, "H")
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.H(h); true }
+                }
+            }
+            Layer.QUAKES -> data.quakes.items.filter { it.mag >= 2.0 }.sortedBy { it.mag }.forEach { q ->
+                val hours = (now - q.time) / 3600_000.0
+                val color = when { hours < 24 -> Tone.red; hours < 72 -> Tone.amber; else -> Tone.amber.copy(alpha = 0.6f) }.toArgb()
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(q.lat, q.lon)
+                    icon = dot(context, color, (12 + q.mag * 6).toFloat(), if (q.mag >= 3.5) Texts.mag(q.mag) else null)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.Q(q); true }
+                }
+            }
+            Layer.FIRES -> data.fires.items.forEach { f ->
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(f.lat, f.lon)
+                    icon = dot(context, android.graphics.Color.rgb(230, 60, 20), 14f)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
+                }
+            }
+            Layer.WEATHER -> data.warnings.items.filter { it.onset <= now + 36 * 3600_000L }.groupBy { it.regionCode }.forEach { (code, list) ->
+                val r = EmyRegion.entries.firstOrNull { it.name == code } ?: return@forEach
+                val top = list.maxOf { it.level }
+                val c = Texts.levelColor(top)
+                map.overlays += Polygon(map).apply {
+                    points = Polygon.pointsAsCircle(GeoPoint(r.lat, r.lon), 55_000.0)
+                    fillPaint.color = (c and 0x00FFFFFF) or 0x55000000
+                    outlinePaint.color = c
+                    outlinePaint.strokeWidth = 3f
+                    setOnClickListener { _, _, _ -> picked = Picked.W(r, list); true }
+                }
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(r.lat, r.lon)
+                    icon = dot(context, c, 30f, "!")
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.W(r, list); true }
+                }
+            }
+        }
+        data.loc?.let { me ->
+            map.overlays += Marker(map).apply {
+                position = GeoPoint(me.lat, me.lon)
+                icon = dot(context, primary, 18f)
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                setInfoWindow(null)
+            }
+        }
+        map.invalidate()
+    }
+
+    Box(Modifier.fillMaxSize()) {
+        AndroidView({ map }, Modifier.fillMaxSize())
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            listOf(
+                Layer.PHARMACIES to R.string.tab_pharmacies, Layer.HOSPITALS to R.string.tab_hospitals,
+                Layer.QUAKES to R.string.quakes, Layer.FIRES to R.string.fires, Layer.WEATHER to R.string.weather,
+            ).forEach { (l, label) ->
+                FilterChip(
+                    layer == l, { layer = l; picked = null },
+                    label = { Text(stringResource(label)) },
+                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface),
+                )
+            }
+        }
+        SmallFloatingActionButton(
+            onClick = {
+                val me = data.loc
+                if (me == null) actions.askLocation() else { map.controller.setZoom(13.0); map.controller.animateTo(GeoPoint(me.lat, me.lon)) }
+            },
+            modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
+        ) { Icon(Icons.Default.MyLocation, stringResource(R.string.my_location)) }
+        Text(
+            stringResource(R.string.osm_credit), Modifier.align(Alignment.BottomStart).padding(6.dp),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        picked?.let { pk ->
+            Surface(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(10.dp),
+                shape = MaterialTheme.shapes.large, tonalElevation = 6.dp, shadowElevation = 6.dp,
+            ) {
+                Box {
+                    Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+                        when (pk) {
+                            is Picked.P -> PharmacyCard(pk.p, data.loc, zNow, actions)
+                            is Picked.H -> HospitalCard(pk.h, data.loc, zNow, actions)
+                            is Picked.Q -> QuakeCard(pk.q, data.loc, now, actions, onMap = null)
+                            is Picked.F -> FireCard(pk.f, data.loc, now, actions)
+                            is Picked.W -> Column(Modifier.padding(14.dp)) {
+                                Text(if (Texts.isGreek(context)) pk.region.el else pk.region.en, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                pk.list.forEach { WarningCard(it, now, compact = true) }
+                            }
+                        }
+                    }
+                    IconButton(onClick = { picked = null }, modifier = Modifier.align(Alignment.TopEnd).size(36.dp)) {
+                        Icon(Icons.Default.Close, stringResource(R.string.close))
+                    }
+                }
+            }
+        }
+        if (layer == Layer.FIRES && picked == null) {
+            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
+                    Text(androidx.compose.ui.res.pluralStringResource(R.plurals.fires_count, data.fires.items.size, data.fires.items.size), style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.size(8.dp))
+                    TextButton(onClick = { actions.openUrl(com.polemarxos.faros.net.Sources.FIRE_RISK_PAGE) }) { Text(stringResource(R.string.fire_risk_map)) }
+                }
+            }
+        }
+    }
+}

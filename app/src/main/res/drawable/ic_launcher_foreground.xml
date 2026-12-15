@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- light beams -->
+    <path android:fillColor="#B3FFD966" android:pathData="M54,38 L22,28 L22,46 Z" />
+    <path android:fillColor="#B3FFD966" android:pathData="M54,38 L86,28 L86,46 Z" />
+    <!-- roof and lantern -->
+    <path android:fillColor="#E53935" android:pathData="M47,33 L54,26 L61,33 Z" />
+    <path android:fillColor="#FFD166" android:pathData="M48.5,33 h11 v9 h-11 z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M46,42 h16 v3 h-16 z" />
+    <!-- tower -->
+    <path android:fillColor="#FFFFFF" android:pathData="M48,45 L60,45 L64,80 L44,80 Z" />
+    <path android:fillColor="#E53935" android:pathData="M49.2,54 L58.8,54 L59.7,62 L48.3,62 Z" />
+    <path android:fillColor="#E53935" android:pathData="M47.4,70 L60.6,70 L61.5,78 L46.5,78 Z" />
+    <path android:fillColor="#0B3D5E" android:pathData="M52,64.5 h4 v4.5 h-4 z" />
+    <!-- rock -->
+    <path android:fillColor="#F4F1EA" android:pathData="M38,80 h32 v4 h-32 z" />
+</vector>
