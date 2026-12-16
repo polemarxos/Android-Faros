@@ -66,7 +66,8 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           tag="v$VERSION"
-          if gh release view "$tag" >/dev/null 2>&1; then
+          # Only a published release counts (gh release view also finds drafts).
+          if gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" >/dev/null 2>&1; then
             echo "$tag is already released – nothing to do"
             exit 0
           fi
