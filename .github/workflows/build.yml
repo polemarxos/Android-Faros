@@ -76,8 +76,18 @@ jobs:
           ' CHANGES.md > notes.md
           sed -i '1i ## What'"'"'s new' notes.md
           printf '\nNeeds Android 10 or newer. Once installed, the app finds and installs new versions by itself.\n' >> notes.md
+          # A run that failed half-way can leave a draft behind: remove it first.
+          for old in $(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.draft and .tag_name==\"$tag\") | .id"); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$old"
+          done
           gh release create "$tag" --target "$GITHUB_SHA" --title "Faros $VERSION" \
             --notes-file notes.md --draft dist/Faros.apk dist/SHA256SUMS.txt
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.tag_name==\"$tag\") | .id")
+          # The new draft can take a few seconds to show up in the list.
+          id=""
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "[.[] | select(.tag_name==\"$tag\") | .id][0] // empty")
+            [ -n "$id" ] && break
+            sleep 3
+          done
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F draft=false -f make_latest=true >/dev/null
           echo "Published $tag"
