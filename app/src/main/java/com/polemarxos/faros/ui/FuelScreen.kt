@@ -108,6 +108,7 @@ object FuelWeb {
                 canGoBack = v.canGoBack()
                 DebugLog.add("fuelGR page finished · $url")
                 // What is actually on the page a few seconds later (bot check, empty page or the map).
+                v.postDelayed({ if (view === v) fixHeight(v) }, 2500)
                 v.postDelayed({ probe(v, "6 s") }, 6000)
                 v.postDelayed({ probe(v, "15 s") }, 15000)
             }
@@ -134,6 +135,28 @@ object FuelWeb {
         "+' | bg '+(b?getComputedStyle(b).backgroundColor:'-')" +
         "+' | css '+Array.prototype.map.call(document.styleSheets,function(x){var n;try{n=x.cssRules.length}catch(e){n='x'}return (x.href||'inline').split('/').pop().split('?')[0]+':'+n}).join(',')" +
         "+' | site js '+(typeof toggleSideNav)+'/'+(typeof forceDownload)})()"
+
+    /** The page's own rules for the map's height, so the Debug log shows why it is 0. */
+    private const val RULES = "(function(){var out=[];for(var i=0;i<document.styleSheets.length;i++){var r;try{r=document.styleSheets[i].cssRules}catch(e){continue}" +
+        "for(var j=0;j<r.length;j++){var t=r[j].cssText;if(/(^|[ ,])(html|body|\\.map_wrapper|\\.map|#map)[ ,{]/.test(t)&&/height|position|display/.test(t))out.push(t.substring(0,160))}}" +
+        "var m=document.getElementById('map'),w=document.querySelector('.map_wrapper');" +
+        "function h(e){return e?Math.round(e.getBoundingClientRect().height)+'/'+getComputedStyle(e).height:'-'}" +
+        "return 'html '+h(document.documentElement)+' body '+h(document.body)+' wrapper '+h(w)+' map '+h(m)+' | vh var '+getComputedStyle(document.documentElement).getPropertyValue('--vh')+' | '+out.slice(0,6).join(' ;; ')})()"
+
+    /** Step 1: tell the page its window size changed (it may have measured it as 0). Step 2: give the map the full height. */
+    private const val NUDGE = "(function(){window.dispatchEvent(new Event('resize'));var m=document.getElementById('map');return m?Math.round(m.getBoundingClientRect().height):-1})()"
+    private const val FILL = "(function(){var s=document.createElement('style');s.id='faros-fill';" +
+        "s.textContent='html,body{height:100%!important;margin:0}.map_wrapper{height:100%!important;min-height:100%!important}#map{height:100%!important;min-height:100%!important}';" +
+        "document.head.appendChild(s);window.dispatchEvent(new Event('resize'));var m=document.getElementById('map');return m?Math.round(m.getBoundingClientRect().height):-1})()"
+
+    /** If the map has no height, fix it and log what helped. */
+    private fun fixHeight(v: WebView) {
+        v.evaluateJavascript(RULES) { r -> DebugLog.add("fuelGR layout: ${r.trim('"').replace("\\\"", "\"")}") }
+        v.evaluateJavascript(NUDGE) { h1 ->
+            if ((h1.toIntOrNull() ?: 0) > 50) { DebugLog.add("fuelGR: map height $h1 after a resize nudge"); return@evaluateJavascript }
+            v.evaluateJavascript(FILL) { h2 -> DebugLog.add("fuelGR: map height $h1 after the nudge, $h2 after giving it the full height") }
+        }
+    }
 
     /** The site's own scripts define these; if they are missing, its files did not arrive. */
     private const val SITE_JS = "(function(){return (typeof toggleSideNav)+'/'+(typeof forceDownload)})()"

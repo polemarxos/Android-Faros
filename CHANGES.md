@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.4
+- Fuel: the fuelGR map came with height 0 inside the app. If so, the app now tells the page its size again and, if that is not enough, gives the map the full height; the Debug log shows the page's own height rules and what helped
+
 ## 1.5.3
 - Fuel: the map page arrived without its look and its scripts (map height 0). The app now checks for this, loads the page once more, and the Debug log shows what the site sent for its style file
 
