@@ -318,6 +318,7 @@
     <string name="later">Later</string>
     <string name="tab_fuel">Fuel</string>
     <string name="fuel_source">Stations and prices: fuelGR map</string>
-    <string name="fuel_open_browser">Open in the browser</string>
-    <string name="fuel_failed">The fuelGR map did not load. Check the connection.</string>
+    <string name="fuel_title">Fuel stations and prices near you</string>
+    <string name="fuel_text">The fuelGR map opens inside Faros with every station and today\'s prices. Close it with × to come back here.</string>
+    <string name="fuel_open">Open the fuel map</string>
 </resources>

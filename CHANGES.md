@@ -1,5 +1,8 @@
 # Changes
 
+## 1.6.0
+- Fuel: the fuelGR map now opens inside Faros through Chrome (the plain in-app view left fuelGR's map with no height). It opens as soon as you pick the tab, in Faros' colours; × brings you back, and a button opens it again
+
 ## 1.5.4
 - Fuel: the fuelGR map came with height 0 inside the app. If so, the app now tells the page its size again and, if that is not enough, gives the map the full height; the Debug log shows the page's own height rules and what helped
 

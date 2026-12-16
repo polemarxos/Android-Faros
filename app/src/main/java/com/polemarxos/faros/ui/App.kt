@@ -130,7 +130,7 @@ fun AppScreen(
                         modifier = Modifier.padding(end = 4.dp),
                     ) { Text(stringResource(R.string.sos), fontWeight = FontWeight.Bold) }
                     if (main) {
-                        IconButton(onClick = { if (tab == Tab.FUEL) FuelWeb.reload() else actions.refresh() }) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
+                        IconButton(onClick = actions::refresh) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
                         IconButton(onClick = { onTab(Tab.SETTINGS) }) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                     }
                 },
@@ -182,7 +182,7 @@ fun AppScreen(
             when (tab) {
                 Tab.PHARMACIES -> PharmacyScreen(data, settings, actions, now)
                 Tab.HOSPITALS -> HospitalScreen(data, settings, actions, now)
-                Tab.FUEL -> FuelScreen(data, actions)
+                Tab.FUEL -> FuelScreen()
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus)
                 Tab.ALERTS -> AlertsScreen(data, settings, actions, now, alertsTab) { onTab(Tab.GUIDE) }
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)

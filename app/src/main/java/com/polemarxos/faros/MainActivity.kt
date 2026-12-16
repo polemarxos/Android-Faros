@@ -106,11 +106,6 @@ class MainActivity : AppCompatActivity(), Actions {
         handle(intent)
     }
 
-    override fun onDestroy() {
-        com.polemarxos.faros.ui.FuelWeb.release()
-        super.onDestroy()
-    }
-
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("tab", tab.name)
