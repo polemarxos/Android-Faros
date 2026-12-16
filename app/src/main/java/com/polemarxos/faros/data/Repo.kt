@@ -51,6 +51,7 @@ data class AppData(
     val quakes: Feed<Quake> = Feed(),
     val fires: Feed<Fire> = Feed(),
     val warnings: Feed<Warning> = Feed(),
+    val strikes: Feed<Strike> = Feed(),
 )
 
 object Repo {
@@ -251,6 +252,7 @@ object Repo {
         val auto = Cache.loadAutoArea()?.first
         val hosp = Cache.loadHospitals()
         val quakes = Cache.loadQuakes()
+        val strikes = Cache.loadStrikes().filter { it.to > System.currentTimeMillis() }
         update { d ->
             d.copy(
                 loc = d.loc ?: Prefs.current().last,
@@ -259,6 +261,7 @@ object Repo {
                 hospitals = if (d.hospitals.items.isEmpty() && hosp != null) d.hospitals.copy(items = hosp.first) else d.hospitals,
                 dutyCities = if (d.dutyCities.isEmpty() && hosp != null) hosp.second else d.dutyCities,
                 quakes = if (d.quakes.items.isEmpty() && quakes.isNotEmpty()) d.quakes.copy(items = quakes) else d.quakes,
+                strikes = if (d.strikes.items.isEmpty() && strikes.isNotEmpty()) d.strikes.copy(items = strikes) else d.strikes,
             )
         }
     }
@@ -287,6 +290,19 @@ object Repo {
             if (e is kotlinx.coroutines.CancellationException) throw e
             DebugLog.error("fires", e)
             update { it.copy(fires = it.fires.failed()) }
+        }
+    }
+
+    suspend fun refreshStrikes() {
+        update { it.copy(strikes = it.strikes.start()) }
+        try {
+            val list = Sources.strikes()
+            withContext(Dispatchers.IO) { Cache.saveStrikes(list) }
+            update { it.copy(strikes = it.strikes.done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("strikes", e)
+            update { it.copy(strikes = it.strikes.failed()) }
         }
     }
 

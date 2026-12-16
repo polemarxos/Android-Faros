@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.LocalPharmacy
 import androidx.compose.material.icons.filled.Map
@@ -38,12 +39,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.polemarxos.faros.R
 import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { PHARMACIES, HOSPITALS, MAP, ALERTS, SETTINGS, GUIDE }
+enum class Tab { PHARMACIES, HOSPITALS, MAP, ALERTS, STRIKES, SETTINGS, GUIDE }
 
 enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER }
 
@@ -100,7 +102,7 @@ fun AppScreen(
     guideOpen: Int = -1,
 ) {
     var sos by remember { mutableStateOf(startSos) }
-    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.MAP, Tab.ALERTS)
+    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.MAP, Tab.ALERTS, Tab.STRIKES)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -135,6 +137,9 @@ fun AppScreen(
         },
         bottomBar = {
             if (main) NavigationBar {
+                val strikesToday = data.strikes.items.count { s ->
+                    (settings.strikeAll || (settings.strikeAlerts && s.transport)) && s.from < now + 36 * 3600_000L && s.to > now
+                }
                 val warnCount = androidx.compose.runtime.remember(data, settings, now / 60_000) {
                     com.polemarxos.faros.work.Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now).total
                 }
@@ -143,15 +148,24 @@ fun AppScreen(
                     Triple(Tab.HOSPITALS, Icons.Default.LocalHospital, R.string.tab_hospitals),
                     Triple(Tab.MAP, Icons.Default.Map, R.string.tab_map),
                     Triple(Tab.ALERTS, Icons.Default.Warning, R.string.tab_alerts),
+                    Triple(Tab.STRIKES, Icons.Default.DoNotDisturbOn, R.string.tab_strikes),
                 ).forEach { (t, icon, label) ->
                     NavigationBarItem(
                         selected = tab == t,
                         onClick = { onTab(t) },
                         icon = {
-                            if (t == Tab.ALERTS && warnCount > 0) BadgedBox(badge = { Badge { Text("$warnCount") } }) { Icon(icon, null) }
+                            val n = when (t) { Tab.ALERTS -> warnCount; Tab.STRIKES -> strikesToday; else -> 0 }
+                            if (n > 0) BadgedBox(badge = { Badge { Text("$n") } }) { Icon(icon, null) }
                             else Icon(icon, null)
                         },
-                        label = { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelSmall) },
+                        label = {
+                            // Five tabs: the label shrinks to fit instead of being cut ("Νοσοκομεία" on narrow phones).
+                            androidx.compose.foundation.text.BasicText(
+                                stringResource(label), maxLines = 1, softWrap = false,
+                                style = MaterialTheme.typography.labelMedium.copy(color = androidx.compose.material3.LocalContentColor.current),
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = 11.sp, stepSize = 0.5.sp),
+                            )
+                        },
                     )
                 }
             }
@@ -164,6 +178,7 @@ fun AppScreen(
                 Tab.HOSPITALS -> HospitalScreen(data, settings, actions, now)
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus)
                 Tab.ALERTS -> AlertsScreen(data, settings, actions, now, alertsTab) { onTab(Tab.GUIDE) }
+                Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
                 Tab.SETTINGS -> SettingsScreen(settings, status, actions)
                 Tab.GUIDE -> GuideScreen(guideOpen)
             }

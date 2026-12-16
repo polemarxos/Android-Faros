@@ -32,6 +32,8 @@ object Push {
     fun topics(s: Settings, me: LatLon?): Set<String> {
         val t = mutableSetOf("faros_test")
         if (s.quakeAlerts) t += "faros_q"
+        if (s.strikeAlerts) t += "faros_s"
+        if (s.strikeAll) t += "faros_s_all"
         if (s.weatherAlerts) Alerts.watchedRegions(s, me).forEach { t += "faros_w_$it" }
         if (s.fireAlerts && me != null) {
             EmyRegion.entries.filter { r -> r.anchors.any { Geo.km(me.lat, me.lon, it.first, it.second) <= s.fireRadiusKm + 70 } }
@@ -80,6 +82,22 @@ object Push {
                     !Alerts.quakeMatches(q, s, me) -> "quake ${q.mag} ${q.region}: not for you".also { seen += q.id; Cache.setSeen("q", seen) }
                     now - q.time > 3 * 3600_000L -> "quake ${q.mag}: too old"
                     else -> { seen += q.id; Cache.setSeen("q", seen); Alerts.postQuake(context, q, me, s); "quake ${q.mag} shown" }
+                }
+            }
+            "s", "sr" -> {
+                val st = com.polemarxos.faros.data.Strike(
+                    m["id"] ?: return "bad", m["ti"].orEmpty(), m["tx"].orEmpty(), m["c"].orEmpty(), m["sub"].orEmpty(), m["u"].orEmpty(),
+                    l(m, "f") ?: return "bad", l(m, "o") ?: return "bad",
+                )
+                val reminder = m["k"] == "sr"
+                val key = (if (reminder) "r:" else "") + st.id
+                val seen = Cache.seen("s")
+                Cache.saveStrikes((listOf(st) + Cache.loadStrikes()).distinctBy { it.id }.filter { it.to > now })
+                when {
+                    key in seen -> "strike already shown"
+                    st.to < now -> "strike over"
+                    !(s.strikeAll || (s.strikeAlerts && st.transport)) -> "strike ${st.sub}: not for you"
+                    else -> { seen += key; Cache.setSeen("s", seen); Alerts.postStrike(context, st, reminder); "strike ${st.sub} shown" }
                 }
             }
             "f" -> {

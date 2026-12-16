@@ -1,5 +1,9 @@
 # Changes
 
+## 1.4.0
+- New tab Strikes (apergia.gr): who strikes today, tomorrow and in the coming weeks, with a filter for public transport
+- Push alert (Firebase) for every new public-transport strike and a reminder the evening before; optionally for all strikes (Settings)
+
 ## 1.3.0
 - Instant alerts through Firebase: a small helper on our server (server/faros_push.py) checks the earthquakes every 30 seconds, the EMY warnings every 5 minutes and the satellite fires every 20 minutes, and the phone shows an alert within seconds. The 15-minute check stays as a backup; nothing is shown twice
 - Settings → About shows whether instant alerts are on

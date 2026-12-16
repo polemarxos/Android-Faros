@@ -86,6 +86,16 @@ object Texts {
         }
     )
 
+    /** "Δευτέρα 21/12" or "21/12 – 22/12" (the end is exclusive). */
+    fun strikeDays(context: Context, s: com.polemarxos.faros.data.Strike): String {
+        val loc = context.resources.configuration.locales[0]
+        val a = Instant.ofEpochMilli(s.from).atZone(ATHENS)
+        val b = Instant.ofEpochMilli(s.to - 1).atZone(ATHENS)
+        val day = DateTimeFormatter.ofPattern("EEEE d/M", loc)
+        return if (a.toLocalDate() == b.toLocalDate()) day.format(a).replaceFirstChar { it.uppercase(loc) }
+        else day.format(a).replaceFirstChar { it.uppercase(loc) } + " – " + day.format(b)
+    }
+
     fun isGreek(context: Context): Boolean = context.resources.configuration.locales[0].language == "el"
 
     fun mapsLink(lat: Double, lon: Double) = "https://maps.google.com/?q=%.5f,%.5f".format(Locale.US, lat, lon)

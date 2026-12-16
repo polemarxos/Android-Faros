@@ -97,10 +97,23 @@ object Demo {
         Warning("w3", Hazard.RAIN, 2, EmyRegion.IONIAN.name, "Νησιά Ιονίου", "Κίτρινη προειδοποίηση", "Τοπικά έντονες βροχοπτώσεις, κυρίως στα βόρεια.", now + 4 * H, now + 16 * H),
     )
 
+    val strikes = listOf(
+        com.polemarxos.faros.data.Strike("s1", "Μετρό, ΗΣΑΠ, Τραμ στάση εργασίας 11:00 – 16:00", "Στάση εργασίας από τα σωματεία εργαζομένων της ΣΤΑΣΥ.\nΟι συρμοί κινούνται κανονικά τις υπόλοιπες ώρες.",
+            "strikeTransportation", "mmm.metro", "https://example.org", LocalDate.of(2026, 12, 16).atStartOfDay(ATHENS).toInstant().toEpochMilli(),
+            LocalDate.of(2026, 12, 17).atStartOfDay(ATHENS).toInstant().toEpochMilli()),
+        com.polemarxos.faros.data.Strike("s2", "Ταξί 24ωρη απεργία", "Απεργία των οδηγών ταξί σε Αττική και Θεσσαλονίκη.", "strikeVarious", "mmm.taxi", "",
+            LocalDate.of(2026, 12, 17).atStartOfDay(ATHENS).toInstant().toEpochMilli(), LocalDate.of(2026, 12, 18).atStartOfDay(ATHENS).toInstant().toEpochMilli()),
+        com.polemarxos.faros.data.Strike("s3", "Πλοία (ΠΝΟ) 48ωρη απεργία", "Πανελλαδική απεργία σε όλες τις κατηγορίες πλοίων.", "strikeTransportation", "mmm.pno", "https://example.org",
+            LocalDate.of(2026, 12, 21).atStartOfDay(ATHENS).toInstant().toEpochMilli(), LocalDate.of(2026, 12, 23).atStartOfDay(ATHENS).toInstant().toEpochMilli()),
+        com.polemarxos.faros.data.Strike("s4", "ΑΔΕΔΥ στάση εργασίας 12:00 έως 15:00", "", "strikeVarious", "adedy", "",
+            LocalDate.of(2026, 12, 22).atStartOfDay(ATHENS).toInstant().toEpochMilli(), LocalDate.of(2026, 12, 23).atStartOfDay(ATHENS).toInstant().toEpochMilli()),
+    )
+
     val data = AppData(
         loc = me, locState = LocState.OK, autoArea = Area("Αθήνα - Σύνταγμα", "syntagma-athina", "ΑΤΤΙΚΗΣ", "Σύνταγμα"),
         pharmacies = Feed(pharmacies, time = now), hospitals = Feed(hospitals, time = now), dutyCities = listOf("ATHINA"),
         quakes = Feed(quakes, time = now), fires = Feed(fires, time = now), warnings = Feed(warnings, time = now),
+        strikes = Feed(strikes, time = now),
     )
 
     val empty = AppData(locState = LocState.NO_PERMISSION)

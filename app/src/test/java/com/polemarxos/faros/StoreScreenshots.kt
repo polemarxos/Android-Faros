@@ -34,7 +34,7 @@ class StoreScreenshots {
         val shot = Shooter(rule)
         shot.outDir = File(root, "store/screenshots").apply { mkdirs() }
         Prefs.setForTest(Demo.settings)
-        listOf(Tab.PHARMACIES to 0, Tab.HOSPITALS to 0, Tab.ALERTS to 0, Tab.ALERTS to 1).forEachIndexed { i, (tab, sub) ->
+        listOf(Tab.PHARMACIES to 0, Tab.HOSPITALS to 0, Tab.ALERTS to 0, Tab.ALERTS to 1, Tab.STRIKES to 0).forEachIndexed { i, (tab, sub) ->
             shot.show("el", false, 1f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, alertsTab = sub) }
             shot.save("${i + 1}")
         }

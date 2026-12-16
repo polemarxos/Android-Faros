@@ -110,6 +110,24 @@ object Cache {
         } to (0 until c.length()).map { c.getString(it) }
     }.getOrNull()
 
+    // ---- strikes ----
+
+    fun saveStrikes(list: List<Strike>) {
+        val a = JSONArray()
+        list.forEach { s ->
+            a.put(JSONObject().put("i", s.id).put("t", s.title).put("d", s.description).put("c", s.category).put("s", s.sub)
+                .put("u", s.url).put("f", s.from).put("o", s.to))
+        }
+        sp?.edit()?.putString("strikes", a.toString())?.apply()
+    }
+
+    fun loadStrikes(): List<Strike> = runCatching {
+        val a = JSONArray(sp?.getString("strikes", "[]") ?: "[]")
+        (0 until a.length()).map { a.getJSONObject(it) }.map {
+            Strike(it.getString("i"), it.getString("t"), it.optString("d"), it.optString("c"), it.optString("s"), it.optString("u"), it.getLong("f"), it.getLong("o"))
+        }
+    }.getOrDefault(emptyList())
+
     // ---- last earthquake (widget) ----
 
     fun saveQuakes(list: List<Quake>) {

@@ -119,3 +119,19 @@ data class Warning(
     val onset: Long,
     val expires: Long,
 )
+
+/** A strike from apergia.gr. [sub] e.g. "mmm.metro", "adedy", "school"; times in ms (to = end, exclusive). */
+data class Strike(
+    val id: String,
+    val title: String,
+    val description: String,
+    val category: String,
+    val sub: String,
+    val url: String,
+    val from: Long,
+    val to: Long,
+) {
+    /** Public transport: metro, ISAP, tram, buses, trains, ships, taxis, planes. */
+    val transport: Boolean get() = sub.startsWith("mmm.") || category == "strikeTransportation"
+    fun active(now: Long) = now in from until to
+}

@@ -43,7 +43,7 @@ class LayoutCheck {
         Prefs.setForTest(Demo.settings)
         for (lang in listOf("el", "en")) for (dark in listOf(false, true)) {
             val tag = "$lang-${if (dark) "dark" else "light"}"
-            for (tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.SETTINGS)) {
+            for (tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.STRIKES, Tab.SETTINGS)) {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${tab.name.lowercase()}")
             }

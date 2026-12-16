@@ -9,6 +9,7 @@ import com.polemarxos.faros.data.Hazard
 import com.polemarxos.faros.data.Hospital
 import com.polemarxos.faros.data.Pharmacy
 import com.polemarxos.faros.data.Quake
+import com.polemarxos.faros.data.Strike
 import com.polemarxos.faros.data.TimeRange
 import com.polemarxos.faros.data.Warning
 import org.json.JSONArray
@@ -28,6 +29,11 @@ object Parsers {
 
     private fun text(html: String): String =
         unescape(html.replace(Regex("<[^>]+>"), " ")).replace(Regex("\\s+"), " ").trim()
+
+    /** HTML → plain text that keeps the paragraph breaks. */
+    fun paragraphs(html: String): String =
+        html.replace(Regex("(?i)<br\\s*/?>|</?p[^>]*>|</?div[^>]*>|</li>|<li[^>]*>"), "\u0001")
+            .split('\u0001').map { text(it) }.filter { it.isNotEmpty() }.joinToString("\n")
 
     private val DATE = Regex("""(\d{1,2})/(\d{1,2})/(\d{4})""")
 
@@ -131,6 +137,27 @@ object Parsers {
         return (0 until a.length()).map { a.getJSONObject(it) }.map {
             Hospital(it.getString("n"), "", it.optString("p"), it.getDouble("a"), it.getDouble("o"), private = it.optBoolean("pr"))
         }
+    }
+
+    // ---------- apergia.gr strikes ----------
+
+    fun strikes(json: String): List<Strike> {
+        val a = JSONObject(json).optJSONArray("listEvents") ?: return emptyList()
+        return (0 until a.length()).map { a.getJSONObject(it) }.mapNotNull { o ->
+            val from = o.optLong("dateFromMs")
+            if (from <= 0) return@mapNotNull null
+            val to = o.optLong("dateToMs").takeIf { it > from } ?: (from + 86_400_000L)
+            Strike(
+                id = o.optString("id").ifBlank { o.optString("idSource") },
+                title = o.optString("title").trim(),
+                description = paragraphs(o.optString("description")),
+                category = o.optString("category"),
+                sub = o.optString("categorySub"),
+                url = o.optString("url"),
+                from = from,
+                to = to,
+            )
+        }.sortedBy { it.from }
     }
 
     // ---------- EMSC earthquakes ----------

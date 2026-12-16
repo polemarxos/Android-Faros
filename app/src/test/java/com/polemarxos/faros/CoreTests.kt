@@ -297,6 +297,43 @@ class CoreTests {
         assertTrue(com.polemarxos.faros.work.Push.handle(ctx, f + ("la" to "40.6") + ("lo" to "22.9"), now).endsWith("not for you"))
     }
 
+    @Test fun strikes() {
+        val all = Parsers.strikes(res("strikes_2026.json"))
+        assertEquals(50, all.size)
+        val pno = all.first { it.sub == "mmm.pno" && it.title.contains("48ωρη") }
+        assertTrue(pno.transport)
+        assertTrue(pno.description.startsWith("Την κήρυξη 48ωρης"))
+        assertTrue(pno.description.contains("\n"))
+        assertFalse(pno.description.contains("<"))
+        assertEquals(2 * 86_400_000L, pno.to - pno.from)
+        assertTrue(all.first { it.sub == "mmm.taxi" }.transport)      // taxis are filed under "various" but are transport
+        assertFalse(all.first { it.sub == "adedy" }.transport)
+        assertTrue(all.zipWithNext().all { (a, b) -> a.from <= b.from })
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val el = android.content.res.Configuration(ctx.resources.configuration).apply { setLocale(java.util.Locale.forLanguageTag("el")) }
+        assertEquals("Δευτέρα 21/12 – Τρίτη 22/12", com.polemarxos.faros.ui.Texts.strikeDays(ctx.createConfigurationContext(el), Parsers.strikes(res("strikes.json")).single()))
+        // groups: a running strike is "today"
+        val now = pno.from + 3600_000
+        val g = com.polemarxos.faros.ui.strikeGroups(listOf(pno, pno.copy(id = "x", from = pno.from + 86_400_000L, to = pno.to + 86_400_000L)), now)
+        assertEquals(listOf(R.string.today, R.string.tomorrow), g.map { it.first })
+    }
+
+    @Test fun strikePush() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.polemarxos.faros.data.Cache.init(ctx)
+        val now = 1_800_000_000_000L
+        val m = mapOf("k" to "s", "id" to "21114", "ti" to "Πλοία (ΠΝΟ) 48ωρη απεργία", "tx" to "…", "c" to "strikeTransportation", "sub" to "mmm.pno",
+            "u" to "https://x", "f" to "${now + 86_400_000}", "o" to "${now + 3 * 86_400_000}")
+        com.polemarxos.faros.data.Prefs.setForTest(Settings(strikeAlerts = true))
+        assertEquals("strike mmm.pno shown", com.polemarxos.faros.work.Push.handle(ctx, m, now))
+        assertEquals("strike already shown", com.polemarxos.faros.work.Push.handle(ctx, m, now))
+        assertEquals("strike mmm.pno shown", com.polemarxos.faros.work.Push.handle(ctx, m + ("k" to "sr"), now))   // the evening reminder is separate
+        assertTrue(com.polemarxos.faros.work.Push.handle(ctx, m + ("id" to "9") + ("sub" to "school") + ("c" to "strikeEducation"), now).endsWith("not for you"))
+        com.polemarxos.faros.data.Prefs.setForTest(Settings(strikeAlerts = false))
+        assertTrue("faros_s" !in com.polemarxos.faros.work.Push.topics(Settings(strikeAlerts = false), me))
+        assertTrue("faros_s_all" in com.polemarxos.faros.work.Push.topics(Settings(strikeAll = true), me))
+    }
+
     @Test fun sorting() {
         val now = at(2026, 12, 16, 10, 0)
         val near = Pharmacy("n", "Near", "", "1", "", false, emptyList(), day, listOf(TimeRange(8 * 60, 14 * 60)), 37.981, 23.731)

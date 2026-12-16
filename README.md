@@ -11,6 +11,7 @@
   <img src="store/screenshots/2.png" width="200">
   <img src="store/screenshots/3.png" width="200">
   <img src="store/screenshots/4.png" width="200">
+  <img src="store/screenshots/5.png" width="200">
 </p>
 
 ## Λειτουργίες
@@ -24,6 +25,7 @@
 - **SOS**: 112, ΕΚΑΒ 166, Πυροσβεστική 199, Αστυνομία 100, Λιμενικό 108, Κέντρο Δηλητηριάσεων.
 - **Είμαι καλά**: SMS με τη θέση σας στα άτομα που διαλέγετε, με ένα πάτημα.
 - **Οδηγός ετοιμότητας** για σεισμό, πυρκαγιά, πλημμύρα, χιόνι, καύσωνα, και λίστα για το σακίδιο έκτακτης ανάγκης.
+- **Απεργίες**: ποιοι απεργούν σήμερα, αύριο και τις επόμενες εβδομάδες (apergia.gr), με φίλτρο για τις συγκοινωνίες. Ειδοποίηση (Firebase) για κάθε νέα απεργία σε μετρό, ΗΣΑΠ, τραμ, λεωφορεία, τρένα, πλοία, ταξί, αεροπλάνα και υπενθύμιση το προηγούμενο βράδυ.
 - **Widget**: το πιο κοντινό ανοιχτό φαρμακείο και ο τελευταίος σεισμός.
 - Ελληνικά και Αγγλικά, φωτεινό / σκοτεινό θέμα, χρώματα Material You. Ενημερώνεται μόνη της από τα GitHub Releases.
 
@@ -34,7 +36,7 @@
 
 Αν κάτι δεν φορτώνει: Ρυθμίσεις → Σχετικά → **Debug log** → Αντιγραφή, και στείλτε το.
 
-**Άμεσες ειδοποιήσεις (Firebase):** ο μικρός βοηθός `server/faros_push.py` στον server ελέγχει τους σεισμούς κάθε 30 δευτερόλεπτα, τις προειδοποιήσεις της ΕΜΥ κάθε 5 λεπτά και τις φωτιές κάθε 20 λεπτά, και στέλνει push (Firebase project notifications-whs). Το κινητό αποφασίζει με τις ρυθμίσεις σας αν θα δείξει ειδοποίηση. Εγκατάσταση/ενημέρωση στον server:
+**Άμεσες ειδοποιήσεις (Firebase):** ο μικρός βοηθός `server/faros_push.py` στον server ελέγχει τους σεισμούς κάθε 30 δευτερόλεπτα, τις προειδοποιήσεις της ΕΜΥ κάθε 5 λεπτά, τις απεργίες κάθε 10 λεπτά και τις φωτιές κάθε 20 λεπτά, και στέλνει push (Firebase project notifications-whs). Το κινητό αποφασίζει με τις ρυθμίσεις σας αν θα δείξει ειδοποίηση. Εγκατάσταση/ενημέρωση στον server:
 ```
 curl -fsSL https://raw.githubusercontent.com/polemarxos/Android-Faros/main/server/install.sh | sudo bash
 ```
@@ -52,6 +54,7 @@ curl -fsSL https://raw.githubusercontent.com/polemarxos/Android-Faros/main/serve
 | Φωτιές | [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov) (VIIRS) |
 | Κίνδυνος πυρκαγιάς | [Πολιτική Προστασία](https://civilprotection.gov.gr/xartis) |
 | Καιρικές προειδοποιήσεις | ΕΜΥ μέσω [MeteoAlarm](https://meteoalarm.org) |
+| Απεργίες | [apergia.gr](https://apergia.gr) |
 
 ## Λήψη
 Κατεβάστε το `Faros.apk` από τα [Releases](https://github.com/polemarxos/Android-Faros/releases). Χρειάζεται Android 10 ή νεότερο.

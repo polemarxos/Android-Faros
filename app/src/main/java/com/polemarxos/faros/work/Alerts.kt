@@ -28,6 +28,7 @@ object Alerts {
     const val CH_QUAKE = "quakes"
     const val CH_FIRE = "fires"
     const val CH_WEATHER = "weather"
+    const val CH_STRIKES = "strikes"
 
     fun channels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -36,6 +37,7 @@ object Alerts {
                 NotificationChannel(CH_QUAKE, context.getString(R.string.ch_quakes), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CH_FIRE, context.getString(R.string.ch_fires), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CH_WEATHER, context.getString(R.string.ch_weather), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CH_STRIKES, context.getString(R.string.ch_strikes), NotificationManager.IMPORTANCE_DEFAULT),
             )
         )
     }
@@ -165,6 +167,28 @@ object Alerts {
             .setAutoCancel(true)
             .setContentIntent(open(context, id, MainActivity.TARGET_FIRE, f.lat, f.lon))
             .addAction(0, context.getString(R.string.map), open(context, id + 1, MainActivity.TARGET_FIRE, f.lat, f.lon))
+        NotificationManagerCompat.from(context).notify(id, b.build())
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    fun postStrike(context: Context, s: com.polemarxos.faros.data.Strike, reminder: Boolean) {
+        if (!allowed(context)) return
+        val id = 7000 + ((if (reminder) "r" else "") + s.id).hashCode().and(0xffff)
+        val title = context.getString(if (reminder) R.string.n_strike_tomorrow else R.string.n_strike_new, s.title)
+        val text = Texts.strikeDays(context, s) + (if (s.description.isNotBlank()) "\n" + s.description.take(400) else "")
+        val b = NotificationCompat.Builder(context, CH_STRIKES)
+            .setSmallIcon(R.drawable.ic_stat_warning)
+            .setContentTitle(title)
+            .setContentText(Texts.strikeDays(context, s))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, id,
+                    Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_STRIKES).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            )
         NotificationManagerCompat.from(context).notify(id, b.build())
     }
 

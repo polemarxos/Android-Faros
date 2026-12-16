@@ -7,6 +7,7 @@ import com.polemarxos.faros.data.Hospital
 import com.polemarxos.faros.data.LatLon
 import com.polemarxos.faros.data.Pharmacy
 import com.polemarxos.faros.data.Quake
+import com.polemarxos.faros.data.Strike
 import com.polemarxos.faros.data.Warning
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -182,6 +183,14 @@ object Sources {
         log("fires: ${parts.map { it?.size ?: "✗" }} on Greek land")
         if (parts.all { it == null }) throw IOException("fire data unavailable")
         parts.filterNotNull().flatten().sortedByDescending { it.time }
+    }
+
+    /** Strikes from a week ago (still running) to two months ahead. */
+    suspend fun strikes(): List<Strike> = withContext(Dispatchers.IO) {
+        val today = LocalDate.now(com.polemarxos.faros.data.ATHENS)
+        Parsers.strikes(
+            Http.get("https://api.apergia.gr/api/v1/events/eventSearch?dateFrom=${today.minusDays(7)}&dateTo=${today.plusDays(60)}")
+        ).filter { it.to > System.currentTimeMillis() }.also { log("strikes: ${it.size} (${it.count { s -> s.transport }} transport)") }
     }
 
     suspend fun warnings(greek: Boolean): List<Warning> = withContext(Dispatchers.IO) {

@@ -137,6 +137,11 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
             }
         }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+        // ---- strikes ----
+        item { SectionTitle(stringResource(R.string.tab_strikes)) }
+        item { SwitchRow(stringResource(R.string.strike_alerts), stringResource(R.string.strike_alerts_sub), s.strikeAlerts) { on -> Prefs.update { it.copy(strikeAlerts = on) } } }
+        item { SwitchRow(stringResource(R.string.strike_all), stringResource(R.string.strike_all_sub), s.strikeAll) { on -> Prefs.update { it.copy(strikeAll = on) } } }
+        item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         // ---- pharmacies & hospitals ----
         item { SectionTitle(stringResource(R.string.places)) }
         item { SwitchRow(stringResource(R.string.area_auto_switch), stringResource(R.string.area_auto_sub), s.autoArea) { on -> Prefs.update { it.copy(autoArea = on) }; actions.refresh() } }

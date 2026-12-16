@@ -8,6 +8,8 @@ Topics (the app subscribes to the ones it needs and decides itself what to show)
   faros_q              every Greek earthquake of magnitude 2.5 or more (checked every 30 s)
   faros_w_<AREA>       new EMY weather warnings for one of the 16 EMY areas (every 5 min)
   faros_f_<AREA>       new satellite fire spots in that area (every 20 min)
+  faros_s              new public-transport strikes (apergia.gr, every 10 min) + a reminder the evening before
+  faros_s_all          every new strike + reminder
   faros_test           test message (python3 faros_push.py --test)
 """
 import base64, datetime, json, math, os, subprocess, sys, threading, time, urllib.error, urllib.parse, urllib.request
@@ -63,12 +65,12 @@ def area_named(name):
 STATE_F = os.path.join(VAR, 'state.json')
 try: S = json.load(open(STATE_F))
 except Exception: S = {}
-for k in ('q', 'w', 'f'): S.setdefault(k, [])
+for k in ('q', 'w', 'f', 's', 'sr'): S.setdefault(k, [])
 S.setdefault('primed', [])
 LOCK = threading.Lock()
 def save():
     with LOCK:
-        S['q'] = S['q'][-1000:]; S['w'] = S['w'][-2000:]; S['f'] = S['f'][-6000:]
+        S['q'] = S['q'][-1000:]; S['w'] = S['w'][-2000:]; S['f'] = S['f'][-6000:]; S['s'] = S['s'][-1000:]; S['sr'] = S['sr'][-1000:]
         tmp = STATE_F + '.tmp'
         json.dump(S, open(tmp, 'w')); os.replace(tmp, STATE_F)
 
@@ -220,6 +222,59 @@ def check_fires():
                                                       'n': len(g), 'frp': top[3]}, 6 * 3600)
     if spots or prime: save()
 
+# ---------------- strikes (apergia.gr) ----------------
+def athens_now():
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.datetime.now(ZoneInfo('Europe/Athens'))
+    except Exception:  # Python < 3.9: EU summer time rule (last Sunday of March → last Sunday of October)
+        u = datetime.datetime.now(datetime.timezone.utc)
+        def last_sunday(m): d = datetime.datetime(u.year, m, 31, 1, tzinfo=datetime.timezone.utc); return d - datetime.timedelta(days=(d.weekday() + 1) % 7)
+        off = 3 if last_sunday(3) <= u < last_sunday(10) else 2
+        return u.astimezone(datetime.timezone(datetime.timedelta(hours=off)))
+
+def strike_html(t):
+    import html, re
+    t = re.sub(r'(?i)<br\s*/?>|</?p[^>]*>|</?div[^>]*>|</?li[^>]*>', '\n', t or '')
+    t = html.unescape(re.sub(r'<[^>]+>', ' ', t))
+    return '\n'.join(re.sub(r'\s+', ' ', x).strip() for x in t.split('\n') if x.strip())
+
+def is_transport(e): return (e.get('categorySub') or '').startswith('mmm.') or e.get('category') == 'strikeTransportation'
+
+def strike_msg(kind, e):
+    to = e.get('dateToMs') or 0
+    if to <= e['dateFromMs']: to = e['dateFromMs'] + 86400000
+    return {'k': kind, 'id': e['id'], 'ti': (e.get('title') or '').strip(), 'tx': strike_html(e.get('description')),
+            'c': e.get('category', ''), 'sub': e.get('categorySub', ''), 'u': e.get('url', ''), 'f': e['dateFromMs'], 'o': to}
+
+def strike_send(kind, e):
+    m = strike_msg(kind, e)
+    if is_transport(e): send('faros_s', m, 24 * 3600)
+    send('faros_s_all', m, 24 * 3600)
+
+def check_strikes():
+    now = athens_now(); today = now.date()
+    d = json.loads(get('https://api.apergia.gr/api/v1/events/eventSearch?dateFrom=%s&dateTo=%s' % (today - datetime.timedelta(days=7), today + datetime.timedelta(days=90))))
+    events = [e for e in d.get('listEvents', []) if e.get('dateFromMs') and e.get('id')]
+    prime = first_run('s'); seen = set(map(str, S['s'])); changed = prime
+    nowms = time.time() * 1000
+    for e in events:
+        sid = str(e['id'])
+        if sid in seen: continue
+        S['s'].append(sid); seen.add(sid); changed = True
+        end = e.get('dateToMs') or e['dateFromMs'] + 86400000
+        if not prime and end > nowms: strike_send('s', e)
+    # Reminder for tomorrow's strikes, once, from 18:00 Athens time.
+    if now.hour >= 18:
+        tomorrow = today + datetime.timedelta(days=1)
+        reminded = set(map(str, S['sr']))
+        for e in events:
+            day = datetime.datetime.fromtimestamp(e['dateFromMs'] / 1000, now.tzinfo).date()
+            if day == tomorrow and str(e['id']) not in reminded:
+                S['sr'].append(str(e['id'])); changed = True
+                strike_send('sr', e)
+    if changed: save()
+
 # ---------------- main loop ----------------
 def loop(name, fn, every):
     while True:
@@ -234,6 +289,6 @@ if __name__ == '__main__':
         print('test message sent' if ok else 'test message FAILED'); sys.exit(0 if ok else 1)
     if not os.path.exists(KEY): sys.exit('No Firebase key at %s (set FAROS_FCM)' % KEY)
     log('Φάρος push helper started, key', KEY)
-    for name, fn, every in (('quakes', check_quakes, 30), ('warnings', check_warnings, 300), ('fires', check_fires, 1200)):
+    for name, fn, every in (('quakes', check_quakes, 30), ('warnings', check_warnings, 300), ('fires', check_fires, 1200), ('strikes', check_strikes, 600)):
         threading.Thread(target=loop, args=(name, fn, every), daemon=True).start()
     while True: time.sleep(3600)

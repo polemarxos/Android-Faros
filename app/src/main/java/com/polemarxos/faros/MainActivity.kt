@@ -139,6 +139,7 @@ class MainActivity : AppCompatActivity(), Actions {
             }
             ACTION_IM_OK -> imOk()
             ACTION_PHARMACIES -> tab = Tab.PHARMACIES
+            ACTION_STRIKES -> tab = Tab.STRIKES
             else -> return
         }
         intent.action = null
@@ -176,6 +177,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshQuakes() },
                 launch { Repo.refreshWarnings(greek) },
                 launch { Repo.refreshFires() },
+                launch { Repo.refreshStrikes() },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }
             // Start the lists with the last known place right away; look again if the fresh fix is far from it.
@@ -327,6 +329,7 @@ class MainActivity : AppCompatActivity(), Actions {
         const val ACTION_SHOW = "com.polemarxos.faros.SHOW"
         const val ACTION_IM_OK = "com.polemarxos.faros.IM_OK"
         const val ACTION_PHARMACIES = "com.polemarxos.faros.PHARMACIES"
+        const val ACTION_STRIKES = "com.polemarxos.faros.STRIKES"
         const val EXTRA_TARGET = "target"
         const val EXTRA_LAT = "lat"
         const val EXTRA_LON = "lon"

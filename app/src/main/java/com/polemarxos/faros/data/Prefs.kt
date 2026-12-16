@@ -28,6 +28,9 @@ data class Settings(
     val snowAlerts: Boolean = true,
     val heatAlerts: Boolean = true,
     val windAlerts: Boolean = true,
+    // Strikes (apergia.gr), through Firebase only
+    val strikeAlerts: Boolean = true,
+    val strikeAll: Boolean = false,
     /** Extra EMY areas to watch besides the one you are in (EmyRegion names). */
     val extraRegions: Set<String> = emptySet(),
     // Pharmacies / hospitals
@@ -70,6 +73,8 @@ object Prefs {
             snowAlerts = p.getBoolean("snowAlerts", d.snowAlerts),
             heatAlerts = p.getBoolean("heatAlerts", d.heatAlerts),
             windAlerts = p.getBoolean("windAlerts", d.windAlerts),
+            strikeAlerts = p.getBoolean("strikeAlerts", d.strikeAlerts),
+            strikeAll = p.getBoolean("strikeAll", d.strikeAll),
             extraRegions = p.getStringSet("extraRegions", emptySet())!!.toSet(),
             areas = runCatching {
                 val a = JSONArray(p.getString("areas", "[]"))
@@ -113,6 +118,8 @@ object Prefs {
             ?.putBoolean("snowAlerts", s.snowAlerts)
             ?.putBoolean("heatAlerts", s.heatAlerts)
             ?.putBoolean("windAlerts", s.windAlerts)
+            ?.putBoolean("strikeAlerts", s.strikeAlerts)
+            ?.putBoolean("strikeAll", s.strikeAll)
             ?.putStringSet("extraRegions", s.extraRegions)
             ?.putString("areas", JSONArray(s.areas.map { JSONObject().put("n", it.name).put("s", it.slug).put("p", it.prefecture) }).toString())
             ?.putBoolean("autoArea", s.autoArea)
