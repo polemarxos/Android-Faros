@@ -92,8 +92,9 @@ def main():
     img_dir = os.path.join(store, "Images", ID)
     os.makedirs(img_dir, exist_ok=True)
     from PIL import Image
-    for i in (1, 2, 3):  # the store shows three pictures
-        Image.open(os.path.join(HERE, f"store/screenshots/{i}.png")).convert("RGB").save(
+    # The store shows three pictures: Pharmacies, Weather alerts, Strikes.
+    for i, shot in ((1, 1), (2, 3), (3, 5)):
+        Image.open(os.path.join(HERE, f"store/screenshots/{shot}.png")).convert("RGB").save(
             os.path.join(img_dir, f"{i}.jpg"), quality=88)
 
     # Changelog: newest first; keep entries already published, add the new version on top.
@@ -119,12 +120,13 @@ def main():
 
     # apps.json: only this app's entry
     listing = {
-        "title": "Faros",
+        "title": "Φάρος",
         "genre": "Emergency & safety",
-        "mode": "Offline",
+        "mode": "Online",
         "description": "Greece only: on-duty pharmacies and hospitals nearest first, with phone and Google Maps navigation, "
                        "plus alerts for earthquakes (from the magnitude you choose), fires near you, floods, snow, heatwaves and strong winds, "
-                       "with maps. SOS numbers, an \"I'm OK\" SMS, a preparedness guide and a Home Screen widget. Greek and English.",
+                       "with maps, and a Strikes tab with alerts for public-transport strikes. Instant alerts through Firebase. "
+                       "SOS numbers, an \"I'm OK\" SMS, a preparedness guide and a Home Screen widget. Greek and English.",
     }
     if entry is None:
         apps.append({
