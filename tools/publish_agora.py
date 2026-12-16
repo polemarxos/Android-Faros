@@ -80,8 +80,10 @@ def main():
         sys.exit("apps.json is not in the expected format – not touching it")
     entry = next((x for x in apps if x.get("id") == ID), None)
     if entry is not None:
-        if code != entry["versionCode"] + 1:
-            sys.exit(f"versionCode must go up by exactly 1: store has {entry['versionCode']}, app has {code}")
+        # Every release raises versionCode. Faros' GitHub test builds (1.5.x) also used numbers, so the
+        # store can see a jump (10400 → 10600); it must never stay the same or go down.
+        if code <= entry["versionCode"]:
+            sys.exit(f"versionCode must go up: store has {entry['versionCode']}, app has {code}")
         if entry["packageName"] != pkg:
             sys.exit("package name changed – never allowed")
 
