@@ -37,7 +37,8 @@ object DebugLog {
     }
 
     @Synchronized
-    fun text(): String = (listOf(header, "-".repeat(20)) + lines).joinToString("\n")
+    // Newest first: when a long log is cut while being pasted, the latest lines are the ones that survive.
+    fun text(): String = (listOf(header, "newest first", "-".repeat(20)) + lines.reversed()).joinToString("\n")
 
     @Synchronized
     fun clear() {

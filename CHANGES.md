@@ -1,5 +1,9 @@
 # Changes
 
+## 1.5.1
+- Fuel: the Debug log now records what the fuelGR map does (page, blocked or failed parts, page errors and what is on the page), to find why it stays white
+- Debug log: newest lines first, so they are not lost when a long log is cut
+
 ## 1.5.0
 - New tab Fuel: the fuelGR map with the fuel stations and their prices for all of Greece, opened at your location; long-press the map for another place. Refresh reloads it, Back goes back inside the map, and a button opens it in the browser
 
