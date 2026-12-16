@@ -29,6 +29,7 @@ class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         Geo.init(applicationContext)
         Checker.run(applicationContext)
         FarosWidget.updateAll(applicationContext)
+        Push.sync(applicationContext)
         return Result.success()
     }
 

@@ -61,6 +61,7 @@ object Http {
                     u = to
                     continue
                 }
+                if (code == 204) return ""  // EMSC: no earthquakes in that window
                 if (code != 200) {
                     com.polemarxos.faros.data.DebugLog.add("✗ ${if (post) "POST" else "GET"} ${short(u)} → HTTP $code (${System.currentTimeMillis() - t0} ms)")
                     throw IOException("HTTP $code")

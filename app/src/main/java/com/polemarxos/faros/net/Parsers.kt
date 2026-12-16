@@ -148,6 +148,7 @@ object Parsers {
     }
 
     fun quakes(json: String): List<Quake> {
+        if (json.isBlank()) return emptyList()
         val f = JSONObject(json).optJSONArray("features") ?: return emptyList()
         return (0 until f.length()).mapNotNull { i ->
             val p = f.getJSONObject(i).getJSONObject("properties")

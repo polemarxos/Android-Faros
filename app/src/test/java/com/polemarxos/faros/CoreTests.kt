@@ -275,6 +275,28 @@ class CoreTests {
         assertEquals(listOf(null, 38.0), com.polemarxos.faros.data.Cache.loadPharmacies().map { it.lat })
     }
 
+    @Test fun pushTopicsAndMessages() {
+        val s = Settings(quakeMinMag = 3.0, quakeRadiusKm = 200, fireRadiusKm = 30, lastLat = me.lat, lastLon = me.lon)
+        val t = com.polemarxos.faros.work.Push.topics(s, me)
+        assertTrue("faros_q" in t && "faros_test" in t && "faros_w_ATTIKI" in t && "faros_f_ATTIKI" in t)
+        assertFalse(t.any { it.startsWith("faros_w_KRITI") || it == "faros_f_KRITI" })
+        assertFalse("faros_q" in com.polemarxos.faros.work.Push.topics(s.copy(quakeAlerts = false), me))
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.polemarxos.faros.data.Cache.init(ctx)
+        com.polemarxos.faros.data.Prefs.setForTest(s)
+        val now = 1_800_000_000_000L
+        val q = mapOf("k" to "q", "id" to "P1", "t" to "${now - 60_000}", "la" to "38.2", "lo" to "23.9", "d" to "10", "m" to "4.2", "r" to "GREECE")
+        assertEquals("quake 4.2 shown", com.polemarxos.faros.work.Push.handle(ctx, q, now))
+        assertEquals("quake 4.2 already shown", com.polemarxos.faros.work.Push.handle(ctx, q, now))
+        assertTrue(com.polemarxos.faros.work.Push.handle(ctx, q + ("id" to "P2") + ("m" to "2.6"), now).endsWith("not for you"))
+        val w = mapOf("k" to "w", "id" to "W1#GR011", "h" to "Wind", "lv" to "3", "a" to "ATTIKI", "on" to "${now - 1000}", "ex" to "${now + 3600_000}", "ti" to "Πορτοκαλί", "tx" to "Άνεμοι")
+        assertEquals("warning ATTIKI shown", com.polemarxos.faros.work.Push.handle(ctx, w, now))
+        assertTrue(com.polemarxos.faros.work.Push.handle(ctx, w + ("id" to "W2") + ("a" to "KRITI"), now).endsWith("not for you"))
+        val f = mapOf("k" to "f", "t" to "$now", "la" to "38.05", "lo" to "23.80", "frp" to "12")
+        assertEquals("fire shown", com.polemarxos.faros.work.Push.handle(ctx, f, now))
+        assertTrue(com.polemarxos.faros.work.Push.handle(ctx, f + ("la" to "40.6") + ("lo" to "22.9"), now).endsWith("not for you"))
+    }
+
     @Test fun sorting() {
         val now = at(2026, 12, 16, 10, 0)
         val near = Pharmacy("n", "Near", "", "1", "", false, emptyList(), day, listOf(TimeRange(8 * 60, 14 * 60)), 37.981, 23.731)

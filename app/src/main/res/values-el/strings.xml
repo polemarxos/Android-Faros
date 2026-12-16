@@ -268,6 +268,10 @@
     <string name="w_no_quake">Κανένας σεισμός ≥ 3 σε 3 ημέρες</string>
 
     <string name="debug_log">Debug log</string>
+    <string name="push_on">Άμεσες ειδοποιήσεις: ενεργές (Firebase). Ο έλεγχος κάθε 15 λεπτά μένει ως εφεδρεία.</string>
+    <string name="push_off">Άμεσες ειδοποιήσεις: δεν έχουν ρυθμιστεί σε αυτή την έκδοση – οι ειδοποιήσεις έρχονται από τον έλεγχο κάθε 15 λεπτά.</string>
+    <string name="push_test_title">Φάρος: οι άμεσες ειδοποιήσεις λειτουργούν</string>
+    <string name="push_test_text">Δοκιμαστικό μήνυμα από τον server.</string>
     <string name="copy">Αντιγραφή</string>
     <string name="copied">Αντιγράφηκε</string>
     <string name="share">Κοινοποίηση</string>

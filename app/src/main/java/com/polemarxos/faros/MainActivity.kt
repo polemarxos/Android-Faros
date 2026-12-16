@@ -44,6 +44,7 @@ import com.polemarxos.faros.update.Updater
 import com.polemarxos.faros.widget.FarosWidget
 import com.polemarxos.faros.work.CheckWorker
 import com.polemarxos.faros.work.Checker
+import com.polemarxos.faros.work.Push
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -97,6 +98,8 @@ class MainActivity : AppCompatActivity(), Actions {
         }
         CheckWorker.schedule(this)
         Repo.showSaved()
+        // Follow the right Firebase topics whenever the alert settings change.
+        lifecycleScope.launch { Prefs.settings.collect { Push.sync(this@MainActivity) } }
         refreshStatus()
         if (savedInstanceState == null) firstAsk()
         refresh()
@@ -148,6 +151,7 @@ class MainActivity : AppCompatActivity(), Actions {
             language = AppCompatDelegate.getApplicationLocales().toLanguageTags().substringBefore('-'),
             version = BuildConfig.VERSION_NAME,
             xiaomi = Build.MANUFACTURER.equals("Xiaomi", true) || Build.BRAND.equals("Redmi", true) || Build.BRAND.equals("POCO", true),
+            push = if (Push.available(this)) Push.followed(this).size else -1,
         )
     }
 
@@ -181,6 +185,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshPharmacies(this@MainActivity, quick) },
             ) else emptyList()
             val loc = Repo.locate(this@MainActivity)
+            Push.sync(this@MainActivity)
             val moved = quick == null || loc == null || com.polemarxos.faros.data.Geo.km(quick, loc.lat, loc.lon) > 1.5
             if (moved || lists.isEmpty()) launch { Repo.refreshHospitals(this@MainActivity, loc) }
             launch {

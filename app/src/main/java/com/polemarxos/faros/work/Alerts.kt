@@ -113,6 +113,20 @@ object Alerts {
         )
 
     @android.annotation.SuppressLint("MissingPermission")
+    fun postTest(context: Context, text: String) {
+        if (!allowed(context)) return
+        NotificationManagerCompat.from(context).notify(
+            999,
+            NotificationCompat.Builder(context, CH_QUAKE)
+                .setSmallIcon(R.drawable.ic_stat_warning)
+                .setContentTitle(context.getString(R.string.push_test_title))
+                .setContentText(text.ifBlank { context.getString(R.string.push_test_text) })
+                .setAutoCancel(true)
+                .build(),
+        )
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
     fun postQuake(context: Context, q: Quake, me: LatLon?, s: Settings) {
         if (!allowed(context)) return
         val id = 1000 + (q.id.hashCode() and 0xffff)

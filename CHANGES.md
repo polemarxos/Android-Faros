@@ -1,5 +1,9 @@
 # Changes
 
+## 1.3.0
+- Instant alerts through Firebase: a small helper on our server (server/faros_push.py) checks the earthquakes every 30 seconds, the EMY warnings every 5 minutes and the satellite fires every 20 minutes, and the phone shows an alert within seconds. The 15-minute check stays as a backup; nothing is shown twice
+- Settings → About shows whether instant alerts are on
+
 ## 1.2.0
 - Lists appear at once: what was loaded earlier today is shown while the new lists load, the vrisko.gr page opens as soon as the app starts, the pharmacy area is remembered and the lists no longer wait for a fresh location fix
 - The map opens close up on your place

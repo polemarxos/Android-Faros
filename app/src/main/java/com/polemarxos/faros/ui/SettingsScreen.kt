@@ -190,6 +190,12 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
         item { SectionTitle(stringResource(R.string.about)) }
         item { Text(stringResource(R.string.version, status.version), style = MaterialTheme.typography.bodyLarge) }
         item {
+            Text(
+                if (status.push >= 0) stringResource(R.string.push_on) else stringResource(R.string.push_off),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = actions::checkUpdate) { Text(stringResource(R.string.check_updates)) }
                 TextButton(onClick = actions::openGitHub) { Text("GitHub") }

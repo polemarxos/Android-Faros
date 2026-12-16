@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Firebase project notifications-whs (shared with Warhammer Survivors). Read by FirebaseInitProvider.
+     google_app_id = the Android app com.polemarxos.faros in that project; empty = push off. -->
+<resources>
+    <string name="google_app_id" translatable="false">1:1071601142157:android:504fdf2cf85b02d3bc95c4</string>
+    <string name="gcm_defaultSenderId" translatable="false">1071601142157</string>
+    <string name="google_api_key" translatable="false">AIzaSyA2cDyVXbCYbjZsp1QzyFofDHWOl9-RQAw</string>
+    <string name="project_id" translatable="false">notifications-whs</string>
+    <string name="google_storage_bucket" translatable="false">notifications-whs.firebasestorage.app</string>
+</resources>

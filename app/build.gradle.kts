@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersion = "1.2.0"
-val appVersionCode = 10200
+val appVersion = "1.3.0"
+val appVersionCode = 10300
 
 android {
     namespace = "com.polemarxos.faros"
@@ -83,6 +83,8 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    implementation(platform("com.google.firebase:firebase-bom:33.16.0"))
+    implementation("com.google.firebase:firebase-messaging")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.15.1")

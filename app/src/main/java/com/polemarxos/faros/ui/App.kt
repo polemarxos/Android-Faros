@@ -79,6 +79,8 @@ data class Status(
     val language: String = "",
     val version: String = "",
     val xiaomi: Boolean = false,
+    /** Firebase topics followed; -1 = instant alerts not available in this build. */
+    val push: Int = -1,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

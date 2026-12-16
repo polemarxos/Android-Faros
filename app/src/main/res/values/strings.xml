@@ -281,6 +281,10 @@
 
     <!-- updates -->
     <string name="debug_log">Debug log</string>
+    <string name="push_on">Instant alerts: on (Firebase). The 15-minute check stays as a backup.</string>
+    <string name="push_off">Instant alerts: not set up in this version – alerts come from the 15-minute check.</string>
+    <string name="push_test_title">Φάρος: instant alerts work</string>
+    <string name="push_test_text">Test message from the server.</string>
     <string name="copy">Copy</string>
     <string name="copied">Copied</string>
     <string name="share">Share</string>
