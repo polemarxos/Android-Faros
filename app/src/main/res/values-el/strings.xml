@@ -260,12 +260,17 @@
     <string name="about">Σχετικά</string>
     <string name="version">Έκδοση %1$s</string>
     <string name="sources_all">Δεδομένα: vrisko.gr (φαρμακεία, εφημερίες νοσοκομείων του Υπουργείου Υγείας), EMSC (σεισμοί), NASA FIRMS (φωτιές), ΕΜΥ μέσω MeteoAlarm (προειδοποιήσεις), Πολιτική Προστασία (χάρτης κινδύνου πυρκαγιάς), OpenStreetMap (χάρτης, νοσοκομεία). Έλεγχος κάθε 15 λεπτά.</string>
-    <string name="disclaimer">Το Faros σας βοηθά να βρείτε γρήγορα πληροφορίες· δεν αντικαθιστά τα επίσημα μηνύματα του 112. Σε κίνδυνο καλέστε 112.</string>
+    <string name="disclaimer">Ο Φάρος σας βοηθά να βρείτε γρήγορα πληροφορίες· δεν αντικαθιστά τα επίσημα μηνύματα του 112. Σε κίνδυνο καλέστε 112.</string>
 
     <string name="w_no_pharmacy">Δεν βρέθηκε ανοιχτό φαρμακείο</string>
-    <string name="w_open_app">Ανοίξτε το Faros για ανανέωση</string>
+    <string name="w_open_app">Ανοίξτε τον Φάρο για ανανέωση</string>
     <string name="w_no_quake">Κανένας σεισμός ≥ 3 σε 3 ημέρες</string>
 
+    <string name="debug_log">Debug log</string>
+    <string name="copy">Αντιγραφή</string>
+    <string name="copied">Αντιγράφηκε</string>
+    <string name="share">Κοινοποίηση</string>
+    <string name="clear">Διαγραφή</string>
     <string name="check_updates">Έλεγχος για ενημερώσεις</string>
     <string name="update_available">Διαθέσιμη η έκδοση %1$s</string>
     <string name="up_to_date">Έχετε την τελευταία έκδοση.</string>

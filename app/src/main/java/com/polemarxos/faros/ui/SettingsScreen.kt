@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material3.AlertDialog
@@ -73,10 +74,11 @@ private fun <T> Choices(options: List<Pair<T, String>>, selected: T, enabled: Bo
 }
 
 @Composable
-fun SettingsScreen(s: Settings, status: Status, actions: Actions) {
+fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Boolean = false) {
     val context = LocalContext.current
     var regions by remember { mutableStateOf(false) }
     var manual by remember { mutableStateOf(false) }
+    var log by remember { mutableStateOf(startLog) }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp, 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (!status.notifications) item {
             Notice(Icons.Default.NotificationsOff, stringResource(R.string.notif_off), stringResource(R.string.allow), actions::askNotifications)
@@ -193,6 +195,11 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions) {
                 TextButton(onClick = actions::openGitHub) { Text("GitHub") }
             }
         }
+        item {
+            TextButton(onClick = { log = true }) {
+                Icon(Icons.Default.BugReport, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.debug_log))
+            }
+        }
         item { Text(stringResource(R.string.sources_all), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         item { Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)) }
     }
@@ -218,6 +225,7 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions) {
             confirmButton = { TextButton(onClick = { regions = false }) { Text(stringResource(R.string.close)) } },
         )
     }
+    if (log) DebugLogDialog { log = false }
     if (manual) {
         var name by remember { mutableStateOf("") }
         var number by remember { mutableStateOf("") }
@@ -241,4 +249,48 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions) {
             dismissButton = { TextButton(onClick = { manual = false }) { Text(stringResource(R.string.cancel)) } },
         )
     }
+}
+
+@Composable
+fun DebugLogDialog(onClose: () -> Unit) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(com.polemarxos.faros.data.DebugLog.text()) }
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(stringResource(R.string.debug_log)) },
+        text = {
+            androidx.compose.foundation.text.selection.SelectionContainer {
+                Text(
+                    text,
+                    Modifier.verticalScroll(rememberScrollState(Int.MAX_VALUE)),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                val cm = context.getSystemService(android.content.ClipboardManager::class.java)
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("Faros debug log", text))
+                android.widget.Toast.makeText(context, R.string.copied, android.widget.Toast.LENGTH_SHORT).show()
+            }) { Text(stringResource(R.string.copy)) }
+        },
+        dismissButton = {
+            Row {
+                TextButton(onClick = {
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent.createChooser(
+                                android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                                    .putExtra(android.content.Intent.EXTRA_TEXT, text), null,
+                            )
+                        )
+                    }
+                }) { Text(stringResource(R.string.share)) }
+                TextButton(onClick = { com.polemarxos.faros.data.DebugLog.clear(); text = com.polemarxos.faros.data.DebugLog.text() }) {
+                    Text(stringResource(R.string.clear))
+                }
+                TextButton(onClick = onClose) { Text(stringResource(R.string.close)) }
+            }
+        },
+    )
 }

@@ -22,11 +22,15 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 
 object Http {
-    const val UA = "Mozilla/5.0 (X11; Linux x86_64) Faros/1.0"  // no "Android" in it: vrisko.gr would send its mobile pages
+    // No "Android" in it: vrisko.gr would send its mobile pages, which the parsers do not read.
+    const val UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Faros/1.1"
+
+    private fun short(u: URL) = u.host.removePrefix("www.") + u.path.take(70)
 
     fun get(url: String, post: Boolean = false, timeout: Int = 20_000): String {
         var u = URL(url)
         var hops = 0
+        val t0 = System.currentTimeMillis()
         while (true) {
             val c = u.openConnection() as HttpURLConnection
             c.instanceFollowRedirects = false
@@ -34,6 +38,15 @@ object Http {
             c.readTimeout = timeout
             c.setRequestProperty("User-Agent", UA)
             c.setRequestProperty("Accept-Language", "el-GR,el;q=0.9,en;q=0.5")
+            // vrisko.gr sits behind a CDN with bot rules: look like the browser page that makes these calls.
+            if (u.host.endsWith("vrisko.gr")) {
+                c.setRequestProperty("Accept", if (post) "application/json, text/javascript, */*; q=0.01" else "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
+                c.setRequestProperty("Referer", "https://www.vrisko.gr/efimeries-farmakeion/")
+                if (post) {
+                    c.setRequestProperty("Origin", "https://www.vrisko.gr")
+                    c.setRequestProperty("X-Requested-With", "XMLHttpRequest")
+                }
+            }
             if (post) {
                 c.requestMethod = "POST"
                 c.doOutput = true
@@ -43,11 +56,21 @@ object Http {
             try {
                 val code = c.responseCode
                 if (code in 300..399 && hops++ < 5) {
-                    u = URL(u, c.getHeaderField("Location"))
+                    val to = URL(u, c.getHeaderField("Location"))
+                    com.polemarxos.faros.data.DebugLog.add("↪ ${short(u)} → $code ${short(to)}")
+                    u = to
                     continue
                 }
-                if (code != 200) throw IOException("HTTP $code")
-                return c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                if (code != 200) {
+                    com.polemarxos.faros.data.DebugLog.add("✗ ${if (post) "POST" else "GET"} ${short(u)} → HTTP $code (${System.currentTimeMillis() - t0} ms)")
+                    throw IOException("HTTP $code")
+                }
+                val body = c.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+                com.polemarxos.faros.data.DebugLog.add("${if (post) "POST" else "GET"} ${short(u)} → 200, ${body.length / 1024} KB, ${System.currentTimeMillis() - t0} ms")
+                return body
+            } catch (e: IOException) {
+                if (e.message?.startsWith("HTTP ") != true) com.polemarxos.faros.data.DebugLog.error("${if (post) "POST" else "GET"} ${short(u)}", e)
+                throw e
             } finally {
                 c.disconnect()
             }
@@ -61,12 +84,25 @@ object Sources {
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
+    private fun log(s: String) = com.polemarxos.faros.data.DebugLog.add(s)
+
+    /** A page that parsed to nothing: note what it was, to see in the log. */
+    private fun noteEmpty(what: String, html: String) {
+        val title = Regex("<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(1)?.trim()?.take(80)
+        log("⚠ $what: nothing found in ${html.length / 1024} KB, title \"$title\", starts: ${html.take(120).replace(Regex("\\s+"), " ")}")
+    }
+
     suspend fun searchAreas(query: String): List<Area> = withContext(Dispatchers.IO) {
         Parsers.areas(Http.get("$VRISKO/Pharmacy/GetAutocompleteRegions?query=${enc(query)}&locale=el", post = true))
+            .also { log("areas \"$query\": ${it.take(4).joinToString { a -> a.name + " (" + a.slug + ")" }}${if (it.size > 4) " +" + (it.size - 4) else ""}") }
     }
 
     suspend fun pharmacies(area: Area): List<Pharmacy> = withContext(Dispatchers.IO) {
-        Parsers.pharmacies(Http.get("$VRISKO/efimeries-farmakeion/${area.slug}/"), area.name, LocalDate.now(com.polemarxos.faros.data.ATHENS))
+        val html = Http.get("$VRISKO/efimeries-farmakeion/${area.slug}/")
+        Parsers.pharmacies(html, area.name, LocalDate.now(com.polemarxos.faros.data.ATHENS)).also {
+            log("pharmacies ${area.slug}: ${it.size} (on duty ${it.count { p -> p.duty }})")
+            if (it.isEmpty()) noteEmpty("pharmacies ${area.slug}", html)
+        }
     }
 
     suspend fun pharmacyCoordinates(id: String): Pair<Double, Double>? = withContext(Dispatchers.IO) {
@@ -93,7 +129,13 @@ object Sources {
         val today = LocalDate.now(com.polemarxos.faros.data.ATHENS)
         val lists = cities.map { c ->
             async(Dispatchers.IO) {
-                runCatching { Parsers.hospitals(Http.get("$VRISKO/efimeries-nosokomeion/${c.slug}/${c.page}/"), today) }.getOrNull()
+                runCatching {
+                    val html = Http.get("$VRISKO/efimeries-nosokomeion/${c.slug}/${c.page}/")
+                    Parsers.hospitals(html, today).also {
+                        log("hospital duties ${c.slug}: ${it.size}")
+                        if (it.isEmpty()) noteEmpty("hospitals ${c.slug}", html)
+                    }
+                }.onFailure { e -> com.polemarxos.faros.data.DebugLog.error("hospital duties ${c.slug}", e) }.getOrNull()
             }
         }.awaitAll()
         if (cities.isNotEmpty() && lists.all { it == null }) throw IOException("hospital duties unavailable")
@@ -108,7 +150,7 @@ object Sources {
                 "https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minlat=33.5&maxlat=42.2&minlon=19&maxlon=30" +
                     "&minmag=$minMag&starttime=$start&orderby=time&limit=500"
             )
-        )
+        ).also { log("quakes: ${it.size} Greek") }
     }
 
     private val FIRMS = listOf(
@@ -118,13 +160,20 @@ object Sources {
     )
 
     suspend fun fires(): List<Fire> = coroutineScope {
-        val parts = FIRMS.map { url -> async(Dispatchers.IO) { runCatching { Parsers.fires(Http.get(url, timeout = 40_000)) }.getOrNull() } }.awaitAll()
+        val parts = FIRMS.map { url ->
+            async(Dispatchers.IO) {
+                runCatching { Parsers.fires(Http.get(url, timeout = 40_000)) }
+                    .onFailure { e -> com.polemarxos.faros.data.DebugLog.error("fires", e) }.getOrNull()
+            }
+        }.awaitAll()
+        log("fires: ${parts.map { it?.size ?: "✗" }} on Greek land")
         if (parts.all { it == null }) throw IOException("fire data unavailable")
         parts.filterNotNull().flatten().sortedByDescending { it.time }
     }
 
     suspend fun warnings(greek: Boolean): List<Warning> = withContext(Dispatchers.IO) {
         Parsers.warnings(Http.get("https://feeds.meteoalarm.org/api/v1/warnings/feeds-greece"), System.currentTimeMillis(), greek)
+            .also { log("warnings: ${it.size} (${it.count { w -> w.level >= 3 }} orange/red)") }
     }
 
     /** Daily fire-risk map of the Civil Protection: /sites/default/files/YYYY-MM/YYMMDD.jpg (fire season, May–October). */

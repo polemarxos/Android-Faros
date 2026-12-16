@@ -10,6 +10,7 @@ import org.osmdroid.config.Configuration
 class FarosApp : Application() {
     override fun onCreate() {
         super.onCreate()
+        com.polemarxos.faros.data.DebugLog.init(this, BuildConfig.VERSION_NAME)
         Prefs.init(this)
         Cache.init(this)
         Geo.init(this)

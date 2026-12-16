@@ -59,6 +59,10 @@ class LayoutCheck {
             shot.save("$tag-settings-first")
             shot.show(lang, dark, 1.3f) { AppScreen(Tab.PHARMACIES, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, startSos = true) }
             shot.saveDialog("$tag-sos")
+            com.polemarxos.faros.data.DebugLog.add("GET vrisko.gr/efimeries-farmakeion/patra/ → 200, 512 KB, 840 ms")
+            com.polemarxos.faros.data.DebugLog.add("✗ GET vrisko.gr/efimeries-nosokomeion/athina/oles-oi-efimeries-nosokomeion/ → HTTP 403 (310 ms)")
+            shot.show(lang, dark, 1.3f) { com.polemarxos.faros.ui.SettingsScreen(Demo.settings, Demo.status, Actions.None, startLog = true) }
+            shot.saveDialog("$tag-debuglog")
             UpdateUi.state = UpdateState.Available(Updater.Release("1.1.0", "• Νέο widget\n• Πιο γρήγορη φόρτωση", "", 0))
             shot.show(lang, dark, 1.3f) { AppScreen(Tab.SETTINGS, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
             shot.saveDialog("$tag-update")

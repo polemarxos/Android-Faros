@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name" translatable="false">Faros</string>
+    <string name="app_name" translatable="false">Φάρος</string>
     <string name="widget_desc">Nearest open pharmacy and the latest earthquake</string>
 
     <!-- tabs & bar -->
@@ -271,14 +271,19 @@
     <string name="about">About</string>
     <string name="version">Version %1$s</string>
     <string name="sources_all">Data: vrisko.gr (pharmacies, hospital duties of the Ministry of Health), EMSC (earthquakes), NASA FIRMS (fires), EMY via MeteoAlarm (warnings), Civil Protection (fire risk map), OpenStreetMap (map, hospitals). Checks run every 15 minutes.</string>
-    <string name="disclaimer">Faros helps you find information quickly; it does not replace the official 112 messages. In danger, call 112.</string>
+    <string name="disclaimer">Φάρος (Faros) helps you find information quickly; it does not replace the official 112 messages. In danger, call 112.</string>
 
     <!-- widget -->
     <string name="w_no_pharmacy">No open pharmacy found</string>
-    <string name="w_open_app">Open Faros to refresh</string>
+    <string name="w_open_app">Open Φάρος to refresh</string>
     <string name="w_no_quake">No earthquake ≥ 3 in 3 days</string>
 
     <!-- updates -->
+    <string name="debug_log">Debug log</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied</string>
+    <string name="share">Share</string>
+    <string name="clear">Clear</string>
     <string name="check_updates">Check for updates</string>
     <string name="update_available">Version %1$s is available</string>
     <string name="up_to_date">You have the latest version.</string>

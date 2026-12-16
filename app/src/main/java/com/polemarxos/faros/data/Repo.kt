@@ -70,6 +70,7 @@ object Repo {
     @SuppressLint("MissingPermission")
     suspend fun locate(context: Context): LatLon? {
         if (!hasLocation(context)) {
+            DebugLog.add("location: no permission, last saved ${Prefs.current().last}")
             update { it.copy(locState = LocState.NO_PERMISSION, loc = it.loc ?: Prefs.current().last) }
             return state.value.loc
         }
@@ -93,6 +94,8 @@ object Repo {
                 }
             }
         } ?: last
+        DebugLog.add("location: last known ${last?.let { "${it.provider} ${(System.currentTimeMillis() - it.time) / 60000} min old ±${it.accuracy.toInt()} m" } ?: "none"}, " +
+            "used ${fresh?.let { "%.4f,%.4f (%s)".format(Locale.US, it.latitude, it.longitude, it.provider) } ?: "nothing"}")
         return if (fresh != null) {
             val ll = LatLon(fresh.latitude, fresh.longitude)
             Prefs.setLast(ll.lat, ll.lon)
@@ -111,24 +114,32 @@ object Repo {
 
     /** Picks the vrisko.gr area of a place from what the geocoder says about it. */
     suspend fun resolveArea(context: Context, loc: LatLon): Area? {
-        val names = withContext(Dispatchers.IO) { placeNames(context, loc) }
+        val geo = withContext(Dispatchers.IO) { placeNames(context, loc) }
+        // Also the nearest towns of the bundled list, in case the phone's geocoder gives nothing.
+        val towns = listOfNotNull(Geo.nearestTown(loc.lat, loc.lon, 0.0)?.takeIf { it.second < 15 }?.first?.name,
+            Geo.nearestTown(loc.lat, loc.lon)?.takeIf { it.second < 25 }?.first?.name)
+        val names = (geo + towns).distinct()
+        DebugLog.add("area: geocoder ${geo.ifEmpty { listOf("—") }}, towns $towns")
         for (name in names) {
             val found = runCatching { Sources.searchAreas(name) }.getOrNull().orEmpty()
             if (found.isEmpty()) continue
             val n = norm(name)
-            return found.firstOrNull { norm(it.region) == n || norm(it.name) == n }
+            val pick = found.firstOrNull { norm(it.region) == n || norm(it.name) == n }
                 ?: found.firstOrNull { norm(it.region).startsWith(n) || norm(it.name).startsWith(n) }
                 ?: found.firstOrNull { norm(it.name).contains(n) }
                 ?: continue
+            DebugLog.add("area: picked ${pick.name} (${pick.slug}) from \"$name\"")
+            return pick
         }
+        DebugLog.add("area: none found")
         return null
     }
 
     @Suppress("DEPRECATION")
     private fun placeNames(context: Context, loc: LatLon): List<String> {
-        if (!Geocoder.isPresent()) return emptyList()
+        if (!Geocoder.isPresent()) { DebugLog.add("geocoder: not present"); return emptyList() }
         val g = Geocoder(context, Locale.forLanguageTag("el-GR"))
-        val list = runCatching { g.getFromLocation(loc.lat, loc.lon, 3) }.getOrNull().orEmpty()
+        val list = runCatching { g.getFromLocation(loc.lat, loc.lon, 3) }.onFailure { DebugLog.error("geocoder", it) }.getOrNull().orEmpty()
         return list.flatMap { listOf(it.subLocality, it.locality, it.subAdminArea) }
             .filterNotNull().map { it.trim() }.filter { it.length >= 3 }.distinct()
     }
@@ -145,11 +156,14 @@ object Repo {
             }
             val areas = (listOfNotNull(auto.takeIf { s.autoArea }) + s.areas).distinctBy { it.slug }
             if (areas.isEmpty()) {
+                DebugLog.add("pharmacies: no area (auto ${s.autoArea}, location ${loc != null})")
                 update { it.copy(pharmacies = it.pharmacies.done(emptyList())) }
                 return
             }
-            val lists = coroutineScope { areas.map { a -> async { runCatching { Sources.pharmacies(a) }.getOrNull() } }.awaitAll() }
-            if (lists.all { it == null }) throw java.io.IOException("no pharmacy data")
+            val lists = coroutineScope {
+                areas.map { a -> async { runCatching { Sources.pharmacies(a) }.onFailure { DebugLog.error("pharmacies ${a.slug}", it) }.getOrNull() } }.awaitAll()
+            }
+            if (lists.all { it == null }) throw java.io.IOException("no pharmacy data for ${areas.map { it.slug }}")
             val all = lists.filterNotNull().flatten().distinctBy { it.id }
                 .map { p -> Cache.coords(p.id)?.let { c -> p.copy(lat = c.first, lon = c.second) } ?: p }
             // Show the list at once; fetch missing coordinates in batches (open ones first) and update as they come.
@@ -168,6 +182,7 @@ object Repo {
             update { it.copy(pharmacies = it.pharmacies.done(current)) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("pharmacies", e)
             update { it.copy(pharmacies = it.pharmacies.failed()) }
         }
     }
@@ -186,6 +201,7 @@ object Repo {
             }
         }.awaitAll()
         Cache.putCoords(found)
+        DebugLog.add("coordinates: ${found.size} of ${list.size} found")
         out
     }
 
@@ -219,6 +235,7 @@ object Repo {
             update { it.copy(hospitals = it.hospitals.done(mergeHospitals(base, duties, cities)), dutyCities = cities.map { c -> c.name }) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("hospitals", e)
             update { it.copy(hospitals = Feed(base, error = true, time = System.currentTimeMillis())) }
         }
     }
@@ -233,6 +250,7 @@ object Repo {
             update { it.copy(quakes = it.quakes.done(list)) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("quakes", e)
             update { it.copy(quakes = it.quakes.failed()) }
         }
     }
@@ -244,6 +262,7 @@ object Repo {
             update { it.copy(fires = it.fires.done(list)) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("fires", e)
             update { it.copy(fires = it.fires.failed()) }
         }
     }
@@ -255,6 +274,7 @@ object Repo {
             update { it.copy(warnings = it.warnings.done(list)) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("warnings", e)
             update { it.copy(warnings = it.warnings.failed()) }
         }
     }

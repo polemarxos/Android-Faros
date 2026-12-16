@@ -164,6 +164,7 @@ class MainActivity : AppCompatActivity(), Actions {
 
     override fun refresh() {
         loadJob?.cancel()
+        com.polemarxos.faros.data.DebugLog.add("refresh · location permission ${Repo.hasLocation(this)} · notifications ${status.notifications}")
         loadJob = lifecycleScope.launch {
             val greek = Texts.isGreek(this@MainActivity)
             val hazards = listOf(

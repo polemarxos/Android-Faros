@@ -114,6 +114,10 @@ object Checker {
         }
         val warnings = if (!s.weatherAlerts) null else warningsIn ?: runCatching { Sources.warnings(Repo.greek(context)) }.getOrNull()
         val found = pick(s, me, quakes, fires, warnings, System.currentTimeMillis(), Cache::seen, Cache::primed, Cache::setSeen)
+        com.polemarxos.faros.data.DebugLog.add(
+            "check: quakes ${quakes?.size ?: "-"}, fires ${fires?.size ?: "-"}, warnings ${warnings?.size ?: "-"} → alerts " +
+                "${found.quakes.size}/${found.fires.size}/${found.warnings.size}, place ${me?.let { "%.3f,%.3f".format(java.util.Locale.US, it.lat, it.lon) } ?: "unknown"}"
+        )
         found.quakes.forEach { Alerts.postQuake(context, it, me, s) }
         found.fires.forEach { (f, n) -> Alerts.postFire(context, f, me!!, n) }
         found.warnings.forEach { Alerts.postWarning(context, it) }

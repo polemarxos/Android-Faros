@@ -1,5 +1,11 @@
 # Changes
 
+## 1.1.0
+- The app is now called Φάρος
+- Settings → About → Debug log: what the app requested and what came back, with Copy and Share
+- Pharmacy area: when the phone cannot name your area, the nearest town is used
+- Requests to vrisko.gr now look like the vrisko.gr page itself (it filters unknown clients)
+
 ## 1.0.0
 - Pharmacies tab: open and on-duty pharmacies nearest first, with today's hours and whether each one is open, on duty or closed right now
 - Hospitals tab: Ministry of Health duties (Athens, Thessaloniki, Patra, Argolida, Heraklion, Ioannina, Larisa), clinic filter, and the nearest hospitals and health centres everywhere else
