@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.2
+- Fuel: the Debug log also records the map's size, tiles and stations on the page, any window covering it, the location request, and whether the screen area is drawn white
+
 ## 1.5.1
 - Fuel: the Debug log now records what the fuelGR map does (page, blocked or failed parts, page errors and what is on the page), to find why it stays white
 - Debug log: newest lines first, so they are not lost when a long log is cut

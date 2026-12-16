@@ -81,7 +81,9 @@ object FuelWeb {
             }
             override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
                 // The map gets the location only if the app already has it; it never asks on its own.
-                callback.invoke(origin, Repo.hasLocation(w.context), false)
+                val ok = Repo.hasLocation(w.context)
+                DebugLog.add("fuelGR asks for the location → ${if (ok) "given" else "no permission"}")
+                callback.invoke(origin, ok, false)
             }
         }
         w.webViewClient = object : WebViewClient() {
@@ -106,17 +108,47 @@ object FuelWeb {
                 canGoBack = v.canGoBack()
                 DebugLog.add("fuelGR page finished · $url")
                 // What is actually on the page a few seconds later (bot check, empty page or the map).
-                v.postDelayed({
-                    v.evaluateJavascript(
-                        "(function(){var b=document.body;return document.title+' | text '+(b?b.innerText.length:0)+' | '+(b?b.innerText.replace(/\\s+/g,' ').substring(0,120):'')+' | scripts '+document.scripts.length+' | leaflet '+(typeof L)+' | google '+(typeof google)+' | '+window.innerWidth+'x'+window.innerHeight})()"
-                    ) { r -> DebugLog.add("fuelGR page: ${r.trim('"')}") }
-                }, 6000)
+                v.postDelayed({ probe(v, "6 s") }, 6000)
+                v.postDelayed({ probe(v, "15 s") }, 15000)
             }
         }
         DebugLog.add("fuelGR: opening the map · webview ${android.webkit.WebView.getCurrentWebViewPackage()?.versionName}")
         if (!robolectric) w.loadUrl(URL)
         view = w
         return w
+    }
+
+    private const val PROBE = "(function(){" +
+        "function d(i){var e=document.getElementById(i);if(!e)return i+':-';var s=getComputedStyle(e);return i+':'+s.display+'/'+s.visibility+'/'+s.opacity}" +
+        "var b=document.body,m=document.getElementById('map'),r=m?m.getBoundingClientRect():null;" +
+        "var c=document.elementFromPoint(innerWidth/2,innerHeight/2);" +
+        "return document.title+' | text '+(b?b.innerText.length:0)+' | leaflet '+(typeof L)+' | google '+(typeof google)" +
+        "+' | view '+innerWidth+'x'+innerHeight+' | map '+(r?Math.round(r.width)+'x'+Math.round(r.height)+' @'+Math.round(r.top):'none')" +
+        "+' | tiles '+document.querySelectorAll('.leaflet-tile-loaded').length+'/'+document.querySelectorAll('.leaflet-tile').length" +
+        "+' | markers '+document.querySelectorAll('.leaflet-marker-icon').length" +
+        "+' | centre '+(c?c.tagName+'#'+c.id+'.'+String(c.className).substring(0,40):'-')" +
+        "+' | '+['loading','cookies_manager','help-modal','about-modal','play_store_modal','gasstation-list'].map(d).join(' ')" +
+        "+' | bg '+(b?getComputedStyle(b).backgroundColor:'-')})()"
+
+    /** What is on the page and what the WebView actually draws, for the Debug log. */
+    private fun probe(v: WebView, label: String) {
+        if (view !== v) return
+        v.evaluateJavascript(PROBE) { r -> DebugLog.add("fuelGR page $label: ${r.trim('"')}") }
+        runCatching {
+            val w = v.width; val h = v.height
+            if (w <= 0 || h <= 0) { DebugLog.add("fuelGR view $label: size ${w}x$h, shown ${v.isShown}"); return@runCatching }
+            val bmp = Bitmap.createBitmap(w / 4, h / 4, Bitmap.Config.ARGB_8888)
+            val c = android.graphics.Canvas(bmp)
+            c.scale(0.25f, 0.25f)
+            v.draw(c)
+            var white = 0; var total = 0
+            for (y in 0 until bmp.height step 4) for (x in 0 until bmp.width step 4) {
+                val p = bmp.getPixel(x, y); total++
+                if ((p shr 16 and 0xff) > 245 && (p shr 8 and 0xff) > 245 && (p and 0xff) > 245) white++
+            }
+            bmp.recycle()
+            DebugLog.add("fuelGR view $label: ${w}x$h, shown ${v.isShown}, alpha ${v.alpha}, layer ${v.layerType}, drawn white ${white * 100 / maxOf(total, 1)}%")
+        }.onFailure { DebugLog.error("fuelGR view", it) }
     }
 
     private var notes = 0
