@@ -80,7 +80,7 @@ object Repo {
             .mapNotNull { p -> runCatching { lm.getLastKnownLocation(p) }.getOrNull() }
             .maxByOrNull { it.time }
         // A fix from the last 10 minutes is good enough; otherwise ask for a fresh one (max 15 s).
-        val fresh = if (last != null && System.currentTimeMillis() - last.time < 10 * 60_000) last else withTimeoutOrNull(15_000) {
+        val fresh = if (last != null && System.currentTimeMillis() - last.time < 30 * 60_000) last else withTimeoutOrNull(15_000) {
             val provider = when {
                 lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER) -> LocationManager.NETWORK_PROVIDER
                 lm.isProviderEnabled(LocationManager.GPS_PROVIDER) -> LocationManager.GPS_PROVIDER
@@ -149,11 +149,13 @@ object Repo {
         try {
             val s = Prefs.current()
             var auto = state.value.autoArea
+            if (auto == null) Cache.loadAutoArea()?.let { (a, at) -> auto = a; autoFor = at }
             if (s.autoArea && loc != null && (auto == null || autoFor == null || Geo.km(autoFor!!, loc.lat, loc.lon) > 1.5)) {
-                auto = resolveArea(context, loc)
+                auto = resolveArea(context, loc) ?: auto.takeIf { autoFor != null && Geo.km(autoFor!!, loc.lat, loc.lon) < 5 }
                 autoFor = loc
-                update { it.copy(autoArea = auto) }
+                auto?.let { Cache.saveAutoArea(it, loc) }
             }
+            update { it.copy(autoArea = auto) }
             val areas = (listOfNotNull(auto.takeIf { s.autoArea }) + s.areas).distinctBy { it.slug }
             if (areas.isEmpty()) {
                 DebugLog.add("pharmacies: no area (auto ${s.autoArea}, location ${loc != null})")
@@ -190,7 +192,7 @@ object Repo {
     private var autoFor: LatLon? = null
 
     private suspend fun fillCoords(list: List<Pharmacy>): List<Pharmacy> = coroutineScope {
-        val gate = Semaphore(6)
+        val gate = Semaphore(8)
         val found = HashMap<String, Pair<Double, Double>>()
         val out = list.map { p ->
             async {
@@ -232,11 +234,32 @@ object Repo {
         val base = withContext(Dispatchers.IO) { bundledHospitals(context) }
         try {
             val (duties, cities) = Sources.hospitalDuties(loc)
-            update { it.copy(hospitals = it.hospitals.done(mergeHospitals(base, duties, cities)), dutyCities = cities.map { c -> c.name }) }
+            val merged = mergeHospitals(base, duties, cities)
+            withContext(Dispatchers.IO) { Cache.saveHospitals(merged, cities.map { c -> c.name }) }
+            update { it.copy(hospitals = it.hospitals.done(merged), dutyCities = cities.map { c -> c.name }) }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
             DebugLog.error("hospitals", e)
             update { it.copy(hospitals = Feed(base, error = true, time = System.currentTimeMillis())) }
+        }
+    }
+
+    /** On start: show what was loaded earlier today at once, while the new lists load. */
+    fun showSaved() {
+        val today = java.time.LocalDate.now(ATHENS)
+        val ph = Cache.loadPharmacies().filter { it.date == today || it.ranges.any { r -> r.nextDay } && it.date == today.minusDays(1) }
+        val auto = Cache.loadAutoArea()?.first
+        val hosp = Cache.loadHospitals()
+        val quakes = Cache.loadQuakes()
+        update { d ->
+            d.copy(
+                loc = d.loc ?: Prefs.current().last,
+                autoArea = d.autoArea ?: auto,
+                pharmacies = if (d.pharmacies.items.isEmpty() && ph.isNotEmpty()) d.pharmacies.copy(items = ph) else d.pharmacies,
+                hospitals = if (d.hospitals.items.isEmpty() && hosp != null) d.hospitals.copy(items = hosp.first) else d.hospitals,
+                dutyCities = if (d.dutyCities.isEmpty() && hosp != null) hosp.second else d.dutyCities,
+                quakes = if (d.quakes.items.isEmpty() && quakes.isNotEmpty()) d.quakes.copy(items = quakes) else d.quakes,
+            )
         }
     }
 

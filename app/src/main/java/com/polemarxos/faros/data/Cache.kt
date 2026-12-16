@@ -40,10 +40,10 @@ object Cache {
 
     fun savePharmacies(list: List<Pharmacy>) {
         val a = JSONArray()
-        list.filter { it.lat != null }.take(60).forEach { p ->
+        list.take(500).forEach { p ->
             a.put(
                 JSONObject().put("i", p.id).put("n", p.name).put("a", p.address).put("t", p.phone).put("r", p.area)
-                    .put("d", p.duty).put("day", p.date.toString()).put("la", p.lat).put("lo", p.lon)
+                    .put("d", p.duty).put("day", p.date.toString()).apply { if (p.lat != null && p.lon != null) put("la", p.lat).put("lo", p.lon) }
                     .put("h", JSONArray(p.ranges.map { JSONArray().put(it.start).put(it.end).put(it.nextDay) }))
             )
         }
@@ -58,10 +58,57 @@ object Cache {
                 o.getString("i"), o.getString("n"), o.optString("a"), o.optString("t"), o.optString("r"), o.optBoolean("d"),
                 emptyList(), LocalDate.parse(o.getString("day")),
                 (0 until h.length()).map { h.getJSONArray(it) }.map { TimeRange(it.getInt(0), it.getInt(1), it.getBoolean(2)) },
-                o.getDouble("la"), o.getDouble("lo"),
+                if (o.has("la")) o.getDouble("la") else null, if (o.has("lo")) o.getDouble("lo") else null,
             )
         }
     }.getOrDefault(emptyList())
+
+    // ---- the pharmacy area found for a place (skips geocoder + search next time) ----
+
+    fun saveAutoArea(a: Area, at: LatLon) {
+        sp?.edit()?.putString("autoArea", JSONObject().put("n", a.name).put("s", a.slug).put("p", a.prefecture).put("r", a.region)
+            .put("la", at.lat).put("lo", at.lon).toString())?.apply()
+    }
+
+    fun loadAutoArea(): Pair<Area, LatLon>? = runCatching {
+        val o = JSONObject(sp?.getString("autoArea", null) ?: return null)
+        Area(o.getString("n"), o.getString("s"), o.optString("p"), o.optString("r")) to LatLon(o.getDouble("la"), o.getDouble("lo"))
+    }.getOrNull()
+
+    // ---- hospitals with today's duties (shown at once on the next start) ----
+
+    fun saveHospitals(list: List<Hospital>, cities: List<String>) {
+        val a = JSONArray()
+        list.forEach { h ->
+            a.put(JSONObject().put("n", h.name).put("a", h.address).put("t", h.phone).put("la", h.lat).put("lo", h.lon)
+                .put("p", h.private).put("k", h.dutyKnown)
+                .put("d", JSONArray(h.duties.map { d ->
+                    JSONObject().put("day", d.date.toString()).put("s", d.range.start).put("e", d.range.end).put("x", d.range.nextDay)
+                        .put("c", JSONArray(d.clinics))
+                })))
+        }
+        sp?.edit()?.putString("hospitals", JSONObject().put("day", LocalDate.now(ATHENS).toString()).put("cities", JSONArray(cities)).put("list", a).toString())?.apply()
+    }
+
+    /** Today's saved list, or null (none, or from another day). */
+    fun loadHospitals(): Pair<List<Hospital>, List<String>>? = runCatching {
+        val o = JSONObject(sp?.getString("hospitals", null) ?: return null)
+        if (o.getString("day") != LocalDate.now(ATHENS).toString()) return null
+        val a = o.getJSONArray("list")
+        val c = o.getJSONArray("cities")
+        (0 until a.length()).map { a.getJSONObject(it) }.map { h ->
+            val d = h.getJSONArray("d")
+            Hospital(
+                h.getString("n"), h.optString("a"), h.optString("t"), h.getDouble("la"), h.getDouble("lo"), h.optBoolean("p"),
+                (0 until d.length()).map { d.getJSONObject(it) }.map { x ->
+                    val cl = x.getJSONArray("c")
+                    ClinicDuty(LocalDate.parse(x.getString("day")), TimeRange(x.getInt("s"), x.getInt("e"), x.getBoolean("x")),
+                        (0 until cl.length()).map { cl.getString(it) })
+                },
+                h.optBoolean("k"),
+            )
+        } to (0 until c.length()).map { c.getString(it) }
+    }.getOrNull()
 
     // ---- last earthquake (widget) ----
 

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.2.0
+- Lists appear at once: what was loaded earlier today is shown while the new lists load, the vrisko.gr page opens as soon as the app starts, the pharmacy area is remembered and the lists no longer wait for a fresh location fix
+- The map opens close up on your place
+- The red number on Alerts counts only what concerns you (warnings for your area, earthquakes you get alerts for, fires near you) and each tab shows its own number
+
 ## 1.1.1
 - Pharmacies and hospital duties load again: vrisko.gr refused the app's requests (HTTP 403 from its CDN), so they now go through the phone's WebView like a normal browser
 

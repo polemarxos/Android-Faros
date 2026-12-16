@@ -90,6 +90,7 @@
     <string name="fires">Fires</string>
     <string name="prepare">Be ready</string>
     <string name="your_area">Your warning area: %1$s</string>
+    <string name="badge_info">The red number counts only what concerns you: warnings for your area, earthquakes you set alerts for (24 h) and fires near you.</string>
     <string name="no_warnings">No weather warnings for Greece right now.</string>
     <string name="active_now">In force now</string>
     <string name="source_weather">Source: Hellenic National Meteorological Service (EMY) via MeteoAlarm.</string>

@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity(), Actions {
             }
         }
         CheckWorker.schedule(this)
+        Repo.showSaved()
         refreshStatus()
         if (savedInstanceState == null) firstAsk()
         refresh()
@@ -130,7 +131,7 @@ class MainActivity : AppCompatActivity(), Actions {
                     TARGET_WEATHER -> Layer.WEATHER
                     else -> Layer.PHARMACIES
                 }
-                val zoom = when (layer) { Layer.WEATHER -> 6.5; Layer.QUAKES -> 8.5; else -> 11.0 }
+                val zoom = when (layer) { Layer.WEATHER -> 6.5; Layer.QUAKES -> 8.5; else -> 12.0 }
                 showOnMap(MapFocus(layer, intent.getDoubleExtra(EXTRA_LAT, 38.4), intent.getDoubleExtra(EXTRA_LON, 23.8), zoom))
             }
             ACTION_IM_OK -> imOk()
@@ -172,8 +173,16 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshWarnings(greek) },
                 launch { Repo.refreshFires() },
             )
+            launch { com.polemarxos.faros.net.Browser.warmUp() }
+            // Start the lists with the last known place right away; look again if the fresh fix is far from it.
+            val quick = Repo.data.value.loc ?: Prefs.current().last
+            val lists = if (quick != null && Repo.hasLocation(this@MainActivity)) listOf(
+                launch { Repo.refreshHospitals(this@MainActivity, quick) },
+                launch { Repo.refreshPharmacies(this@MainActivity, quick) },
+            ) else emptyList()
             val loc = Repo.locate(this@MainActivity)
-            launch { Repo.refreshHospitals(this@MainActivity, loc) }
+            val moved = quick == null || loc == null || com.polemarxos.faros.data.Geo.km(quick, loc.lat, loc.lon) > 1.5
+            if (moved || lists.isEmpty()) launch { Repo.refreshHospitals(this@MainActivity, loc) }
             launch {
                 hazards.forEach { it.join() }
                 val d = Repo.data.value
@@ -187,7 +196,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 }
                 FarosWidget.updateAll(this@MainActivity)
             }
-            Repo.refreshPharmacies(this@MainActivity, loc)
+            if (moved || lists.isEmpty()) Repo.refreshPharmacies(this@MainActivity, loc) else lists.forEach { it.join() }
             FarosWidget.updateAll(this@MainActivity)
         }
     }

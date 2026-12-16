@@ -82,6 +82,7 @@
     <string name="fires">Φωτιές</string>
     <string name="prepare">Ετοιμότητα</string>
     <string name="your_area">Η περιοχή προειδοποιήσεών σας: %1$s</string>
+    <string name="badge_info">Ο κόκκινος αριθμός μετρά μόνο ό,τι σας αφορά: προειδοποιήσεις για την περιοχή σας, σεισμούς για τους οποίους έχετε ειδοποίηση (24 ώρες) και φωτιές κοντά σας.</string>
     <string name="no_warnings">Δεν υπάρχουν καιρικές προειδοποιήσεις για την Ελλάδα αυτή τη στιγμή.</string>
     <string name="active_now">Ισχύει τώρα</string>
     <string name="source_weather">Πηγή: Εθνική Μετεωρολογική Υπηρεσία (ΕΜΥ) μέσω MeteoAlarm.</string>

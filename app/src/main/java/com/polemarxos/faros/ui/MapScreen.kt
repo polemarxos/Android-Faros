@@ -113,13 +113,14 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
         map.onResume()
         onDispose { map.onPause(); map.onDetach() }
     }
-    LaunchedEffect(focus?.stamp) {
+    // A notification or list tap says where to look; otherwise your place, close up (also when it arrives later).
+    LaunchedEffect(focus?.stamp, data.loc == null) {
         if (focus != null) {
             layer = focus.layer
             map.controller.setZoom(focus.zoom)
             map.controller.setCenter(GeoPoint(focus.lat, focus.lon))
         } else data.loc?.let {
-            map.controller.setZoom(12.0)
+            map.controller.setZoom(15.0)
             map.controller.setCenter(GeoPoint(it.lat, it.lon))
         }
     }
@@ -216,7 +217,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
         SmallFloatingActionButton(
             onClick = {
                 val me = data.loc
-                if (me == null) actions.askLocation() else { map.controller.setZoom(13.0); map.controller.animateTo(GeoPoint(me.lat, me.lon)) }
+                if (me == null) actions.askLocation() else { map.controller.setZoom(15.0); map.controller.animateTo(GeoPoint(me.lat, me.lon)) }
             },
             modifier = Modifier.align(Alignment.BottomEnd).padding(12.dp),
         ) { Icon(Icons.Default.MyLocation, stringResource(R.string.my_location)) }

@@ -79,6 +79,18 @@ object Alerts {
         }
     }
 
+    /** What concerns you right now: weather warnings for your areas, earthquakes that would alert you (24 h), fires near you. */
+    data class ForYou(val weather: Int, val quakes: Int, val fires: Int) { val total get() = weather + quakes + fires }
+
+    fun forYou(s: Settings, me: LatLon?, quakes: List<Quake>, fires: List<Fire>, warnings: List<Warning>, now: Long): ForYou {
+        val watched = watchedRegions(s, me)
+        return ForYou(
+            weather = warnings.count { it.regionCode in watched && it.expires > now && it.onset < now + 24 * 3600_000L },
+            quakes = quakes.count { now - it.time < 24 * 3600_000L && quakeMatches(it, s, me) },
+            fires = if (me == null) 0 else clusters(fires.filter { fireMatches(it, s, me) }).size,
+        )
+    }
+
     // ---------------- posting ----------------
 
     private fun allowed(context: Context) = Build.VERSION.SDK_INT < 33 ||

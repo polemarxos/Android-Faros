@@ -245,6 +245,36 @@ class CoreTests {
         assertFalse(Alerts.warningMatches(warnings[2], withKriti.copy(snowAlerts = false), me))
     }
 
+    @Test fun forYouCountsOnlyWhatConcernsMe() {
+        val now = 1_800_000_000_000L
+        val s = Settings(quakeMinMag = 4.0, quakeRadiusKm = 200, fireRadiusKm = 30)
+        val warnings = listOf(
+            Warning("a", Hazard.WIND, 2, EmyRegion.ATTIKI.name, "Αττική", "", "", now - 1000, now + 3600_000),
+            Warning("b", Hazard.WIND, 3, EmyRegion.KRITI.name, "Κρήτη", "", "", now - 1000, now + 3600_000),
+        )
+        val quakes = listOf(quake("q", 4.5, 38.2, 23.9, now - 3600_000), quake("far", 5.0, 35.3, 25.1, now - 3600_000))
+        val fires = listOf(Fire(38.05, 23.80, now, "N", "n", 1.0), Fire(38.051, 23.801, now, "N", "n", 1.0))
+        val f = Alerts.forYou(s, me, quakes, fires, warnings, now)
+        assertEquals(Alerts.ForYou(1, 1, 1), f)
+        assertEquals(3, f.total)
+    }
+
+    @Test fun savedLists() {
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.polemarxos.faros.data.Cache.init(ctx)
+        val h = Parsers.hospitals(res("hosp_athina.html"), LocalDate.now(ATHENS))
+        com.polemarxos.faros.data.Cache.saveHospitals(h, listOf("ATHINA"))
+        val back = com.polemarxos.faros.data.Cache.loadHospitals()!!
+        assertEquals(h, back.first)
+        assertEquals(listOf("ATHINA"), back.second)
+        val a = Area("Αγία Παρασκευή", "agia-paraskeyi", "ΑΤΤΙΚΗΣ", "Αγία Παρασκευή")
+        com.polemarxos.faros.data.Cache.saveAutoArea(a, me)
+        assertEquals(a to me, com.polemarxos.faros.data.Cache.loadAutoArea())
+        val p = Pharmacy("1", "A", "", "", "", false, emptyList(), LocalDate.now(ATHENS), listOf(TimeRange(480, 1260)))
+        com.polemarxos.faros.data.Cache.savePharmacies(listOf(p, p.copy(id = "2", lat = 38.0, lon = 23.8)))
+        assertEquals(listOf(null, 38.0), com.polemarxos.faros.data.Cache.loadPharmacies().map { it.lat })
+    }
+
     @Test fun sorting() {
         val now = at(2026, 12, 16, 10, 0)
         val near = Pharmacy("n", "Near", "", "1", "", false, emptyList(), day, listOf(TimeRange(8 * 60, 14 * 60)), 37.981, 23.731)

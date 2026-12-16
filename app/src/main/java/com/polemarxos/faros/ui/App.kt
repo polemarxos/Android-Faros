@@ -133,7 +133,9 @@ fun AppScreen(
         },
         bottomBar = {
             if (main) NavigationBar {
-                val warnCount = data.warnings.items.count { it.level >= 3 }
+                val warnCount = androidx.compose.runtime.remember(data, settings, now / 60_000) {
+                    com.polemarxos.faros.work.Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now).total
+                }
                 listOf(
                     Triple(Tab.PHARMACIES, Icons.Default.LocalPharmacy, R.string.tab_pharmacies),
                     Triple(Tab.HOSPITALS, Icons.Default.LocalHospital, R.string.tab_hospitals),

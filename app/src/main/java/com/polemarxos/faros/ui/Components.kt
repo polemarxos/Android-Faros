@@ -93,8 +93,10 @@ fun Notice(icon: ImageVector, text: String, button: String? = null, onClick: () 
         Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
             Spacer(Modifier.width(12.dp))
-            Text(text, Modifier.weight(1f), color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
-            if (button != null) TextButton(onClick = onClick) { Text(button) }
+            Column(Modifier.weight(1f)) {
+                Text(text, color = MaterialTheme.colorScheme.onSecondaryContainer, style = MaterialTheme.typography.bodyMedium)
+                if (button != null) TextButton(onClick = onClick, modifier = Modifier.align(Alignment.End)) { Text(button) }
+            }
         }
     }
 }

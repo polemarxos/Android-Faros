@@ -81,8 +81,14 @@ object Browser {
         val code = withTimeout(30_000) { done.await() }
         DebugLog.add("webview: opened vrisko.gr → $code")
         if (code != 200) throw IOException("vrisko.gr page HTTP $code")
-        delay(1500) // let the site's own scripts finish (they set the cookies the CDN wants)
+        delay(600) // let the site's own scripts start (they set the cookies the CDN wants)
         loaded = true
+    }
+
+    /** Opens the vrisko.gr page early (at app start), so the first list does not wait for it. */
+    suspend fun warmUp() {
+        if (!enabled) return
+        runCatching { lock.withLock { if (!loaded) open() } }.onFailure { DebugLog.error("webview warm-up", it) }
     }
 
     /** GET or POST [url] (on vrisko.gr) from inside the open page. Returns the body; throws on errors. */

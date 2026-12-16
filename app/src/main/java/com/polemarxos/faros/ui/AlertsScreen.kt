@@ -87,10 +87,16 @@ import java.time.LocalDate
 fun AlertsScreen(data: AppData, settings: Settings, actions: Actions, now: Long, startSub: Int = 0, onGuide: () -> Unit) {
     var sub by rememberSaveable(startSub) { mutableStateOf(startSub) }
     Column(Modifier.fillMaxSize()) {
+        val mine = remember(data, settings, now / 60_000) { Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now) }
         androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = sub, edgePadding = 8.dp) {
-            listOf(R.string.weather, R.string.quakes, R.string.fires, R.string.prepare).forEachIndexed { i, t ->
-                Tab(sub == i, { sub = i }, text = { Text(stringResource(t), maxLines = 1) })
-            }
+            listOf(R.string.weather to mine.weather, R.string.quakes to mine.quakes, R.string.fires to mine.fires, R.string.prepare to 0)
+                .forEachIndexed { i, (t, n) ->
+                    Tab(sub == i, { sub = i }, text = {
+                        if (n > 0) androidx.compose.material3.BadgedBox(badge = { androidx.compose.material3.Badge { Text("$n") } }) {
+                            Text(stringResource(t), maxLines = 1, modifier = Modifier.padding(end = 6.dp))
+                        } else Text(stringResource(t), maxLines = 1)
+                    })
+                }
         }
         when (sub) {
             0 -> WeatherList(data, settings, actions, now)
@@ -109,7 +115,8 @@ private fun WeatherList(data: AppData, settings: Settings, actions: Actions, now
     val list = data.warnings.items.sortedWith(compareBy<Warning> { if (it.regionCode in watched) 0 else 1 }.thenByDescending { it.level }.thenBy { it.onset })
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (mine != null) item {
-            Notice(Icons.Default.Info, stringResource(R.string.your_area, if (Texts.isGreek(context)) mine.el else mine.en),
+            Notice(Icons.Default.Info, stringResource(R.string.your_area, if (Texts.isGreek(context)) mine.el else mine.en) + "\n" +
+                stringResource(R.string.badge_info),
                 stringResource(R.string.tab_map)) { actions.showOnMap(MapFocus(Layer.WEATHER, 38.5, 23.8, 6.3)) }
         }
         item { FeedStatus(data.warnings, actions::refresh) }
