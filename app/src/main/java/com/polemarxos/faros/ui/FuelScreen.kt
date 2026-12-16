@@ -113,6 +113,9 @@ object FuelWeb {
             }
         }
         DebugLog.add("fuelGR: opening the map · webview ${android.webkit.WebView.getCurrentWebViewPackage()?.versionName}")
+        w.addJavascriptInterface(object {
+            @android.webkit.JavascriptInterface fun log(msg: String) = DebugLog.add("fuelGR ${msg.take(200)}")
+        }, "FarosFuel")
         if (!robolectric) w.loadUrl(URL)
         view = w
         return w
@@ -128,12 +131,30 @@ object FuelWeb {
         "+' | markers '+document.querySelectorAll('.leaflet-marker-icon').length" +
         "+' | centre '+(c?c.tagName+'#'+c.id+'.'+String(c.className).substring(0,40):'-')" +
         "+' | '+['loading','cookies_manager','help-modal','about-modal','play_store_modal','gasstation-list'].map(d).join(' ')" +
-        "+' | bg '+(b?getComputedStyle(b).backgroundColor:'-')})()"
+        "+' | bg '+(b?getComputedStyle(b).backgroundColor:'-')" +
+        "+' | css '+Array.prototype.map.call(document.styleSheets,function(x){var n;try{n=x.cssRules.length}catch(e){n='x'}return (x.href||'inline').split('/').pop().split('?')[0]+':'+n}).join(',')" +
+        "+' | site js '+(typeof toggleSideNav)+'/'+(typeof forceDownload)})()"
+
+    /** The site's own scripts define these; if they are missing, its files did not arrive. */
+    private const val SITE_JS = "(function(){return (typeof toggleSideNav)+'/'+(typeof forceDownload)})()"
+    /** What the server actually sends for the style file (a stylesheet, or a waiting page). */
+    private const val CSS_PEEK = "(function(){fetch('./css/app.min.css?v=2.1.9',{credentials:'include'}).then(function(r){return r.text().then(function(t){FarosFuel.log('css file → '+r.status+' '+(r.headers.get('content-type')||'')+' '+t.length+' chars: '+t.substring(0,60).replace(/\\s+/g,' '))})}).catch(function(e){FarosFuel.log('css file → '+e)});return 1})()"
 
     /** What is on the page and what the WebView actually draws, for the Debug log. */
     private fun probe(v: WebView, label: String) {
         if (view !== v) return
         v.evaluateJavascript(PROBE) { r -> DebugLog.add("fuelGR page $label: ${r.trim('"')}") }
+        if (label == "6 s") {
+            v.evaluateJavascript(CSS_PEEK, null)
+            v.evaluateJavascript(SITE_JS) { r ->
+                // The page came but the site's own scripts did not: load it once more.
+                if (r.contains("undefined") && !retried) {
+                    retried = true
+                    DebugLog.add("fuelGR: the site's scripts are missing ($r) → loading the page again")
+                    v.reload()
+                }
+            }
+        }
         runCatching {
             val w = v.width; val h = v.height
             if (w <= 0 || h <= 0) { DebugLog.add("fuelGR view $label: size ${w}x$h, shown ${v.isShown}"); return@runCatching }
@@ -151,6 +172,7 @@ object FuelWeb {
         }.onFailure { DebugLog.error("fuelGR view", it) }
     }
 
+    private var retried = false
     private var notes = 0
     /** At most 40 lines per load, so a broken page does not fill the log. */
     private fun note(msg: String) { if (notes++ < 40) DebugLog.add(msg) }
@@ -158,6 +180,7 @@ object FuelWeb {
 
     fun reload() {
         notes = 0
+        retried = false
         failed = false
         view?.let { if (it.url.isNullOrBlank()) it.loadUrl(URL) else it.reload() }
     }

@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.3
+- Fuel: the map page arrived without its look and its scripts (map height 0). The app now checks for this, loads the page once more, and the Debug log shows what the site sent for its style file
+
 ## 1.5.2
 - Fuel: the Debug log also records the map's size, tiles and stations on the page, any window covering it, the location request, and whether the screen area is drawn white
 
