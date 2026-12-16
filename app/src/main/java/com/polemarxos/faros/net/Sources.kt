@@ -86,6 +86,18 @@ object Sources {
 
     private fun log(s: String) = com.polemarxos.faros.data.DebugLog.add(s)
 
+    /** vrisko.gr through the WebView (the CDN blocks the plain HTTP client), or directly in tests. */
+    private suspend fun vrisko(url: String, post: Boolean = false): String {
+        if (!Browser.enabled) return Http.get(url, post)
+        return try {
+            Browser.request(url, post)
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException && e !is kotlinx.coroutines.TimeoutCancellationException) throw e
+            com.polemarxos.faros.data.DebugLog.error("webview", e)
+            Http.get(url, post)
+        }
+    }
+
     /** A page that parsed to nothing: note what it was, to see in the log. */
     private fun noteEmpty(what: String, html: String) {
         val title = Regex("<title>(.*?)</title>", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(1)?.trim()?.take(80)
@@ -93,12 +105,12 @@ object Sources {
     }
 
     suspend fun searchAreas(query: String): List<Area> = withContext(Dispatchers.IO) {
-        Parsers.areas(Http.get("$VRISKO/Pharmacy/GetAutocompleteRegions?query=${enc(query)}&locale=el", post = true))
+        Parsers.areas(vrisko("$VRISKO/Pharmacy/GetAutocompleteRegions?query=${enc(query)}&locale=el", post = true))
             .also { log("areas \"$query\": ${it.take(4).joinToString { a -> a.name + " (" + a.slug + ")" }}${if (it.size > 4) " +" + (it.size - 4) else ""}") }
     }
 
     suspend fun pharmacies(area: Area): List<Pharmacy> = withContext(Dispatchers.IO) {
-        val html = Http.get("$VRISKO/efimeries-farmakeion/${area.slug}/")
+        val html = vrisko("$VRISKO/efimeries-farmakeion/${area.slug}/")
         Parsers.pharmacies(html, area.name, LocalDate.now(com.polemarxos.faros.data.ATHENS)).also {
             log("pharmacies ${area.slug}: ${it.size} (on duty ${it.count { p -> p.duty }})")
             if (it.isEmpty()) noteEmpty("pharmacies ${area.slug}", html)
@@ -106,7 +118,7 @@ object Sources {
     }
 
     suspend fun pharmacyCoordinates(id: String): Pair<Double, Double>? = withContext(Dispatchers.IO) {
-        Parsers.coordinates(Http.get("$VRISKO/details/map/$id"))
+        Parsers.coordinates(vrisko("$VRISKO/details/map/$id"))
     }
 
     /** Cities for which the Ministry of Health publishes hospital duties (through vrisko.gr). */
@@ -130,7 +142,7 @@ object Sources {
         val lists = cities.map { c ->
             async(Dispatchers.IO) {
                 runCatching {
-                    val html = Http.get("$VRISKO/efimeries-nosokomeion/${c.slug}/${c.page}/")
+                    val html = vrisko("$VRISKO/efimeries-nosokomeion/${c.slug}/${c.page}/")
                     Parsers.hospitals(html, today).also {
                         log("hospital duties ${c.slug}: ${it.size}")
                         if (it.isEmpty()) noteEmpty("hospitals ${c.slug}", html)

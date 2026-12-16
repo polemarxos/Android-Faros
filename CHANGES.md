@@ -1,5 +1,8 @@
 # Changes
 
+## 1.1.1
+- Pharmacies and hospital duties load again: vrisko.gr refused the app's requests (HTTP 403 from its CDN), so they now go through the phone's WebView like a normal browser
+
 ## 1.1.0
 - The app is now called Φάρος
 - Settings → About → Debug log: what the app requested and what came back, with Copy and Share
