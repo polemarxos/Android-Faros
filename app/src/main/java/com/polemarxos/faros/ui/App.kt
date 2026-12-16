@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DoNotDisturbOn
+import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.LocalPharmacy
 import androidx.compose.material.icons.filled.Map
@@ -45,7 +46,7 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { PHARMACIES, HOSPITALS, MAP, ALERTS, STRIKES, SETTINGS, GUIDE }
+enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, SETTINGS, GUIDE }
 
 enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER }
 
@@ -102,7 +103,7 @@ fun AppScreen(
     guideOpen: Int = -1,
 ) {
     var sos by remember { mutableStateOf(startSos) }
-    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.MAP, Tab.ALERTS, Tab.STRIKES)
+    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES)
     Scaffold(
         topBar = {
             TopAppBar(
@@ -129,7 +130,7 @@ fun AppScreen(
                         modifier = Modifier.padding(end = 4.dp),
                     ) { Text(stringResource(R.string.sos), fontWeight = FontWeight.Bold) }
                     if (main) {
-                        IconButton(onClick = actions::refresh) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
+                        IconButton(onClick = { if (tab == Tab.FUEL) FuelWeb.reload() else actions.refresh() }) { Icon(Icons.Default.Refresh, stringResource(R.string.refresh)) }
                         IconButton(onClick = { onTab(Tab.SETTINGS) }) { Icon(Icons.Default.Settings, stringResource(R.string.settings)) }
                     }
                 },
@@ -137,6 +138,8 @@ fun AppScreen(
         },
         bottomBar = {
             if (main) NavigationBar {
+                val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+                val wide = cfg.screenWidthDp / cfg.fontScale >= 360
                 val strikesToday = data.strikes.items.count { s ->
                     (settings.strikeAll || (settings.strikeAlerts && s.transport)) && s.from < now + 36 * 3600_000L && s.to > now
                 }
@@ -146,12 +149,15 @@ fun AppScreen(
                 listOf(
                     Triple(Tab.PHARMACIES, Icons.Default.LocalPharmacy, R.string.tab_pharmacies),
                     Triple(Tab.HOSPITALS, Icons.Default.LocalHospital, R.string.tab_hospitals),
+                    Triple(Tab.FUEL, Icons.Default.LocalGasStation, R.string.tab_fuel),
                     Triple(Tab.MAP, Icons.Default.Map, R.string.tab_map),
                     Triple(Tab.ALERTS, Icons.Default.Warning, R.string.tab_alerts),
                     Triple(Tab.STRIKES, Icons.Default.DoNotDisturbOn, R.string.tab_strikes),
                 ).forEach { (t, icon, label) ->
                     NavigationBarItem(
                         selected = tab == t,
+                        // Six tabs: on narrow screens only the chosen tab shows its name, so no name is cut.
+                        alwaysShowLabel = wide,
                         onClick = { onTab(t) },
                         icon = {
                             val n = when (t) { Tab.ALERTS -> warnCount; Tab.STRIKES -> strikesToday; else -> 0 }
@@ -159,7 +165,7 @@ fun AppScreen(
                             else Icon(icon, null)
                         },
                         label = {
-                            // Five tabs: the label shrinks to fit instead of being cut ("Νοσοκομεία" on narrow phones).
+                            // Six tabs: the label shrinks to fit instead of being cut ("Νοσοκομεία" on narrow phones).
                             androidx.compose.foundation.text.BasicText(
                                 stringResource(label), maxLines = 1, softWrap = false,
                                 style = MaterialTheme.typography.labelMedium.copy(color = androidx.compose.material3.LocalContentColor.current),
@@ -176,6 +182,7 @@ fun AppScreen(
             when (tab) {
                 Tab.PHARMACIES -> PharmacyScreen(data, settings, actions, now)
                 Tab.HOSPITALS -> HospitalScreen(data, settings, actions, now)
+                Tab.FUEL -> FuelScreen(data, actions)
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus)
                 Tab.ALERTS -> AlertsScreen(data, settings, actions, now, alertsTab) { onTab(Tab.GUIDE) }
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)

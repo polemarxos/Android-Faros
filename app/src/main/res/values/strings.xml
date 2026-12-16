@@ -316,4 +316,8 @@
     <string name="update_failed">Update failed: %1$s</string>
     <string name="update">Update</string>
     <string name="later">Later</string>
+    <string name="tab_fuel">Fuel</string>
+    <string name="fuel_source">Stations and prices: fuelGR map</string>
+    <string name="fuel_open_browser">Open in the browser</string>
+    <string name="fuel_failed">The fuelGR map did not load. Check the connection.</string>
 </resources>

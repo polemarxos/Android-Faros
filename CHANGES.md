@@ -1,5 +1,8 @@
 # Changes
 
+## 1.5.0
+- New tab Fuel: the fuelGR map with the fuel stations and their prices for all of Greece, opened at your location; long-press the map for another place. Refresh reloads it, Back goes back inside the map, and a button opens it in the browser
+
 ## 1.4.0
 - New tab Strikes (apergia.gr): who strikes today, tomorrow and in the coming weeks, with a filter for public transport
 - Push alert (Firebase) for every new public-transport strike and a reminder the evening before; optionally for all strikes (Settings)
