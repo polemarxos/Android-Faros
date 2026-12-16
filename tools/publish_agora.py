@@ -125,7 +125,7 @@ def main():
         "mode": "Online",
         "description": "Greece only: on-duty pharmacies and hospitals nearest first, with phone and Google Maps navigation, "
                        "plus alerts for earthquakes (from the magnitude you choose), fires near you, floods, snow, heatwaves and strong winds, "
-                       "with maps, and a Strikes tab with alerts for public-transport strikes. Instant alerts through Firebase. "
+                       "with maps, a Strikes tab with alerts for public-transport strikes, and a Fuel tab with the fuelGR map of stations and prices. Instant alerts through Firebase. "
                        "SOS numbers, an \"I'm OK\" SMS, a preparedness guide and a Home Screen widget. Greek and English.",
     }
     if entry is None:
