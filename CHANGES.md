@@ -1,5 +1,8 @@
 # Changes
 
+## 1.6.1
+- Updates: Faros now checks GitHub for a new version by itself once a day when it opens, and shows the update window only when there is one (Settings → Check for updates still works any time)
+
 ## 1.6.0
 - Fuel: the fuelGR map now opens inside Faros through Chrome (the plain in-app view left fuelGR's map with no height). It opens as soon as you pick the tab, in Faros' colours; × brings you back, and a button opens it again
 

@@ -40,6 +40,7 @@ import com.polemarxos.faros.ui.Tab
 import com.polemarxos.faros.ui.Texts
 import com.polemarxos.faros.ui.UpdateState
 import com.polemarxos.faros.ui.UpdateUi
+import com.polemarxos.faros.data.DebugLog
 import com.polemarxos.faros.update.Updater
 import com.polemarxos.faros.widget.FarosWidget
 import com.polemarxos.faros.work.CheckWorker
@@ -103,6 +104,7 @@ class MainActivity : AppCompatActivity(), Actions {
         refreshStatus()
         if (savedInstanceState == null) firstAsk()
         refresh()
+        autoCheckUpdate()
         handle(intent)
     }
 
@@ -294,6 +296,22 @@ class MainActivity : AppCompatActivity(), Actions {
             } catch (e: Exception) {
                 UpdateState.Failed(e.message ?: e.javaClass.simpleName)
             }
+        }
+    }
+
+    /** Once a day, quietly: the update window shows up only when GitHub has a newer Faros. */
+    private fun autoCheckUpdate() {
+        if (Build.FINGERPRINT == "robolectric") return
+        val p = getSharedPreferences("update", MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        if (now - p.getLong("lastCheck", 0) < 20 * 60 * 60 * 1000L) return
+        lifecycleScope.launch {
+            val release = runCatching { Updater.check() }
+                .onFailure { DebugLog.add("update check: ${it.message ?: it.javaClass.simpleName}") }
+                .getOrNull()
+            p.edit().putLong("lastCheck", now).apply()
+            DebugLog.add("update check: ${release?.let { "new version ${it.version}" } ?: "up to date"}")
+            if (release != null && UpdateUi.state == null) UpdateUi.state = UpdateState.Available(release)
         }
     }
 
