@@ -114,13 +114,6 @@ object Demo {
         pharmacies = Feed(pharmacies, time = now), hospitals = Feed(hospitals, time = now), dutyCities = listOf("ATHINA"),
         quakes = Feed(quakes, time = now), fires = Feed(fires, time = now), warnings = Feed(warnings, time = now),
         strikes = Feed(strikes, time = now),
-        fireNews = Feed(listOf(
-            com.polemarxos.faros.net.FireNews("Φωτιά σε χορτολιβαδική έκταση στην Κερατέα – Επιχειρούν επίγειες δυνάμεις", "ertnews.gr", "https://example.org/1", now - 40 * 60_000L),
-            com.polemarxos.faros.net.FireNews("Πυρκαγιά σε διαμέρισμα στη Θεσσαλονίκη", "Skai.gr", "https://example.org/2", now - 3 * 3_600_000L),
-            com.polemarxos.faros.net.FireNews("Υπό έλεγχο η φωτιά στη Γόρτυνα", "ΤΑ ΝΕΑ", "https://example.org/3", now - 6 * 3_600_000L),
-            com.polemarxos.faros.net.FireNews("Πυροσβεστική: 12 αγροτοδασικές πυρκαγιές το τελευταίο 24ωρο", "iefimerida.gr", "https://example.org/4", now - 9 * 3_600_000L),
-            com.polemarxos.faros.net.FireNews("Πέμπτη είδηση", "cnn.gr", "https://example.org/5", now - 20 * 3_600_000L),
-        ), time = now),
     )
 
     val empty = AppData(locState = LocState.NO_PERMISSION)

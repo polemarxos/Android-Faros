@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.1
+- Fires: the fire news box and the News button are gone (the news search also brought stories about night clubs and singers). "What is burning" stays
+
 ## 1.7.0
 - Fires: each fire now says what is probably burning there (forest, scrub, fields, olive grove, near houses, industrial area…), from OpenStreetMap at the satellite spot; fire notifications say it too
 - Fires: a Fire news box with the latest Greek fire news (also house and building fires that satellites do not see); tap a story to read it

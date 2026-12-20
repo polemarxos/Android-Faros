@@ -3,15 +3,10 @@ package com.polemarxos.faros.net
 import com.polemarxos.faros.data.DebugLog
 import org.json.JSONObject
 import java.net.URLEncoder
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 
 /** What kind of land is at a fire spot (from OpenStreetMap). */
 enum class Land { FOREST, SCRUB, GRASS, FARMLAND, OLIVES, VINEYARD, ORCHARD, HOMES, INDUSTRY, LANDFILL, WETLAND, BEACH }
-
-/** One fire news story (Google News search for Greek fire news). */
-data class FireNews(val title: String, val source: String, val link: String, val time: Long)
 
 object FireInfo {
 
@@ -88,42 +83,5 @@ object FireInfo {
             }
             return null
         } finally { gate.release() }
-    }
-
-    // ---------- News: Google News search, Greek, last day or two ----------
-
-    fun newsUrl(place: String?): String {
-        val q = if (place.isNullOrBlank()) "(πυρκαγιά OR φωτιά OR πύρινο μέτωπο) when:2d"
-        else "(πυρκαγιά OR φωτιά) \"$place\" when:7d"
-        return "https://news.google.com/rss/search?q=" + URLEncoder.encode(q, "UTF-8") + "&hl=el&gl=GR&ceid=GR:el"
-    }
-
-    private val fireWords = Regex("πυρκαγι|φωτι[άαέε]|φλόγ|πύριν|αναζωπύρ|καμέν|κάηκ|καίγ|καίει|εκκέν|πυροσβ", RegexOption.IGNORE_CASE)
-    // Stories about fires abroad are left out.
-    private val abroad = Regex(
-        "Ρωσ|Ουκραν|ΗΠΑ|Αμερικ|Καλιφόρν|Τουρκ|Ισπαν|Πορτογαλ|Ιταλ|Γαλλ|Γερμαν|Βρετ|Λονδίν|Αυστραλ|Χιλή|Καναδ|Ισραήλ|Λίβαν|Συρί|Κίνα|Ιαπων|Ινδί|Κύπρ|Αλβαν|Βουλγαρ|Σκόπια|Βόρεια Μακεδον|Χαβάη|Λος Άντζελες|Νέα Υόρκη|Ιράν|Γάζα|Παρίσι|Βερολίν",
-        RegexOption.IGNORE_CASE,
-    )
-
-    fun parseNews(rss: String): List<FireNews> {
-        val items = Regex("<item>(.*?)</item>", RegexOption.DOT_MATCHES_ALL).findAll(rss)
-        fun tag(s: String, t: String) = Regex("<$t[^>]*>(.*?)</$t>", RegexOption.DOT_MATCHES_ALL).find(s)?.groupValues?.get(1)?.let(::unescape)?.trim().orEmpty()
-        return items.mapNotNull { m ->
-            val it = m.groupValues[1]
-            val source = tag(it, "source")
-            var title = tag(it, "title")
-            if (source.isNotEmpty() && title.endsWith(" - $source")) title = title.removeSuffix(" - $source").trim()
-            if (title.isEmpty() || !fireWords.containsMatchIn(title) || abroad.containsMatchIn(title)) return@mapNotNull null
-            val time = runCatching { ZonedDateTime.parse(tag(it, "pubDate"), DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrDefault(0L)
-            FireNews(title, source, tag(it, "link"), time)
-        }.distinctBy { it.title.lowercase().take(60) }.sortedByDescending { it.time }.toList()
-    }
-
-    private fun unescape(s: String) = s.removePrefix("<![CDATA[").removeSuffix("]]>")
-        .replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">")
-
-    /** Blocking network call. */
-    fun news(place: String? = null): List<FireNews> = parseNews(Http.get(newsUrl(place))).also {
-        DebugLog.add("fire news${place?.let { " \"$it\"" } ?: ""}: ${it.size}")
     }
 }

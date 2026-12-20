@@ -336,11 +336,5 @@
     <string name="land_landfill">landfill</string>
     <string name="land_wetland">wetland</string>
     <string name="land_beach">beach</string>
-    <string name="fire_news">Fire news</string>
-    <string name="fire_news_place">News: %1$s</string>
-    <string name="fire_news_more">All news</string>
-    <string name="no_fire_news">No fire news in the last two days.</string>
-    <string name="no_fire_news_place">No news found for this place yet.</string>
-    <string name="news">News</string>
-    <string name="source_fire_news">News: Google News (Greek sites). What is burning: OpenStreetMap at the satellite spot.</string>
+    <string name="source_fire_land">What is burning: OpenStreetMap at the satellite spot (what is there, not a confirmation).</string>
 </resources>

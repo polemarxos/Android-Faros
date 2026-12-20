@@ -323,11 +323,5 @@
     <string name="land_landfill">χωματερή</string>
     <string name="land_wetland">υγρότοπος</string>
     <string name="land_beach">παραλία</string>
-    <string name="fire_news">Ειδήσεις για φωτιές</string>
-    <string name="fire_news_place">Ειδήσεις: %1$s</string>
-    <string name="fire_news_more">Όλες οι ειδήσεις</string>
-    <string name="no_fire_news">Καμία είδηση για φωτιά τις τελευταίες δύο μέρες.</string>
-    <string name="no_fire_news_place">Δεν βρέθηκαν ακόμα ειδήσεις για αυτό το μέρος.</string>
-    <string name="news">Ειδήσεις</string>
-    <string name="source_fire_news">Ειδήσεις: Google News (ελληνικά site). Τι καίγεται: OpenStreetMap στο σημείο του δορυφόρου.</string>
+    <string name="source_fire_land">Τι καίγεται: OpenStreetMap στο σημείο του δορυφόρου (τι υπάρχει εκεί, όχι επιβεβαίωση).</string>
 </resources>

@@ -52,7 +52,6 @@ data class AppData(
     val fires: Feed<Fire> = Feed(),
     val warnings: Feed<Warning> = Feed(),
     val strikes: Feed<Strike> = Feed(),
-    val fireNews: Feed<com.polemarxos.faros.net.FireNews> = Feed(),
 )
 
 object Repo {
@@ -291,19 +290,6 @@ object Repo {
             if (e is kotlinx.coroutines.CancellationException) throw e
             DebugLog.error("fires", e)
             update { it.copy(fires = it.fires.failed()) }
-        }
-    }
-
-    /** Greek fire news of the last two days (Google News). */
-    suspend fun refreshFireNews() {
-        update { it.copy(fireNews = it.fireNews.start()) }
-        try {
-            val list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.polemarxos.faros.net.FireInfo.news() }
-            update { it.copy(fireNews = it.fireNews.done(list)) }
-        } catch (e: Exception) {
-            if (e is kotlinx.coroutines.CancellationException) throw e
-            DebugLog.error("fire news", e)
-            update { it.copy(fireNews = it.fireNews.failed()) }
         }
     }
 
