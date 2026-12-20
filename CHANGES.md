@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.2
+- Updates: Faros now looks for a new version every time it is opened or brought back to the screen (at most once an hour), not once a day; a failed check is tried again next time
+
 ## 1.7.1
 - Fires: the fire news box and the News button are gone (the news search also brought stories about night clubs and singers). "What is burning" stays
 

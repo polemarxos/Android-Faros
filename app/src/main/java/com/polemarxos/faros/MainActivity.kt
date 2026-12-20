@@ -104,7 +104,6 @@ class MainActivity : AppCompatActivity(), Actions {
         refreshStatus()
         if (savedInstanceState == null) firstAsk()
         refresh()
-        autoCheckUpdate()
         handle(intent)
     }
 
@@ -121,6 +120,7 @@ class MainActivity : AppCompatActivity(), Actions {
     override fun onResume() {
         super.onResume()
         now = System.currentTimeMillis()
+        autoCheckUpdate()
         refreshStatus()
         val d = Repo.data.value
         // Coming back after a while: refresh the lists.
@@ -299,18 +299,22 @@ class MainActivity : AppCompatActivity(), Actions {
         }
     }
 
-    /** Once a day, quietly: the update window shows up only when GitHub has a newer Faros. */
+    /**
+     * Every time Faros is opened or brought back (at most once an hour), quietly: the update window
+     * shows up only when GitHub has a newer Faros. A failed check is tried again next time.
+     */
     private fun autoCheckUpdate() {
         if (Build.FINGERPRINT == "robolectric") return
         val p = getSharedPreferences("update", MODE_PRIVATE)
         val now = System.currentTimeMillis()
-        if (now - p.getLong("lastCheck", 0) < 20 * 60 * 60 * 1000L) return
+        if (now - p.getLong("lastCheck", 0) < 60 * 60 * 1000L) return
         lifecycleScope.launch {
-            val release = runCatching { Updater.check() }
-                .onFailure { DebugLog.add("update check: ${it.message ?: it.javaClass.simpleName}") }
-                .getOrNull()
+            val result = runCatching { Updater.check() }
+            result.onFailure { DebugLog.add("update check failed: ${it.message ?: it.javaClass.simpleName}") }
+            if (result.isFailure) return@launch
+            val release = result.getOrNull()
             p.edit().putLong("lastCheck", now).apply()
-            DebugLog.add("update check: ${release?.let { "new version ${it.version}" } ?: "up to date"}")
+            DebugLog.add("update check: ${release?.let { "new version ${it.version}" } ?: "up to date (${BuildConfig.VERSION_NAME})"}")
             if (release != null && UpdateUi.state == null) UpdateUi.state = UpdateState.Available(release)
         }
     }
