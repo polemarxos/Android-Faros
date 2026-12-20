@@ -120,7 +120,13 @@ object Checker {
                 "${found.quakes.size}/${found.fires.size}/${found.warnings.size}, place ${me?.let { "%.3f,%.3f".format(java.util.Locale.US, it.lat, it.lon) } ?: "unknown"}"
         )
         found.quakes.forEach { Alerts.postQuake(context, it, me, s) }
-        found.fires.forEach { (f, n) -> Alerts.postFire(context, f, me!!, n) }
+        found.fires.forEach { (f, n) ->
+            // What is at the spot (forest, fields, homes…), if OpenStreetMap answers quickly.
+            val land = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { com.polemarxos.faros.net.FireInfo.land(f.lat, f.lon, 8_000) }.getOrNull()
+            }
+            Alerts.postFire(context, f, me!!, n, land)
+        }
         found.warnings.forEach { Alerts.postWarning(context, it) }
         Cache.setLastCheck(System.currentTimeMillis())
     }

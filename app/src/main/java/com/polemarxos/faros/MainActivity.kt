@@ -179,6 +179,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshQuakes() },
                 launch { Repo.refreshWarnings(greek) },
                 launch { Repo.refreshFires() },
+                launch { Repo.refreshFireNews() },
                 launch { Repo.refreshStrikes() },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }

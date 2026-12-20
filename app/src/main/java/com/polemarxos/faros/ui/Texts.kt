@@ -32,6 +32,28 @@ object Texts {
         return context.getString(R.string.place_from, Geo.formatKm(km), direction(context, town.lat, town.lon, q.lat, q.lon), town.name)
     }
 
+    fun land(context: Context, l: com.polemarxos.faros.net.Land): String = context.getString(
+        when (l) {
+            com.polemarxos.faros.net.Land.FOREST -> R.string.land_forest
+            com.polemarxos.faros.net.Land.SCRUB -> R.string.land_scrub
+            com.polemarxos.faros.net.Land.GRASS -> R.string.land_grass
+            com.polemarxos.faros.net.Land.FARMLAND -> R.string.land_farmland
+            com.polemarxos.faros.net.Land.OLIVES -> R.string.land_olives
+            com.polemarxos.faros.net.Land.VINEYARD -> R.string.land_vineyard
+            com.polemarxos.faros.net.Land.ORCHARD -> R.string.land_orchard
+            com.polemarxos.faros.net.Land.HOMES -> R.string.land_homes
+            com.polemarxos.faros.net.Land.INDUSTRY -> R.string.land_industry
+            com.polemarxos.faros.net.Land.LANDFILL -> R.string.land_landfill
+            com.polemarxos.faros.net.Land.WETLAND -> R.string.land_wetland
+            com.polemarxos.faros.net.Land.BEACH -> R.string.land_beach
+        }
+    )
+
+    /** "What is burning (likely): forest, scrub" — or the "not mapped" text when OpenStreetMap has nothing there. */
+    fun landLine(context: Context, list: List<com.polemarxos.faros.net.Land>): String =
+        if (list.isEmpty()) context.getString(R.string.fire_land_unknown)
+        else context.getString(R.string.fire_land, list.joinToString(", ") { land(context, it) })
+
     fun townNear(context: Context, lat: Double, lon: Double): String {
         val t = Geo.nearestTown(lat, lon, 10.0) ?: return ""
         return if (t.second < 3) t.first.name else context.getString(R.string.near_town, t.first.name)

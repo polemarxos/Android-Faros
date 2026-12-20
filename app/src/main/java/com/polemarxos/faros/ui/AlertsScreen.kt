@@ -76,6 +76,11 @@ import com.polemarxos.faros.data.Warning
 import com.polemarxos.faros.net.Http
 import com.polemarxos.faros.net.Sources
 import com.polemarxos.faros.work.Alerts
+import androidx.compose.runtime.produceState
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material.icons.filled.Newspaper
+import androidx.compose.foundation.layout.height
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -255,14 +260,70 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
             }
         }
         item { Notice(Icons.Default.Info, stringResource(R.string.fire_info, settings.fireRadiusKm)) }
+        item { FireNewsSection(data, actions, now) }
         item { FeedStatus(data.fires, actions::refresh) }
         if (!data.fires.loading && groups.isEmpty()) item { Empty(stringResource(R.string.no_fires)) }
         items(groups.take(80)) { (f, n) ->
             PlaceCard { FireCard(f, me, now, actions, count = n, bare = true) }
         }
-        item { Source(stringResource(R.string.source_fires)) }
+        item { Source(stringResource(R.string.source_fires) + "\n" + stringResource(R.string.source_fire_news)) }
     }
     if (risk) FireRiskDialog(actions) { risk = false }
+}
+
+/** The latest Greek fire news, 4 at first, all with one tap. */
+@Composable
+private fun FireNewsSection(data: AppData, actions: Actions, now: Long) {
+    var all by remember { mutableStateOf(false) }
+    val news = data.fireNews.items
+    PlaceCard {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Newspaper, null, tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.fire_news), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            }
+            Spacer(Modifier.height(6.dp))
+            when {
+                data.fireNews.loading && news.isEmpty() -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                news.isEmpty() -> Text(stringResource(R.string.no_fire_news), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                else -> (if (all) news.take(30) else news.take(4)).forEach { NewsRow(it, actions, now) }
+            }
+            if (!all && news.size > 4) TextButton(onClick = { all = true }) { Text(stringResource(R.string.fire_news_more) + " (${news.size})") }
+        }
+    }
+}
+
+@Composable
+private fun NewsRow(n: com.polemarxos.faros.net.FireNews, actions: Actions, now: Long) {
+    val context = LocalContext.current
+    Column(Modifier.fillMaxWidth().clickable { actions.openUrl(n.link) }.padding(vertical = 6.dp)) {
+        Text(n.title, style = MaterialTheme.typography.bodyMedium)
+        Text(
+            listOf(n.source, if (n.time > 0) Texts.ago(context, n.time, now) else "").filter { it.isNotBlank() }.joinToString(" · "),
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** News about one place (the town next to a fire spot). */
+@Composable
+private fun PlaceNewsDialog(place: String, actions: Actions, now: Long, onClose: () -> Unit) {
+    val news by produceState<List<com.polemarxos.faros.net.FireNews>?>(null, place) {
+        value = withContext(Dispatchers.IO) { runCatching { com.polemarxos.faros.net.FireInfo.news(place) }.getOrDefault(emptyList()) }
+    }
+    AlertDialog(
+        onDismissRequest = onClose,
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(R.string.close)) } },
+        title = { Text(stringResource(R.string.fire_news_place, place)) },
+        text = {
+            when (val list = news) {
+                null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+                else -> if (list.isEmpty()) Text(stringResource(R.string.no_fire_news_place))
+                else LazyColumn(Modifier.heightIn(max = 420.dp)) { items(list.take(20)) { NewsRow(it, actions, now) } }
+            }
+        },
+    )
 }
 
 @Composable
@@ -291,7 +352,23 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
                 )
             }
         }
-        TextButton(onClick = { actions.showOnMap(MapFocus(Layer.FIRES, f.lat, f.lon, 11.0)) }) { Text(stringResource(R.string.tab_map)) }
+        // What is at the spot, from OpenStreetMap (asked once per spot, kept for the session).
+        val land by produceState(com.polemarxos.faros.net.FireInfo.cachedLand(f.lat, f.lon), f.lat, f.lon) {
+            if (value == null && android.os.Build.FINGERPRINT != "robolectric")
+                value = withContext(Dispatchers.IO) { com.polemarxos.faros.net.FireInfo.land(f.lat, f.lon) }
+        }
+        Text(
+            land?.let { Texts.landLine(context, it) } ?: stringResource(R.string.fire_land_loading),
+            Modifier.padding(start = 56.dp, top = 4.dp),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        val town = Geo.nearestTown(f.lat, f.lon, 15.0)?.first?.name
+        var newsFor by remember { mutableStateOf<String?>(null) }
+        Row {
+            TextButton(onClick = { actions.showOnMap(MapFocus(Layer.FIRES, f.lat, f.lon, 11.0)) }) { Text(stringResource(R.string.tab_map)) }
+            if (town != null) TextButton(onClick = { newsFor = town }) { Text(stringResource(R.string.news)) }
+        }
+        newsFor?.let { PlaceNewsDialog(it, actions, now) { newsFor = null } }
     }
 }
 

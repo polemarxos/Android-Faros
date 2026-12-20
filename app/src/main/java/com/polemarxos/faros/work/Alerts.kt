@@ -152,11 +152,12 @@ object Alerts {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    fun postFire(context: Context, f: Fire, me: LatLon, count: Int) {
+    fun postFire(context: Context, f: Fire, me: LatLon, count: Int, land: List<com.polemarxos.faros.net.Land>? = null) {
         if (!allowed(context)) return
         val id = 3000 + (fireKey(f).hashCode() and 0xffff)
         val km = Geo.km(me, f.lat, f.lon)
-        val text = context.getString(R.string.n_fire_text, Geo.formatKm(km), Texts.direction(context, me.lat, me.lon, f.lat, f.lon), Texts.townNear(context, f.lat, f.lon))
+        val text = context.getString(R.string.n_fire_text, Geo.formatKm(km), Texts.direction(context, me.lat, me.lon, f.lat, f.lon), Texts.townNear(context, f.lat, f.lon)) +
+            (land?.let { "\n" + Texts.landLine(context, it) } ?: "")
         val b = NotificationCompat.Builder(context, CH_FIRE)
             .setSmallIcon(R.drawable.ic_stat_fire)
             .setContentTitle(context.resources.getQuantityString(R.plurals.n_fire_title, count, count))

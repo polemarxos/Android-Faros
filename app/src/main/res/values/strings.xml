@@ -321,4 +321,26 @@
     <string name="fuel_title">Fuel stations and prices near you</string>
     <string name="fuel_text">The fuelGR map opens inside Faros with every station and today\'s prices. Close it with × to come back here.</string>
     <string name="fuel_open">Open the fuel map</string>
+    <string name="fire_land">What is burning (likely): %1$s</string>
+    <string name="fire_land_unknown">What is burning: the area is not mapped</string>
+    <string name="fire_land_loading">What is burning: looking…</string>
+    <string name="land_forest">forest</string>
+    <string name="land_scrub">scrub</string>
+    <string name="land_grass">grassland</string>
+    <string name="land_farmland">fields</string>
+    <string name="land_olives">olive grove</string>
+    <string name="land_vineyard">vineyard</string>
+    <string name="land_orchard">orchard</string>
+    <string name="land_homes">near houses</string>
+    <string name="land_industry">industrial area (may be factory heat)</string>
+    <string name="land_landfill">landfill</string>
+    <string name="land_wetland">wetland</string>
+    <string name="land_beach">beach</string>
+    <string name="fire_news">Fire news</string>
+    <string name="fire_news_place">News: %1$s</string>
+    <string name="fire_news_more">All news</string>
+    <string name="no_fire_news">No fire news in the last two days.</string>
+    <string name="no_fire_news_place">No news found for this place yet.</string>
+    <string name="news">News</string>
+    <string name="source_fire_news">News: Google News (Greek sites). What is burning: OpenStreetMap at the satellite spot.</string>
 </resources>

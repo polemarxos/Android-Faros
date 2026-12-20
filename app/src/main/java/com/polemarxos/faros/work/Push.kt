@@ -107,7 +107,12 @@ object Push {
                 when {
                     key in seen -> "fire already shown"
                     me == null || !Alerts.fireMatches(f, s, me) -> "fire ${me?.let { Geo.formatKm(Geo.km(it, f.lat, f.lon)) } ?: "?"} away: not for you"
-                    else -> { seen += key; Cache.setSeen("f", seen); Alerts.postFire(context, f, me, 1); "fire shown" }
+                    else -> {
+                        seen += key; Cache.setSeen("f", seen)
+                        // Runs on Firebase's background thread: a short look-up of what is at the spot.
+                        val land = runCatching { com.polemarxos.faros.net.FireInfo.land(f.lat, f.lon, 6_000) }.getOrNull()
+                        Alerts.postFire(context, f, me, 1, land); "fire shown"
+                    }
                 }
             }
             "w" -> {

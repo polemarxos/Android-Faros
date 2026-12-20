@@ -1,5 +1,10 @@
 # Changes
 
+## 1.7.0
+- Fires: each fire now says what is probably burning there (forest, scrub, fields, olive grove, near houses, industrial area…), from OpenStreetMap at the satellite spot; fire notifications say it too
+- Fires: a Fire news box with the latest Greek fire news (also house and building fires that satellites do not see); tap a story to read it
+- Fires: a News button on each fire shows the news for the town next to it
+
 ## 1.6.1
 - Updates: Faros now checks GitHub for a new version by itself once a day when it opens, and shows the update window only when there is one (Settings → Check for updates still works any time)
 

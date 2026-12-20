@@ -308,4 +308,26 @@
     <string name="fuel_title">Βενζινάδικα και τιμές κοντά σου</string>
     <string name="fuel_text">Ο χάρτης του fuelGR ανοίγει μέσα στον Φάρο με όλα τα πρατήρια και τις σημερινές τιμές. Κλείσ\' τον με το × για να γυρίσεις εδώ.</string>
     <string name="fuel_open">Άνοιγμα χάρτη καυσίμων</string>
+    <string name="fire_land">Τι καίγεται (πιθανόν): %1$s</string>
+    <string name="fire_land_unknown">Τι καίγεται: η περιοχή δεν είναι χαρτογραφημένη</string>
+    <string name="fire_land_loading">Τι καίγεται: ψάχνω…</string>
+    <string name="land_forest">δάσος</string>
+    <string name="land_scrub">θάμνοι, φρύγανα</string>
+    <string name="land_grass">χορτολιβαδική έκταση</string>
+    <string name="land_farmland">χωράφια</string>
+    <string name="land_olives">ελαιώνας</string>
+    <string name="land_vineyard">αμπέλια</string>
+    <string name="land_orchard">οπωρώνας</string>
+    <string name="land_homes">κοντά σε σπίτια</string>
+    <string name="land_industry">βιομηχανική περιοχή (μπορεί να είναι θερμότητα εργοστασίου)</string>
+    <string name="land_landfill">χωματερή</string>
+    <string name="land_wetland">υγρότοπος</string>
+    <string name="land_beach">παραλία</string>
+    <string name="fire_news">Ειδήσεις για φωτιές</string>
+    <string name="fire_news_place">Ειδήσεις: %1$s</string>
+    <string name="fire_news_more">Όλες οι ειδήσεις</string>
+    <string name="no_fire_news">Καμία είδηση για φωτιά τις τελευταίες δύο μέρες.</string>
+    <string name="no_fire_news_place">Δεν βρέθηκαν ακόμα ειδήσεις για αυτό το μέρος.</string>
+    <string name="news">Ειδήσεις</string>
+    <string name="source_fire_news">Ειδήσεις: Google News (ελληνικά site). Τι καίγεται: OpenStreetMap στο σημείο του δορυφόρου.</string>
 </resources>

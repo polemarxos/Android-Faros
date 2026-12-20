@@ -353,4 +353,34 @@ class CoreTests {
         assertTrue(Geo.nearestTown(37.98, 23.73)!!.first.name.contains("Αθήν"))
         assertEquals(Hospital::class, Hospital("a", "", "", 0.0, 0.0)::class)
     }
+
+    @Test fun fireLand() {
+        val json = """{"elements":[
+            {"type":"area","id":1,"tags":{"landuse":"forest"}},
+            {"type":"way","id":2,"tags":{"natural":"scrub"}},
+            {"type":"way","id":3,"tags":{"landuse":"orchard","trees":"olive_trees"}},
+            {"type":"count","id":0,"tags":{"nodes":"0","ways":"1","relations":"0","total":"1"}}]}"""
+        val land = com.polemarxos.faros.net.FireInfo.parseLand(json)
+        assertEquals(com.polemarxos.faros.net.Land.FOREST, land.first())
+        assertTrue(com.polemarxos.faros.net.Land.OLIVES in land)
+        val town = """{"elements":[{"type":"area","id":1,"tags":{"landuse":"residential"}},{"type":"count","id":0,"tags":{"ways":"80","total":"80"}}]}"""
+        assertEquals(com.polemarxos.faros.net.Land.HOMES, com.polemarxos.faros.net.FireInfo.parseLand(town).first())
+        assertTrue(com.polemarxos.faros.net.FireInfo.parseLand("""{"elements":[]}""").isEmpty())
+        assertTrue(com.polemarxos.faros.net.FireInfo.landQuery(38.1, 23.9).contains("is_in(38.10000,23.90000)"))
+    }
+
+    @Test fun fireNews() {
+        val rss = """<rss><channel>
+            <item><title>Μαρούσι: Πυρκαγιά επί της οδού Ακακιών - ertnews.gr</title><link>https://news.google.com/a</link><pubDate>Sun, 20 Dec 2026 13:29:06 GMT</pubDate><source url="https://www.ertnews.gr">ertnews.gr</source></item>
+            <item><title>Ρωσία: Επτά στρατιώτες έχασαν τη ζωή τους σε πυρκαγιά - 902</title><link>https://news.google.com/b</link><pubDate>Sat, 19 Dec 2026 19:18:34 GMT</pubDate><source url="https://www.902.gr">902</source></item>
+            <item><title>Διάσωση αλλοδαπών νότια της Γαύδου - ΛΣ</title><link>https://news.google.com/c</link><pubDate>Sun, 20 Dec 2026 08:56:14 GMT</pubDate><source url="x">ΛΣ</source></item>
+            <item><title>Φωτιά τώρα στην Κερατέα &amp; εκκένωση - Skai.gr</title><link>https://news.google.com/d</link><pubDate>Sun, 20 Dec 2026 14:00:00 GMT</pubDate><source url="y">Skai.gr</source></item>
+            </channel></rss>"""
+        val n = com.polemarxos.faros.net.FireInfo.parseNews(rss)
+        assertEquals(2, n.size)
+        assertEquals("Φωτιά τώρα στην Κερατέα & εκκένωση", n[0].title)
+        assertEquals("Skai.gr", n[0].source)
+        assertEquals("Μαρούσι: Πυρκαγιά επί της οδού Ακακιών", n[1].title)
+        assertTrue(com.polemarxos.faros.net.FireInfo.newsUrl("Κερατέα").startsWith("https://news.google.com/rss/search?q="))
+    }
 }
