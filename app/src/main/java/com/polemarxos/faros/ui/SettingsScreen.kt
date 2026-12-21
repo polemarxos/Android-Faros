@@ -112,6 +112,7 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
             Text(stringResource(R.string.fire_radius), style = MaterialTheme.typography.bodyLarge)
             Choices(listOf(10, 20, 30, 50, 100).map { it to "$it km" }, s.fireRadiusKm, s.fireAlerts) { v -> Prefs.update { it.copy(fireRadiusKm = v) } }
         }
+        item { SwitchRow(stringResource(R.string.hide_small_fires), stringResource(R.string.hide_small_fires_sub), s.hideSmallFires) { on -> Prefs.update { it.copy(hideSmallFires = on) } } }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         // ---- weather ----
         item { SectionTitle(stringResource(R.string.weather)) }

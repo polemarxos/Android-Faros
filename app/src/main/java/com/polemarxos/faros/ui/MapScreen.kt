@@ -130,7 +130,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
 
     val primary = MaterialTheme.colorScheme.primary.toArgb()
     // Rebuild the markers whenever the data or the layer changes.
-    LaunchedEffect(layer, data, settings.showPrivate, now) {
+    LaunchedEffect(layer, data, settings.showPrivate, settings.hideSmallFires, now) {
         map.overlays.clear()
         when (layer) {
             Layer.PHARMACIES -> data.pharmacies.items.filter { it.lat != null }.forEach { p ->
@@ -162,7 +162,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.Q(q); true }
                 }
             }
-            Layer.FIRES -> data.fires.items.forEach { f ->
+            Layer.FIRES -> com.polemarxos.faros.work.Alerts.shown(data.fires.items, settings.hideSmallFires).forEach { f ->
                 map.overlays += Marker(map).apply {
                     position = GeoPoint(f.lat, f.lon)
                     icon = dot(context, Texts.fireColor(f.frp), (10 + 4 * kotlin.math.log10(f.frp.coerceAtLeast(1.0)) * 3).toFloat().coerceAtMost(30f))
@@ -300,7 +300,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
         if (layer == Layer.FIRES && picked == null) {
             Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
-                    Text(androidx.compose.ui.res.pluralStringResource(R.plurals.fires_count, data.fires.items.size, data.fires.items.size), style = MaterialTheme.typography.labelLarge)
+                    Text(com.polemarxos.faros.work.Alerts.shown(data.fires.items, settings.hideSmallFires).size.let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.fires_count, n, n) }, style = MaterialTheme.typography.labelLarge)
                     Spacer(Modifier.size(8.dp))
                     TextButton(onClick = { actions.openUrl(com.polemarxos.faros.net.Sources.FIRE_RISK_PAGE) }) { Text(stringResource(R.string.fire_risk_map)) }
                 }

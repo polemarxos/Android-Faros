@@ -21,6 +21,7 @@ data class Settings(
     // Fires
     val fireAlerts: Boolean = true,
     val fireRadiusKm: Int = 30,
+    val hideSmallFires: Boolean = false,
     // Weather warnings (EMY)
     val weatherAlerts: Boolean = true,
     val weatherMinLevel: Int = 3,
@@ -69,6 +70,7 @@ object Prefs {
             imOkPrompt = p.getBoolean("imOkPrompt", d.imOkPrompt),
             fireAlerts = p.getBoolean("fireAlerts", d.fireAlerts),
             fireRadiusKm = p.getInt("fireRadiusKm", d.fireRadiusKm),
+            hideSmallFires = p.getBoolean("hideSmallFires", d.hideSmallFires),
             weatherAlerts = p.getBoolean("weatherAlerts", d.weatherAlerts),
             weatherMinLevel = p.getInt("weatherMinLevel", d.weatherMinLevel),
             floodAlerts = p.getBoolean("floodAlerts", d.floodAlerts),
@@ -115,6 +117,7 @@ object Prefs {
             ?.putBoolean("imOkPrompt", s.imOkPrompt)
             ?.putBoolean("fireAlerts", s.fireAlerts)
             ?.putInt("fireRadiusKm", s.fireRadiusKm)
+            ?.putBoolean("hideSmallFires", s.hideSmallFires)
             ?.putBoolean("weatherAlerts", s.weatherAlerts)
             ?.putInt("weatherMinLevel", s.weatherMinLevel)
             ?.putBoolean("floodAlerts", s.floodAlerts)

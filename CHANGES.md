@@ -1,5 +1,8 @@
 # Changes
 
+## 1.9.2
+- Fires: small spots get an outlined flame (they can also be factory heat, not only fields); new switch "Hide small spots" in the Fires list and in Settings, which also hides them on the map
+
 ## 1.9.1
 - Fires: the icon gets redder the more powerful the fire (MW); small spots (under 10 MW, usually field or pruning burning) get a grass icon and the note "likely field burning"
 - Fire notifications only for strong fires (10 MW or more, or 3+ spots together, or high confidence). A small spot that grows into a real fire still alerts

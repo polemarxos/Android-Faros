@@ -61,6 +61,9 @@ object Alerts {
     fun power(g: List<Fire>) = g.sumOf { it.frp }
     fun strong(g: List<Fire>) = power(g) >= STRONG_MW || g.size >= 3 || g.any { it.confidence == "h" || it.confidence == "high" || (it.confidence.toIntOrNull() ?: 0) >= 80 }
 
+    /** The spots to show: all of them, or only those of strong fires when small ones are hidden. */
+    fun shown(fires: List<Fire>, hideSmall: Boolean): List<Fire> = if (!hideSmall) fires else clusters(fires).filter(::strong).flatten()
+
     /** Spots closer than [km] to a spot of a group belong to the same fire. */
     fun clusters(fires: List<Fire>, km: Double = 2.5): List<List<Fire>> {
         val groups = ArrayList<MutableList<Fire>>()

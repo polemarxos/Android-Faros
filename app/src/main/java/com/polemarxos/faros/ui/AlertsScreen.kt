@@ -25,7 +25,7 @@ import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.Water
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.outlined.LocalFireDepartment
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Cloud
@@ -245,8 +245,8 @@ fun QuakeCard(q: Quake, me: LatLon?, now: Long, actions: Actions, onMap: (() -> 
 private fun FireList(data: AppData, settings: Settings, actions: Actions, now: Long) {
     var risk by remember { mutableStateOf(false) }
     val me = data.loc
-    val groups = remember(data.fires.items, me) {
-        Alerts.clusters(data.fires.items).map { g -> g.maxBy { it.frp }.copy(frp = Alerts.power(g)) to g }
+    val groups = remember(data.fires.items, me, settings.hideSmallFires) {
+        Alerts.clusters(data.fires.items).filter { !settings.hideSmallFires || Alerts.strong(it) }.map { g -> g.maxBy { it.frp }.copy(frp = Alerts.power(g)) to g }
             .sortedBy { (f, _) -> if (me != null) Geo.km(me, f.lat, f.lon) else 0.0 }
     }
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -259,6 +259,7 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
             }
         }
         item { Notice(Icons.Default.Info, stringResource(R.string.fire_info, settings.fireRadiusKm)) }
+        item { SwitchRow(stringResource(R.string.hide_small_fires), null, settings.hideSmallFires) { on -> com.polemarxos.faros.data.Prefs.update { it.copy(hideSmallFires = on) } } }
         item { FeedStatus(data.fires, actions::refresh) }
         if (!data.fires.loading && groups.isEmpty()) item { Empty(stringResource(R.string.no_fires)) }
         items(groups.take(80)) { (f, g) ->
@@ -274,13 +275,13 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
     val context = LocalContext.current
     Column(if (bare) Modifier else Modifier.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Strong fire: flame on a filled circle. Small spot (likely field burning): grass icon in a ring. Redder = more MW.
+            // Strong fire: flame on a filled circle. Small spot: outlined flame in a ring. Redder = more MW.
             val c = Color(Texts.fireColor(f.frp))
             Box(
                 Modifier.size(44.dp).then(if (strong) Modifier.background(c, CircleShape) else Modifier.border(3.dp, c, CircleShape)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(if (strong) Icons.Default.Whatshot else Icons.Default.Grass, null, tint = if (strong) Color.White else c)
+                Icon(if (strong) Icons.Default.Whatshot else Icons.Outlined.LocalFireDepartment, null, tint = if (strong) Color.White else c)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
