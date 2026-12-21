@@ -84,8 +84,9 @@ class LayoutCheck {
         Geo.init(ApplicationProvider.getApplicationContext())
         val shot = Shooter(rule)
         for (dark in listOf(false, true)) {
-            shot.show("el", dark, 1.3f) { AppScreen(Tab.MAP, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
+            shot.show("el", dark, 1.3f) { AppScreen(Tab.MAP, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, mapSheet = true) }
             shot.save("el-${if (dark) "dark" else "light"}-map")
+            shot.saveDialog("el-${if (dark) "dark" else "light"}-map-layers")
         }
     }
 

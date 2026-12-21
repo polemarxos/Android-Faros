@@ -32,7 +32,7 @@ fun BeachesScreen(data: BeachData, settings: BeachSettings, actions: BeachAction
     LaunchedEffect(Unit) { BeachRepo.refreshWeather() }
     val open = openId?.let { id -> data.beaches.firstOrNull { it.id == id } }
     if (open != null) {
-        BeachScreen(open, data, now, actions)
+        BeachScreen(open, data, now, actions, settings.favorites)
         return
     }
     var sub by rememberSaveable { mutableIntStateOf(0) }

@@ -441,4 +441,14 @@
     <string name="bch_ok">OK</string>
     <string name="bch_when_hour">Τι ώρα;</string>
     <string name="bch_all_on_map">Οι παραλίες στον χάρτη</string>
+    <string name="bch_faces">Η παραλία κοιτάει %1$s</string>
+    <string name="bch_side_on">ο αέρας έρχεται από τη θάλασσα</string>
+    <string name="bch_side_off">ο αέρας έρχεται από τη στεριά</string>
+    <string name="bch_side_along">ο αέρας φυσάει κατά μήκος της ακτής</string>
+    <string name="bch_r_offshore">Αέρας από στεριά</string>
+    <string name="bch_r_onshore">Κύμα στην ακτή</string>
+    <string name="bch_fav_add">Προσθήκη στις αγαπημένες</string>
+    <string name="bch_fav_remove">Αφαίρεση από τις αγαπημένες</string>
+    <string name="map_layers">Επίπεδα χάρτη</string>
+    <string name="map_layers_title">Τι να δείχνει ο χάρτης</string>
 </resources>

@@ -108,6 +108,7 @@ fun AppScreen(
     beaches: com.polemarxos.faros.beach.BeachData = com.polemarxos.faros.beach.BeachData(),
     beachSettings: com.polemarxos.faros.beach.BeachSettings = com.polemarxos.faros.beach.BeachSettings(),
     beachOpen: String? = null,
+    mapSheet: Boolean = false,
 ) {
     var sos by remember { mutableStateOf(startSos) }
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -161,7 +162,7 @@ fun AppScreen(
                 Tab.PREPARE -> AlertPage(3, data, settings, actions, now) { onTab(Tab.GUIDE) }
                 Tab.BEACHES -> com.polemarxos.faros.beach.BeachesScreen(beaches.copy(loc = data.loc, locState = data.locState), beachSettings, actions, now, beachOpen)
                 Tab.FUEL -> FuelScreen()
-                Tab.MAP -> MapScreen(data, settings, actions, now, focus, beaches)
+                Tab.MAP -> MapScreen(data, settings, actions, now, focus, beaches, mapSheet)
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
                 Tab.SNOW -> SnowList(data, actions)
                 Tab.CAMERAS -> CameraList(data, settings, actions)

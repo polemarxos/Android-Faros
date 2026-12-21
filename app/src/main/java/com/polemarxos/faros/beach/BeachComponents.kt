@@ -15,6 +15,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Cloud
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.WbCloudy
@@ -101,9 +103,11 @@ object BeachTexts {
         Reason.SUNNY -> R.string.bch_r_sunny
         Reason.RAIN -> R.string.bch_r_rain
         Reason.STORM -> R.string.bch_r_storm
+        Reason.OFFSHORE -> R.string.bch_r_offshore
+        Reason.ONSHORE -> R.string.bch_r_onshore
     }
 
-    fun good(r: Reason) = r in setOf(Reason.CALM, Reason.LIGHT_WIND, Reason.SMALL_WAVES, Reason.NEAR, Reason.WARM_SEA, Reason.SUNNY)
+    fun good(r: Reason) = r in setOf(Reason.OFFSHORE, Reason.CALM, Reason.LIGHT_WIND, Reason.SMALL_WAVES, Reason.NEAR, Reason.WARM_SEA, Reason.SUNNY)
 }
 
 /** Round badge with the Beaufort number. */
@@ -187,4 +191,17 @@ fun StatGrid(content: @Composable () -> Unit) {
 @Composable
 fun ButtonRow(content: @Composable () -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) { content() }
+}
+
+/** The heart (chosen by the user): red and filled when the beach is a favourite. */
+@Composable
+fun FavoriteButton(id: String, favorites: Set<String>) {
+    val on = id in favorites
+    androidx.compose.material3.IconButton(onClick = { BeachPrefs.toggleFavorite(id) }) {
+        Icon(
+            if (on) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            stringResource(if (on) R.string.bch_fav_remove else R.string.bch_fav_add),
+            tint = if (on) Color(0xFFE53935) else MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }

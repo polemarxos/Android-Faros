@@ -41,6 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.Layers
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -111,7 +115,7 @@ private fun fireDot(context: Context, color: Int, sizeDp: Float): BitmapDrawable
 }
 
 @Composable
-fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?, beaches: com.polemarxos.faros.beach.BeachData = com.polemarxos.faros.beach.BeachData()) {
+fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?, beaches: com.polemarxos.faros.beach.BeachData = com.polemarxos.faros.beach.BeachData(), startSheet: Boolean = false) {
     val context = LocalContext.current
     var layer by rememberSaveable { mutableStateOf(focus?.layer ?: Layer.PHARMACIES) }
     var picked by remember { mutableStateOf<Picked?>(null) }
@@ -268,22 +272,21 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
 
     Box(Modifier.fillMaxSize()) {
         AndroidView({ map }, Modifier.fillMaxSize())
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(8.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            listOf(
-                Layer.PHARMACIES to R.string.tab_pharmacies, Layer.HOSPITALS to R.string.tab_hospitals,
-                Layer.QUAKES to R.string.quakes, Layer.FIRES to R.string.fires, Layer.WEATHER to R.string.weather,
-                Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras, Layer.BEACHES to R.string.tab_beaches,
-            ).forEach { (l, label) ->
-                FilterChip(
-                    layer == l, { layer = l; picked = null },
-                    label = { Text(stringResource(label)) },
-                    colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(containerColor = MaterialTheme.colorScheme.surface),
-                )
+        // Layers (chosen "X2", like Google Maps): the current layer's name on the left, a Layers button on the right
+        // that opens a sheet with all eight layers at once.
+        var sheet by remember { mutableStateOf(startSheet) }
+        Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            Surface(shape = MaterialTheme.shapes.extraLarge, tonalElevation = 3.dp, shadowElevation = 3.dp, onClick = { sheet = true }) {
+                Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    LayerBadge(layer, 28.dp)
+                    androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
+                    Text(stringResource(HomeSections.title(layerTab(layer))), style = MaterialTheme.typography.titleSmall)
+                }
             }
+            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+            SmallFloatingActionButton(onClick = { sheet = true }) { Icon(Icons.Default.Layers, stringResource(R.string.map_layers)) }
         }
+        if (sheet) LayerSheet(layer, { layer = it; picked = null; sheet = false }) { sheet = false }
         SmallFloatingActionButton(
             onClick = {
                 val me = data.loc
@@ -353,6 +356,64 @@ private fun BeachMapCard(b: com.polemarxos.faros.beach.Beach, beaches: com.polem
             Row {
                 androidx.compose.material3.TextButton(onClick = { actions.open(b) }) { Text(stringResource(R.string.bch_details)) }
                 androidx.compose.material3.TextButton(onClick = { actions.navigate(b) }) { Text(stringResource(R.string.bch_navigate)) }
+            }
+        }
+    }
+}
+
+/** The Home section that matches a map layer (same icon, colour and name). */
+fun layerTab(l: Layer): Tab = when (l) {
+    Layer.PHARMACIES -> Tab.PHARMACIES
+    Layer.HOSPITALS -> Tab.HOSPITALS
+    Layer.WEATHER -> Tab.WEATHER
+    Layer.QUAKES -> Tab.QUAKES
+    Layer.FIRES -> Tab.FIRES
+    Layer.SNOW -> Tab.SNOW
+    Layer.CAMERAS -> Tab.CAMERAS
+    Layer.BEACHES -> Tab.BEACHES
+}
+
+@Composable
+private fun LayerBadge(l: Layer, size: androidx.compose.ui.unit.Dp) {
+    val t = layerTab(l)
+    Box(Modifier.size(size).background(HomeSections.color(t), androidx.compose.foundation.shape.RoundedCornerShape(size * 0.3f)), contentAlignment = Alignment.Center) {
+        Icon(HomeSections.icon(t), null, Modifier.size(size * 0.58f), tint = androidx.compose.ui.graphics.Color.White)
+    }
+}
+
+/** All eight layers in a 4 × 2 grid; the current one has a ring. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun LayerSheet(current: Layer, onPick: (Layer) -> Unit, onDismiss: () -> Unit) {
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 28.dp)) {
+            Text(stringResource(R.string.map_layers_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 14.dp))
+            listOf(
+                Layer.PHARMACIES, Layer.HOSPITALS, Layer.WEATHER, Layer.QUAKES,
+                Layer.FIRES, Layer.SNOW, Layer.CAMERAS, Layer.BEACHES,
+            ).chunked(4).forEach { row ->
+                Row(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
+                    row.forEach { l ->
+                        val on = l == current
+                        Column(
+                            Modifier.weight(1f).clickable { onPick(l) }.padding(vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Box(
+                                Modifier.size(58.dp).then(
+                                    if (on) Modifier.border(2.5.dp, MaterialTheme.colorScheme.primary, androidx.compose.foundation.shape.RoundedCornerShape(18.dp)) else Modifier,
+                                ).padding(4.dp),
+                                contentAlignment = Alignment.Center,
+                            ) { LayerBadge(l, 48.dp) }
+                            Text(
+                                stringResource(HomeSections.title(layerTab(l))), Modifier.padding(top = 6.dp),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                                maxLines = 1, softWrap = false,
+                            )
+                        }
+                    }
+                }
             }
         }
     }

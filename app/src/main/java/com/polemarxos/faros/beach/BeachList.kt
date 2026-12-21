@@ -50,18 +50,19 @@ fun ListScreen(data: BeachData, settings: BeachSettings, actions: BeachActions, 
     val greek = BeachTexts.isGreek(LocalContext.current)
     var query by rememberSaveable { androidx.compose.runtime.mutableStateOf("") }
     val sort = if (settings.sort == BeachSort.DISTANCE && data.loc == null) BeachSort.NAME else settings.sort
-    val rows = remember(data, query, sort, now / 600_000L, greek) {
+    val rows = remember(data, query, sort, now / 600_000L, greek, settings.favorites) {
         val q = fold(query.trim())
         data.beaches.asSequence()
             .filter { q.isEmpty() || fold(it.el + " " + it.en + " " + it.dm + " " + it.dmEn + " " + it.pe + " " + it.peEn).contains(q) }
             .map { Triple(it, data.forecast(it)?.at(now), data.km(it)) }
             .sortedWith(
-                when (sort) {
+                // Favourites first, then the chosen order.
+                compareBy<Triple<Beach, BeachHour?, Double?>> { it.first.id !in settings.favorites }.then(when (sort) {
                     BeachSort.DISTANCE -> compareBy { it.third ?: 0.0 }
                     BeachSort.WIND -> compareBy<Triple<Beach, BeachHour?, Double?>> { it.second?.wind ?: 999.0 }
                         .thenBy { it.second?.wave ?: 9.0 }.thenBy { it.third ?: 0.0 }
                     BeachSort.NAME -> compareBy(java.text.Collator.getInstance(Locale.forLanguageTag(if (greek) "el" else "en"))) { it.first.name(greek) }
-                },
+                }),
             ).toList()
     }
     Column(Modifier.fillMaxSize()) {
@@ -100,6 +101,7 @@ fun ListScreen(data: BeachData, settings: BeachSettings, actions: BeachActions, 
                         }
                     }
                     km?.let { Text(BeachGeo.distText(it), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary) }
+                    FavoriteButton(b.id, settings.favorites)
                 }
                 HorizontalDivider(Modifier.padding(start = 66.dp))
             }

@@ -1,5 +1,10 @@
 # Changes
 
+## 1.17.0
+- Beaches: the suggestion knows which way each beach looks out to sea. Wind from the land keeps the water by the beach calm, wind from the sea brings waves onto it; the beach page says which way the beach faces and where the wind comes from, with "Wind from land" / "Waves on the shore" chips (directions worked out from Natural Earth coastlines, tools/beach_facing.py)
+- Beaches: favourites with a red heart in the list and on the beach page; favourites come first in the list
+- Map: the row of layer buttons is replaced by the current layer's name and a Layers button that opens all eight layers at once
+
 ## 1.16.0
 - Beaches, "When will you go?": Now, or pick any day of the coming week and an hour (wind and sea forecast now covers 7 days)
 - Beaches, "How far?": 20 km (now the default), 50 km, or any distance from 5 to 300 km or all of Greece

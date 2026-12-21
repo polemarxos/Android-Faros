@@ -23,6 +23,8 @@ data class Beach(
     val peEn: String,
     val lat: Double,
     val lon: Double,
+    /** Direction from the beach out to sea (degrees), from Natural Earth; null when unknown. */
+    val face: Int? = null,
 ) {
     fun name(greek: Boolean) = if (greek) el else en
     fun area(greek: Boolean) = if (greek) pe else peEn

@@ -43,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.polemarxos.faros.R
 
 @Composable
-fun BeachScreen(b: Beach, data: BeachData, now: Long, actions: BeachActions) {
+fun BeachScreen(b: Beach, data: BeachData, now: Long, actions: BeachActions, favorites: Set<String> = emptySet()) {
     val greek = BeachTexts.isGreek(LocalContext.current)
     val f = data.forecast(b)
     val h = f?.at(now)
@@ -55,10 +55,13 @@ fun BeachScreen(b: Beach, data: BeachData, now: Long, actions: BeachActions) {
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Column {
+            Row(verticalAlignment = Alignment.Top) {
+            Column(Modifier.weight(1f)) {
                 Text(b.name(greek), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
                 Text(b.municipality(greek) + " · " + b.area(greek), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (greek && b.en != b.el) Text(b.en, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            FavoriteButton(b.id, favorites)
             }
             Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
                 if (h == null) {
@@ -84,7 +87,12 @@ fun BeachScreen(b: Beach, data: BeachData, now: Long, actions: BeachActions) {
                         Stat(Icons.Outlined.Thermostat, stringResource(R.string.bch_sea_temp), h.sea?.let { BeachTexts.deg(it) } ?: "–")
                         Stat(BeachTexts.skyIcon(Sky.of(h.code)), stringResource(BeachTexts.skyText(Sky.of(h.code))), BeachTexts.deg(h.temp))
                     }
-                    ReasonChips(Recommend.reasons(h, km, null))
+                    b.face?.let { f ->
+                        Text(stringResource(R.string.bch_faces, Compass.short(f, greek)) + (Recommend.side(h, f)?.takeIf { h.bf >= 2 }?.let { s ->
+                            " · " + stringResource(when (s) { Recommend.Side.ONSHORE -> R.string.bch_side_on; Recommend.Side.OFFSHORE -> R.string.bch_side_off; else -> R.string.bch_side_along })
+                        } ?: ""), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                    }
+                    ReasonChips(Recommend.reasons(h, km, null, b.face))
                 }
             }
             if (f != null) {

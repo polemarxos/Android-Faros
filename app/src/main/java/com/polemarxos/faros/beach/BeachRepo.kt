@@ -20,6 +20,8 @@ data class BeachSettings(
     /** Recommendation radius in km, null = all of Greece. */
     val maxKm: Int? = 20,
     val sort: BeachSort = BeachSort.DISTANCE,
+    /** Beaches the user marked with the heart; they come first in the list. */
+    val favorites: Set<String> = emptySet(),
 )
 
 /** The beach screens' own two choices, kept apart from Faros' settings. */
@@ -35,14 +37,17 @@ object BeachPrefs {
         _s.value = BeachSettings(
             maxKm = p.getInt("maxKm", 20).takeIf { it > 0 },
             sort = runCatching { BeachSort.valueOf(p.getString("sort", "DISTANCE")!!) }.getOrDefault(BeachSort.DISTANCE),
+            favorites = p.getStringSet("favorites", emptySet())!!.toSet(),
         )
     }
 
     fun update(f: (BeachSettings) -> BeachSettings) {
         val s = f(_s.value)
         _s.value = s
-        sp?.edit()?.putInt("maxKm", s.maxKm ?: 0)?.putString("sort", s.sort.name)?.apply()
+        sp?.edit()?.putInt("maxKm", s.maxKm ?: 0)?.putString("sort", s.sort.name)?.putStringSet("favorites", s.favorites)?.apply()
     }
+
+    fun toggleFavorite(id: String) = update { it.copy(favorites = if (id in it.favorites) it.favorites - id else it.favorites + id) }
 
     fun setForTest(s: BeachSettings) { _s.value = s }
     fun long(key: String) = sp?.getLong(key, 0L) ?: 0L
@@ -106,13 +111,21 @@ object BeachRepo {
         val bundled = parseList(c.assets.open("beaches.json").bufferedReader().use { it.readText() })
         val downloaded = runCatching { parseList(listFile!!.readText()) }.getOrNull()?.takeIf { valid(it) && it.updated > bundled.updated }
         val list = downloaded ?: bundled
-        _data.update { it.copy(beaches = list.beaches, listUpdated = list.updated) }
+        facing = runCatching { parseFacing(c.assets.open("beach_facing.json").bufferedReader().use { it.readText() }) }.getOrDefault(emptyMap())
+        _data.update { it.copy(beaches = withFacing(list.beaches), listUpdated = list.updated) }
         cacheFile = File(c.filesDir, "beach-weather.json")
         runCatching {
             val (t, map) = BeachWeather.fromJson(cacheFile!!.readText())
             if (System.currentTimeMillis() - t < 48 * 3600_000L) _data.update { it.copy(weather = map, weatherTime = t) }
         }
     }
+
+    /** Which way each beach looks out to sea (tools/beach_facing.py). */
+    private var facing: Map<String, Int> = emptyMap()
+
+    fun parseFacing(json: String): Map<String, Int> = JSONObject(json).let { o -> o.keys().asSequence().associateWith { o.getInt(it) } }
+
+    fun withFacing(list: List<Beach>, f: Map<String, Int> = facing) = list.map { b -> f[b.id]?.let { b.copy(face = it) } ?: b }
 
     fun parseList(json: String) = BeachList(JSONObject(json).optString("updated", ""), parseBeaches(json))
 
@@ -144,7 +157,7 @@ object BeachRepo {
                 else -> {
                     withContext(Dispatchers.IO) { listFile?.writeText(json) }
                     DebugLog.add("beach list: ${_data.value.beaches.size} → ${l.beaches.size} beaches (${l.updated})")
-                    _data.update { it.copy(beaches = l.beaches, listUpdated = l.updated) }
+                    _data.update { it.copy(beaches = withFacing(l.beaches), listUpdated = l.updated) }
                 }
             }
         } catch (e: Exception) {

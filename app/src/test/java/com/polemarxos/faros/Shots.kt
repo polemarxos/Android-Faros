@@ -67,6 +67,7 @@ object Demo {
         })
     }
     val beachList = com.polemarxos.faros.beach.BeachRepo.parseBeaches(java.io.File("src/main/assets/beaches.json").readText())
+        .let { com.polemarxos.faros.beach.BeachRepo.withFacing(it, com.polemarxos.faros.beach.BeachRepo.parseFacing(java.io.File("src/main/assets/beach_facing.json").readText())) }
     val beaches = com.polemarxos.faros.beach.BeachData(
         beachList,
         com.polemarxos.faros.beach.BeachWeather.points(beachList).associate { it.key to beachForecast(it.key, it.lat, it.lon) },

@@ -454,4 +454,14 @@
     <string name="bch_ok">OK</string>
     <string name="bch_when_hour">What time?</string>
     <string name="bch_all_on_map">Beaches on the map</string>
+    <string name="bch_faces">The beach faces %1$s</string>
+    <string name="bch_side_on">the wind comes from the sea</string>
+    <string name="bch_side_off">the wind comes from the land</string>
+    <string name="bch_side_along">the wind blows along the shore</string>
+    <string name="bch_r_offshore">Wind from land</string>
+    <string name="bch_r_onshore">Waves on the shore</string>
+    <string name="bch_fav_add">Add to favourites</string>
+    <string name="bch_fav_remove">Remove from favourites</string>
+    <string name="map_layers">Map layers</string>
+    <string name="map_layers_title">What the map shows</string>
 </resources>

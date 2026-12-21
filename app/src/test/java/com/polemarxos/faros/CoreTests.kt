@@ -367,6 +367,16 @@ class CoreTests {
         val l = b.parseList(java.io.File("src/main/assets/beaches.json").readText())
         org.junit.Assert.assertTrue("bundled beach list must be valid", b.valid(l))
         org.junit.Assert.assertEquals(20, com.polemarxos.faros.beach.BeachSettings().maxKm)
+        // which way beaches look: every bundled beach but a few has one, and the wind side follows from it
+        val face = b.parseFacing(java.io.File("src/main/assets/beach_facing.json").readText())
+        org.junit.Assert.assertTrue(face.size > 580 && face.values.all { it in 0..359 })
+        val r = com.polemarxos.faros.beach.Recommend
+        fun h(dir: Int) = com.polemarxos.faros.beach.BeachHour(0, 25.0, 30.0, dir, 25.0, 0, 0.5, 22.0)
+        org.junit.Assert.assertEquals(com.polemarxos.faros.beach.Recommend.Side.ONSHORE, r.side(h(170), 180))     // south-facing beach, wind from the south
+        org.junit.Assert.assertEquals(com.polemarxos.faros.beach.Recommend.Side.OFFSHORE, r.side(h(350), 180))    // same beach, north wind from the land
+        org.junit.Assert.assertEquals(com.polemarxos.faros.beach.Recommend.Side.ALONG, r.side(h(90), 180))
+        org.junit.Assert.assertTrue(r.penalty(h(350), null, 180) < r.penalty(h(170), null, 180))
+        org.junit.Assert.assertTrue(r.reasons(h(350), null, null, 180).contains(com.polemarxos.faros.beach.Reason.OFFSHORE))
         val me = com.polemarxos.faros.data.LatLon(37.9, 23.7)
         val calm = l.beaches.minBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }
         val windy = l.beaches.sortedBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }[1]
