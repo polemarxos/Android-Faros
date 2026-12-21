@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T07:03:16+00:00",
+ "updated": "2026-12-21T16:08:22+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -21,6 +21,15 @@
    "lon": 25.133
   },
   {
+   "id": "D4WGOwI5Bqc",
+   "title": "🔴 LIVE from Crete: Panoramic Sea & Sunrise View | Greece 24/7",
+   "channel": "ExpatOverland | Jimny2Crete",
+   "place": "Ηράκλειο",
+   "how": "exact",
+   "lat": 35.36525,
+   "lon": 25.02021
+  },
+  {
    "id": "CcnlJI_UXyM",
    "title": "Arillas Corfu LIVE Webcam Corfu Greece",
    "channel": "Arillas Corfu LIVE streaming",
@@ -28,6 +37,15 @@
    "how": "exact",
    "lat": 39.74924,
    "lon": 19.65427
+  },
+  {
+   "id": "qXA6iOstC1Y",
+   "title": "📡 Live Κάμερα Μπελοκομίτης – Λίμνη Πλαστήρα | Ζωντανή Μετάδοση 24/7",
+   "channel": "Μορφωτικός Σύλλογος Μπελοκομίτη",
+   "place": "Καρδίτσα",
+   "how": "exact",
+   "lat": 39.29321,
+   "lon": 21.75306
   },
   {
    "id": "sE2H7IIoNPs",

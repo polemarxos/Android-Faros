@@ -13,6 +13,13 @@
   "place": "Κέρκυρα",
   "v": 4
  },
+ "D4WGOwI5Bqc": {
+  "how": "exact",
+  "lat": 35.36525,
+  "lon": 25.02021,
+  "place": "Ηράκλειο",
+  "v": 4
+ },
  "FJikTsEOgvc": {
   "how": "exact",
   "lat": 37.69913,
@@ -39,6 +46,13 @@
   "lat": 36.4341,
   "lon": 28.2176,
   "place": "Ρόδος",
+  "v": 4
+ },
+ "qXA6iOstC1Y": {
+  "how": "exact",
+  "lat": 39.29321,
+  "lon": 21.75306,
+  "place": "Καρδίτσα",
   "v": 4
  },
  "sE2H7IIoNPs": {
