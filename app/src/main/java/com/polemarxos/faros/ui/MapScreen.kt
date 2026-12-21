@@ -71,7 +71,6 @@ private sealed interface Picked {
     data class Q(val q: Quake) : Picked
     data class F(val f: Fire) : Picked
     data class W(val region: EmyRegion, val list: List<Warning>) : Picked
-    data class R(val notes: List<com.polemarxos.faros.data.RoadNote>) : Picked
     data class S(val cell: com.polemarxos.faros.data.SnowCell) : Picked
     data class C(val cam: com.polemarxos.faros.data.Webcam) : Picked
 }
@@ -170,24 +169,22 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
                 }
             }
-            Layer.ROADS -> data.roads.items.firstOrNull()?.notes.orEmpty().filter { !it.restored && it.lat != null }
-                .groupBy { it.lat!! to it.lon!! }.forEach { (pos, notes) ->
-                    val closed = notes.any { it.kind == com.polemarxos.faros.data.RoadKind.CLOSED || it.kind == com.polemarxos.faros.data.RoadKind.BAN }
-                    map.overlays += Marker(map).apply {
-                        position = GeoPoint(pos.first, pos.second)
-                        icon = dot(context, if (closed) android.graphics.Color.rgb(198, 40, 40) else android.graphics.Color.rgb(239, 108, 0), 28f, "${notes.size}")
-                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
-                        setOnMarkerClickListener { _, _ -> picked = Picked.R(notes); true }
-                    }
-                }
             Layer.SNOW -> data.snow.items.filter { it.depthCm >= 1 || it.next24Cm >= 1 }.forEach { c ->
                 val h = 0.15
                 map.overlays += Polygon(map).apply {
                     points = listOf(GeoPoint(c.lat - h, c.lon - h), GeoPoint(c.lat - h, c.lon + h), GeoPoint(c.lat + h, c.lon + h), GeoPoint(c.lat + h, c.lon - h))
                     fillPaint.color = Texts.snowColor(c)
-                    outlinePaint.color = android.graphics.Color.TRANSPARENT
-                    outlinePaint.strokeWidth = 0f
+                    outlinePaint.color = android.graphics.Color.WHITE
+                    outlinePaint.strokeWidth = 2f
                     setOnClickListener { _, _, _ -> picked = Picked.S(c); true }
+                }
+                // The centimetres on each square, so it can be read without tapping.
+                val cm = if (c.depthCm >= 1) c.depthCm.toInt() else c.next24Cm.toInt()
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(c.lat, c.lon)
+                    icon = dot(context, Texts.snowColor(c) or 0xFF000000.toInt(), 26f, if (c.depthCm >= 1) "$cm" else "+$cm")
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.S(c); true }
                 }
             }
             Layer.CAMERAS -> data.webcams.items.forEach { w ->
@@ -237,7 +234,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
             listOf(
                 Layer.PHARMACIES to R.string.tab_pharmacies, Layer.HOSPITALS to R.string.tab_hospitals,
                 Layer.QUAKES to R.string.quakes, Layer.FIRES to R.string.fires, Layer.WEATHER to R.string.weather,
-                Layer.ROADS to R.string.roads_closed_short, Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras,
+                Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras,
             ).forEach { (l, label) ->
                 FilterChip(
                     layer == l, { layer = l; picked = null },
@@ -269,10 +266,6 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.H -> HospitalCard(pk.h, data.loc, zNow, actions)
                             is Picked.Q -> QuakeCard(pk.q, data.loc, now, actions, onMap = null)
                             is Picked.F -> FireCard(pk.f, data.loc, now, actions)
-                            is Picked.R -> Column(Modifier.padding(14.dp)) {
-                                Text(pk.notes.first().directorate.ifEmpty { pk.notes.first().region }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                pk.notes.forEach { RoadNoteRow(it) }
-                            }
                             is Picked.S -> SnowCard(pk.cell, data.loc)
                             is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
                             is Picked.W -> Column(Modifier.padding(14.dp)) {
@@ -285,6 +278,15 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                         Icon(Icons.Default.Close, stringResource(R.string.close))
                     }
                 }
+            }
+        }
+        if (layer == Layer.SNOW && picked == null) {
+            val n = data.snow.items.count { it.depthCm >= 1 || it.next24Cm >= 1 }
+            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp, start = 12.dp, end = 12.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
+                Text(
+                    if (data.snow.loading && n == 0) stringResource(R.string.loading) else if (n == 0) stringResource(R.string.snow_none) else stringResource(R.string.snow_legend),
+                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge,
+                )
             }
         }
         if (layer == Layer.FIRES && picked == null) {

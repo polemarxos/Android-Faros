@@ -3,7 +3,6 @@ package com.polemarxos.faros.ui
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,14 +21,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AcUnit
-import androidx.compose.material.icons.filled.Block
-import androidx.compose.material.icons.filled.DirectionsBoat
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -59,8 +53,6 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Geo
 import com.polemarxos.faros.data.LatLon
 import com.polemarxos.faros.data.Prefs
-import com.polemarxos.faros.data.RoadKind
-import com.polemarxos.faros.data.RoadNote
 import com.polemarxos.faros.data.Settings
 import com.polemarxos.faros.data.SnowCell
 import com.polemarxos.faros.data.Webcam
@@ -68,116 +60,11 @@ import com.polemarxos.faros.net.RoadSources
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Roads: closed roads and chains (police bulletin), snow now and in the next 24 h, road and town webcams. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-fun RoadsScreen(data: AppData, settings: Settings, actions: Actions, now: Long, startSub: Int = 0) {
-    var sub by rememberSaveable(startSub) { mutableIntStateOf(startSub) }
-    Column(Modifier.fillMaxSize()) {
-        val open = data.roads.items.firstOrNull()?.notes.orEmpty().count { !it.restored && (it.kind == RoadKind.CLOSED || it.kind == RoadKind.BAN) }
-        androidx.compose.material3.PrimaryTabRow(selectedTabIndex = sub) {
-            listOf(R.string.roads_tab to open, R.string.snow_tab to 0, R.string.cameras to 0).forEachIndexed { i, (t, n) ->
-                Tab(sub == i, { sub = i }, text = {
-                    if (n > 0) androidx.compose.material3.BadgedBox(badge = { androidx.compose.material3.Badge { Text("$n") } }) {
-                        Text(stringResource(t), maxLines = 1, modifier = Modifier.padding(end = 6.dp))
-                    } else Text(stringResource(t), maxLines = 1)
-                })
-            }
-        }
-        when (sub) {
-            0 -> RoadList(data, actions, now)
-            1 -> SnowList(data, actions)
-            else -> CameraList(data, settings, actions)
-        }
-    }
-}
-
-// ---------------- Closed roads ----------------
-
-@Composable
-private fun RoadList(data: AppData, actions: Actions, now: Long) {
-    val context = LocalContext.current
-    var filter by rememberSaveable { mutableIntStateOf(0) }
-    val bulletin = data.roads.items.firstOrNull()
-    val me = data.loc
-    val notes = bulletin?.notes.orEmpty().filter {
-        when (filter) {
-            1 -> it.kind == RoadKind.CLOSED || it.kind == RoadKind.BAN
-            2 -> it.kind == RoadKind.CHAINS
-            3 -> it.kind == RoadKind.FERRY
-            else -> true
-        }
-    }
-    // Places near you first.
-    val groups = notes.groupBy { it.directorate.ifEmpty { it.region } }.entries.sortedBy { (_, l) ->
-        val n = l.first()
-        if (me != null && n.lat != null) Geo.km(me, n.lat, n.lon!!) else 9999.0
-    }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState())) {
-                listOf(R.string.all, R.string.road_closed, R.string.road_chains, R.string.road_ferries).forEachIndexed { i, l ->
-                    FilterChip(filter == i, { filter = i }, label = { Text(stringResource(l), maxLines = 1) })
-                }
-            }
-        }
-        item { FeedStatus(data.roads, actions::refresh) }
-        if (bulletin != null) item {
-            Notice(
-                Icons.Default.Info,
-                stringResource(R.string.road_bulletin, if (bulletin.issued > 0) Texts.ago(context, bulletin.issued, now) else "—"),
-                stringResource(R.string.road_open_pdf),
-            ) { actions.openUrl(bulletin.url) }
-        }
-        if (!data.roads.loading && !data.roads.error && bulletin == null) item { Empty(stringResource(R.string.road_none)) }
-        else if (bulletin != null && groups.isEmpty()) item { Empty(stringResource(R.string.road_none_kind)) }
-        groups.forEach { (place, list) ->
-            item(key = "r$place") {
-                PlaceCard {
-                    Column {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(place.ifEmpty { "—" }, Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                            val n = list.first()
-                            if (me != null && n.lat != null) Text(Geo.formatKm(Geo.km(me, n.lat, n.lon!!)), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                        }
-                        list.forEach { RoadNoteRow(it) }
-                        val n = list.first()
-                        if (n.lat != null) TextButton(onClick = { actions.showOnMap(MapFocus(Layer.ROADS, n.lat, n.lon!!, 9.0)) }) { Text(stringResource(R.string.tab_map)) }
-                    }
-                }
-            }
-        }
-        item { Source(stringResource(R.string.source_roads)) }
-    }
-}
-
-@Composable
-fun RoadNoteRow(n: RoadNote) {
-    val (icon, color, label) = when (n.kind) {
-        RoadKind.CLOSED -> Triple(Icons.Default.Block, Color(0xFFC62828), R.string.road_closed_one)
-        RoadKind.BAN -> Triple(Icons.Default.LinkOff, Color(0xFFC62828), R.string.road_ban)
-        RoadKind.CHAINS -> Triple(Icons.Default.AcUnit, Color(0xFFEF6C00), R.string.road_chains_one)
-        RoadKind.FERRY -> Triple(Icons.Default.DirectionsBoat, Color(0xFF1565C0), R.string.road_ferry_one)
-        RoadKind.OTHER -> Triple(Icons.Default.Info, MaterialTheme.colorScheme.onSurfaceVariant, R.string.road_other)
-    }
-    val c = if (n.restored) MaterialTheme.colorScheme.onSurfaceVariant else color
-    Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-        Icon(icon, null, tint = c, modifier = Modifier.size(20.dp).padding(top = 2.dp))
-        Spacer(Modifier.width(8.dp))
-        Column {
-            Text(
-                stringResource(label) + if (n.restored) " · " + stringResource(R.string.road_restored) else "",
-                style = MaterialTheme.typography.labelMedium, color = c, fontWeight = FontWeight.SemiBold,
-            )
-            Text(n.text, style = MaterialTheme.typography.bodySmall, color = if (n.restored) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified)
-        }
-    }
-}
-
 // ---------------- Snow ----------------
 
+/** Snow: where there is snow on the ground and where new snow is expected in the next 24 h. */
 @Composable
-private fun SnowList(data: AppData, actions: Actions) {
+fun SnowList(data: AppData, actions: Actions) {
     val me = data.loc
     val cells = remember(data.snow, me) {
         data.snow.items.filter { it.depthCm >= 1 || it.next24Cm >= 1 }
@@ -218,8 +105,9 @@ fun SnowCard(c: SnowCell, me: LatLon?) {
 
 // ---------------- Cameras ----------------
 
+/** Road, town and ski-resort webcams near you. */
 @Composable
-private fun CameraList(data: AppData, settings: Settings, actions: Actions) {
+fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     val me = data.loc
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         if (settings.windyKey.isBlank()) {

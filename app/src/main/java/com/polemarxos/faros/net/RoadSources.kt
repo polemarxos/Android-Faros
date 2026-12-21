@@ -1,11 +1,7 @@
 package com.polemarxos.faros.net
 
 import com.polemarxos.faros.data.DebugLog
-import com.polemarxos.faros.data.Directorates
 import com.polemarxos.faros.data.Geo
-import com.polemarxos.faros.data.RoadBulletin
-import com.polemarxos.faros.data.RoadKind
-import com.polemarxos.faros.data.RoadNote
 import com.polemarxos.faros.data.SnowCell
 import com.polemarxos.faros.data.Webcam
 import org.json.JSONArray
@@ -13,17 +9,12 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
-import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** Closed roads (police bulletin), snow (Open-Meteo) and webcams (Windy). All calls block: run them on Dispatchers.IO. */
+/** Snow (Open-Meteo) and webcams (Windy). All calls block: run them on Dispatchers.IO. */
 object RoadSources {
-
-    private const val POLICE = "https://www.astynomia.gr"
 
     // ---------- Raw bytes (PDF) and requests with extra headers ----------
 
@@ -48,143 +39,6 @@ object RoadSources {
 
     private fun text(url: String, headers: Map<String, String> = emptyMap()) = String(bytes(url, headers), Charsets.UTF_8)
     private fun short(u: String) = u.removePrefix("https://").removePrefix("www.").substringBefore('?').take(110)
-
-    // ---------- Police bulletin: find the newest one ----------
-
-    /** Issue time from names like 21012026-kairika-12.30.pdf, ΠΙΝΑΚΑΣ-ΚΑΙΡΙΚΩΝ-ΦΑΙΝΟΜΕΝΩΝ-31-03-2026-08.30.pdf, kairika-06-11-2024.-18.30-1.pdf */
-    fun issuedFromName(url: String): Long? {
-        val name = java.net.URLDecoder.decode(url.substringAfterLast('/'), "UTF-8")
-        val zone = com.polemarxos.faros.data.ATHENS
-        Regex("(\\d{2})-(\\d{2})-(\\d{4})\\.?-(\\d{2})[.:](\\d{2})").find(name)?.destructured?.let { (d, m, y, h, mi) ->
-            return runCatching { LocalDateTime.of(y.toInt(), m.toInt(), d.toInt(), h.toInt(), mi.toInt()).atZone(zone).toInstant().toEpochMilli() }.getOrNull()
-        }
-        Regex("(\\d{2})(\\d{2})(\\d{4})\\D+(\\d{2})[.:](\\d{2})").find(name)?.destructured?.let { (d, m, y, h, mi) ->
-            return runCatching { LocalDateTime.of(y.toInt(), m.toInt(), d.toInt(), h.toInt(), mi.toInt()).atZone(zone).toInstant().toEpochMilli() }.getOrNull()
-        }
-        return null
-    }
-
-    /** PDF files of the police site's media library that look like weather bulletins, newest first. */
-    fun parseMediaList(json: String): List<Pair<String, Long>> {
-        val a = JSONArray(json)
-        return (0 until a.length()).mapNotNull { i ->
-            val o = a.getJSONObject(i)
-            val url = o.optString("source_url")
-            if (!url.endsWith(".pdf", ignoreCase = true)) return@mapNotNull null
-            val name = java.net.URLDecoder.decode(url.substringAfterLast('/'), "UTF-8").lowercase()
-            if (!(name.contains("kairik") || name.contains("καιρικ") || name.contains("karika"))) return@mapNotNull null
-            val time = issuedFromName(url) ?: runCatching {
-                LocalDateTime.parse(o.optString("date")).atZone(com.polemarxos.faros.data.ATHENS).toInstant().toEpochMilli()
-            }.getOrDefault(0L)
-            url to time
-        }.sortedByDescending { it.second }
-    }
-
-    /** Guessed names for today and yesterday, in the forms the police site has used. */
-    fun guesses(today: LocalDate): List<String> {
-        val out = ArrayList<String>()
-        for (day in listOf(today, today.minusDays(1))) {
-            val ym = "%04d/%02d".format(day.year, day.monthValue)
-            val dmy = "%02d%02d%04d".format(day.dayOfMonth, day.monthValue, day.year)
-            val d_m_y = "%02d-%02d-%04d".format(day.dayOfMonth, day.monthValue, day.year)
-            for (t in listOf("18.30", "12.30", "08.30")) {
-                out += "$POLICE/file/$ym/$dmy-kairika-$t.pdf"
-                out += "$POLICE/file/$ym/" + URLEncoder.encode("ΠΙΝΑΚΑΣ-ΚΑΙΡΙΚΩΝ-ΦΑΙΝΟΜΕΝΩΝ-$d_m_y-$t.pdf", "UTF-8").replace("+", "%20")
-            }
-        }
-        return out
-    }
-
-    /** The newest bulletin (URL, issue time), or null when none was found for the last two days. */
-    fun findBulletin(): Pair<String, Long>? {
-        for (q in listOf("kairika", "ΚΑΙΡΙΚΩΝ")) {
-            val r = runCatching {
-                parseMediaList(text("$POLICE/wp-json/wp/v2/media?search=${URLEncoder.encode(q, "UTF-8")}&per_page=10&orderby=date&order=desc&_fields=source_url,date"))
-            }
-            r.onFailure { DebugLog.add("roads: police media list \"$q\" → ${it.message}") }
-            r.getOrNull()?.firstOrNull()?.let { DebugLog.add("roads: newest bulletin ${it.first.substringAfterLast('/')}"); return it }
-        }
-        val today = LocalDate.now(com.polemarxos.faros.data.ATHENS)
-        for (u in guesses(today)) {
-            val ok = runCatching {
-                val c = URL(u).openConnection() as HttpURLConnection
-                c.requestMethod = "HEAD"; c.connectTimeout = 8000; c.readTimeout = 8000
-                c.setRequestProperty("User-Agent", Http.UA)
-                try { c.responseCode == 200 } finally { c.disconnect() }
-            }.getOrDefault(false)
-            if (ok) { DebugLog.add("roads: bulletin found by name ${u.substringAfterLast('/')}"); return u to (issuedFromName(u) ?: 0L) }
-        }
-        DebugLog.add("roads: no bulletin for today or yesterday")
-        return null
-    }
-
-    /** Text of a PDF (pdfbox). */
-    fun pdfText(pdf: ByteArray): String =
-        com.tom_roush.pdfbox.pdmodel.PDDocument.load(pdf).use { doc -> com.tom_roush.pdfbox.text.PDFTextStripper().getText(doc) }
-
-    fun bulletin(): RoadBulletin? {
-        val (url, issued) = findBulletin() ?: return null
-        val notes = parseBulletin(pdfText(bytes(url)))
-        DebugLog.add("roads: ${notes.size} notes (${notes.count { it.kind == RoadKind.CLOSED && !it.restored }} closed, ${notes.count { it.kind == RoadKind.CHAINS }} chains)")
-        return RoadBulletin(url, issued, notes)
-    }
-
-    // ---------- Police bulletin: read it ----------
-
-    private const val UP = "Α-ΩΆΈΉΊΌΎΏΪΫ"
-    private val markers = listOf(
-        "region" to Regex("(?:ΓΕ\\.\\s?Π\\.\\s?Α\\.\\s?Δ\\.|Γ\\.\\s?Α\\.\\s?Δ\\.\\s?Θ\\.?|Γ\\.\\s?Α\\.\\s?Δ\\.|ΓΕΝΙΚΗ\\s+(?:ΠΕΡΙΦ(?:ΕΡΕΙΑΚΗ|\\.)\\s?)?ΑΣΤΥΝ(?:ΟΜΙΚΗ|\\.)\\s?ΔΙΕΥΘΥΝΣΗ)((?:\\s+(?!Δ\\.\\s?Α\\.)[$UP&/.\\-]+(?=\\s|$))*)"),
-        "dir" to Regex("Δ\\.\\s?Α\\.((?:\\s+(?!Δ\\.\\s?Α\\.)[$UP/.\\-]{2,}(?=\\s|$))+)"),
-        "CLOSED" to Regex("Διακοπή\\s+κυκλοφορίας(?!\\s*[,.])|ΔΙΑΚΟΠΕΣ\\s+ΚΥΚΛΟΦΟΡΙΑΣ[$UP\\s΄'\\-&.,]*"),
-        "FERRY" to Regex("Προσωρινή\\s+απαγόρευση\\s+απόπλου"),
-        "BAN" to Regex("Προσωρινή\\s+απαγόρευση\\s+κυκλοφορίας"),
-        "CHAINS" to Regex("Δυσχέρεια\\s+κυκλοφορίας(?:\\s*\\(απαιτούνται\\s+αντιολισθητικές\\s+αλυσίδες\\))?|[Α-Ω]΄?\\s*ΑΠΑΙΤΟΥΝΤΑΙ\\s+ΑΝΤΙΟΛΙΣΘΗΤΙΚΕΣ\\s+ΑΛΥΣΙΔΕΣ[$UP\\s΄'\\-&.,]*"),
-        "OTHER" to Regex("Άλλες\\s+πληροφορίες(?:\\s*/\\s*Συμβάντα)?"),
-    )
-
-    fun parseBulletin(raw: String): List<RoadNote> {
-        val text = raw.replace(Regex("Σελίδα\\s+\\d+\\s+από\\s+\\d+"), " ").replace(Regex("\\s+"), " ").trim()
-        data class M(val type: String, val start: Int, val end: Int, val name: String)
-        val found = markers.flatMap { (type, re) ->
-            re.findAll(text).map { m -> M(type, m.range.first, m.range.last + 1, m.groupValues.getOrNull(1)?.trim().orEmpty()) }
-        }.sortedWith(compareBy({ it.start }, { -it.end }))
-        val ms = ArrayList<M>()
-        for (m in found) if (ms.isEmpty() || m.start >= ms.last().end) ms += m
-
-        val out = ArrayList<RoadNote>()
-        var region = ""; var dir = ""; var kind: RoadKind? = null
-        fun body(s: String) {
-            val t = s.trim().trim('-', '–', ':', ' ')
-            if (t.length < 4) return
-            // Numbered items become separate notes.
-            val items = t.split(Regex("(?:^|\\s)\\d{1,2}\\.\\s(?=\\S)")).map { it.trim() }.filter { it.length >= 4 }
-            for (it in items) {
-                val k = kind ?: if (it.contains("αλυσίδ", true)) RoadKind.CHAINS else RoadKind.OTHER
-                val where = Directorates.find(dir) ?: Directorates.find(region)
-                out += RoadNote(
-                    region = region, directorate = dir, kind = if (k == RoadKind.OTHER && it.contains("αλυσίδ", true)) RoadKind.CHAINS else k,
-                    text = it, restored = it.contains("ΑΠΟΚΑΤΑΣΤΑΣΗ") || it.contains("αποκαταστάθηκε", true) || it.contains("άρση", true) && it.contains("διακοπ", true),
-                    lat = where?.first, lon = where?.second,
-                )
-            }
-        }
-        for ((i, m) in ms.withIndex()) {
-            when (m.type) {
-                "region" -> {
-                    region = (m.name.ifEmpty { text.substring(m.start, m.end) }).trim()
-                    // Thessaloniki / Attica regions are also the directorate.
-                    dir = if (text.substring(m.start, m.end).replace(" ", "").startsWith("Γ.Α.Δ") || region.contains("ΑΤΤΙΚΗΣ") || region.contains("ΘΕΣΣΑΛΟΝΙΚΗΣ")) (if (region.replace(" ", "").startsWith("Γ.Α.Δ") || region.isEmpty()) "ΘΕΣΣΑΛΟΝΙΚΗΣ" else region) else ""
-                    if (region.isEmpty()) region = text.substring(m.start, m.end).trim()
-                    kind = null
-                }
-                "dir" -> { dir = m.name; kind = null }
-                else -> kind = RoadKind.valueOf(m.type)
-            }
-            val next = ms.getOrNull(i + 1)?.start ?: text.length
-            body(text.substring(m.end, next))
-        }
-        return out
-    }
 
     // ---------- Snow (Open-Meteo) ----------
 

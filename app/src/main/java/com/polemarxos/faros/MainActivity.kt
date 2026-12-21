@@ -180,7 +180,6 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshWarnings(greek) },
                 launch { Repo.refreshFires() },
                 launch { Repo.refreshStrikes() },
-                launch { Repo.refreshRoads() },
                 launch { Repo.refreshSnow() },
                 launch { Repo.refreshWebcams(Prefs.current().windyKey) },
             )

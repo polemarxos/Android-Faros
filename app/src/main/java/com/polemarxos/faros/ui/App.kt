@@ -8,6 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.LocalHospital
@@ -48,9 +49,9 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, ROADS, SETTINGS, GUIDE }
+enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, SNOW, CAMERAS, SETTINGS, GUIDE }
 
-enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, ROADS, SNOW, CAMERAS }
+enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, SNOW, CAMERAS }
 
 /** Where the map should look (set by a notification or a tap on a list item). */
 data class MapFocus(val layer: Layer, val lat: Double, val lon: Double, val zoom: Double = 11.0, val stamp: Long = System.nanoTime())
@@ -102,11 +103,10 @@ fun AppScreen(
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     startSos: Boolean = false,
     alertsTab: Int = 0,
-    roadsTab: Int = 0,
     guideOpen: Int = -1,
 ) {
     var sos by remember { mutableStateOf(startSos) }
-    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES, Tab.ROADS)
+    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES, Tab.SNOW, Tab.CAMERAS)
     // The health tab remembers which of its two lists was open last.
     var lastHealth by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Tab.PHARMACIES) }
     if (tab == Tab.PHARMACIES || tab == Tab.HOSPITALS) lastHealth = tab
@@ -158,13 +158,14 @@ fun AppScreen(
                     Triple(Tab.MAP, Icons.Default.Map, R.string.tab_map),
                     Triple(Tab.ALERTS, Icons.Default.Warning, R.string.tab_alerts),
                     Triple(Tab.STRIKES, Icons.Default.DoNotDisturbOn, R.string.tab_strikes),
-                    Triple(Tab.ROADS, Icons.Default.AcUnit, R.string.tab_roads),
+                    Triple(Tab.SNOW, Icons.Default.AcUnit, R.string.tab_snow),
+                    Triple(Tab.CAMERAS, Icons.Default.Videocam, R.string.cameras),
                 ).forEach { (t0, icon, label) ->
                     val health = t0 == Tab.PHARMACIES
                     val t = if (health) lastHealth else t0
                     NavigationBarItem(
                         selected = if (health) tab == Tab.PHARMACIES || tab == Tab.HOSPITALS else tab == t,
-                        // Six tabs: on narrow screens only the chosen tab shows its name, so no name is cut.
+                        // Seven tabs: on narrow screens only the chosen tab shows its name, so no name is cut.
                         alwaysShowLabel = wide,
                         onClick = { onTab(t) },
                         icon = {
@@ -173,7 +174,7 @@ fun AppScreen(
                             else Icon(icon, null)
                         },
                         label = {
-                            // Six tabs: the label shrinks to fit instead of being cut ("Νοσοκομεία" on narrow phones).
+                            // Seven tabs: the label shrinks to fit instead of being cut ("Νοσοκομεία" on narrow phones).
                             androidx.compose.foundation.text.BasicText(
                                 stringResource(label), maxLines = 1, softWrap = false,
                                 style = MaterialTheme.typography.labelMedium.copy(color = androidx.compose.material3.LocalContentColor.current),
@@ -203,7 +204,8 @@ fun AppScreen(
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus)
                 Tab.ALERTS -> AlertsScreen(data, settings, actions, now, alertsTab) { onTab(Tab.GUIDE) }
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
-                Tab.ROADS -> RoadsScreen(data, settings, actions, now, roadsTab)
+                Tab.SNOW -> SnowList(data, actions)
+                Tab.CAMERAS -> CameraList(data, settings, actions)
                 Tab.SETTINGS -> SettingsScreen(settings, status, actions)
                 Tab.GUIDE -> GuideScreen(guideOpen)
             }

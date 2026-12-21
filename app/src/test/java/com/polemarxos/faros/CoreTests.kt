@@ -370,33 +370,8 @@ class CoreTests {
     }
 
 
-    @Test fun roadBulletin() {
-        val txt = javaClass.classLoader!!.getResource("kairika-sample.txt")!!.readText()
-        val notes = com.polemarxos.faros.net.RoadSources.parseBulletin(txt)
-        notes.forEach { println("${it.kind} | ${it.region} | ${it.directorate} | ${it.restored} | ${it.text.take(70)}") }
-        val k = com.polemarxos.faros.data.RoadKind.values().associateWith { kind -> notes.filter { it.kind == kind } }
-        assertEquals(1, k[com.polemarxos.faros.data.RoadKind.FERRY]!!.size)
-        assertTrue(k[com.polemarxos.faros.data.RoadKind.CLOSED]!!.any { it.restored && it.text.contains("Χορτιάτη") })
-        assertEquals(2, k[com.polemarxos.faros.data.RoadKind.CLOSED]!!.count { it.directorate.contains("ΗΜΑΘΙΑΣ") })
-        assertEquals(2, k[com.polemarxos.faros.data.RoadKind.CHAINS]!!.size)
-        assertTrue(notes.all { it.lat != null })
-        assertTrue(notes.first { it.directorate.startsWith("ΑΛΕΞ") }.lat!! > 40.8)
-        assertEquals(40.64, notes.first { it.text.contains("Χορτιάτη") }.lat!!, 0.01)
-    }
 
-    @Test fun roadHelpers() {
-        val t = com.polemarxos.faros.net.RoadSources.issuedFromName("https://www.astynomia.gr/file/2026/01/21012026-kairika-12.30.pdf")!!
-        assertEquals(java.time.LocalDateTime.of(2026, 1, 21, 12, 30), java.time.Instant.ofEpochMilli(t).atZone(com.polemarxos.faros.data.ATHENS).toLocalDateTime())
-        assertNotNull(com.polemarxos.faros.net.RoadSources.issuedFromName("https://www.astynomia.gr/file/2026/03/%CE%A0%CE%99%CE%9D%CE%91%CE%9A%CE%91%CE%A3-%CE%9A%CE%91%CE%99%CE%A1%CE%99%CE%9A%CE%A9%CE%9D-%CE%A6%CE%91%CE%99%CE%9D%CE%9F%CE%9C%CE%95%CE%9D%CE%A9%CE%9D-31-03-2026-08.30.pdf"))
-        assertNotNull(com.polemarxos.faros.net.RoadSources.issuedFromName("https://www.astynomia.gr/file/2024/11/kairika-06-11-2024.-18.30-1.pdf"))
-        val media = """[{"date":"2026-12-20T18:40:00","source_url":"https://www.astynomia.gr/file/2026/12/20122026-kairika-18.30.pdf"},
-            {"date":"2026-12-20T08:40:00","source_url":"https://www.astynomia.gr/file/2026/12/20122026-kairika-08.30.pdf"},
-            {"date":"2026-12-20T09:00:00","source_url":"https://www.astynomia.gr/file/2026/12/photo.jpg"}]"""
-        val list = com.polemarxos.faros.net.RoadSources.parseMediaList(media)
-        assertEquals(2, list.size); assertTrue(list[0].first.endsWith("18.30.pdf"))
-        assertEquals(12, com.polemarxos.faros.net.RoadSources.guesses(java.time.LocalDate.of(2026, 12, 21)).size)
-        assertEquals(41.12, com.polemarxos.faros.data.Directorates.find("ΡΟΔΟΠΗΣ")!!.first, 0.01)
-        assertEquals(38.00, com.polemarxos.faros.data.Directorates.find("ΓΕΝΙΚΗ ΠΕΡΙΦ. ΑΣΤΥΝ. ΔΙΕΥΘΥΝΣΗ ΑΝΑΤΟΛΙΚΗΣ ΑΤΤΙΚΗΣ")!!.first, 0.01)
+    @Test fun snowAndCams() {
         val snow = """[{"current":{"snow_depth":0.12},"hourly":{"snowfall":[0.5,1.0,null]}},{"current":{"snow_depth":0.0},"hourly":{"snowfall":[0,0]}}]"""
         val cells = com.polemarxos.faros.net.RoadSources.parseSnow(snow, listOf(40.0 to 21.0, 38.0 to 23.7))
         assertEquals(12.0, cells[0].depthCm, 0.01); assertEquals(1.5, cells[0].next24Cm, 0.01); assertEquals(0.0, cells[1].depthCm, 0.01)
@@ -406,13 +381,4 @@ class CoreTests {
         assertEquals(1, w.size); assertEquals("123", w[0].id)
     }
 
-    @Test fun roadPdf() {
-        com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(org.robolectric.RuntimeEnvironment.getApplication())
-        val pdf = javaClass.classLoader!!.getResource("kairika-sample.pdf")!!.readBytes()
-        val txt = com.polemarxos.faros.net.RoadSources.pdfText(pdf)
-        assertTrue(txt, txt.contains("Διακοπή"))
-        val notes = com.polemarxos.faros.net.RoadSources.parseBulletin(txt)
-        assertTrue(notes.size >= 6)
-        assertTrue(notes.any { it.kind == com.polemarxos.faros.data.RoadKind.FERRY })
-    }
 }

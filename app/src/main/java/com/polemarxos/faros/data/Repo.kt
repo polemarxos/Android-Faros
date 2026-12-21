@@ -52,8 +52,6 @@ data class AppData(
     val fires: Feed<Fire> = Feed(),
     val warnings: Feed<Warning> = Feed(),
     val strikes: Feed<Strike> = Feed(),
-    /** Police weather bulletin (closed roads, chains, ferries); one item = the bulletin, empty = none in force. */
-    val roads: Feed<RoadBulletin> = Feed(),
     val snow: Feed<SnowCell> = Feed(),
     val webcams: Feed<Webcam> = Feed(),
 )
@@ -307,10 +305,6 @@ object Repo {
             DebugLog.error(name, e)
             update { set(it, get(it).failed()) }
         }
-    }
-
-    suspend fun refreshRoads() = load("roads", { it.roads }, { d, f -> d.copy(roads = f) }) {
-        listOfNotNull(com.polemarxos.faros.net.RoadSources.bulletin())
     }
 
     /** Snow changes slowly: the grid is asked at most every 30 minutes. */

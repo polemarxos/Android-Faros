@@ -325,26 +325,9 @@
     <string name="land_beach">παραλία</string>
     <string name="source_fire_land">Τι καίγεται: OpenStreetMap στο σημείο του δορυφόρου (τι υπάρχει εκεί, όχι επιβεβαίωση).</string>
     <string name="tab_health">Υγεία</string>
-    <string name="tab_roads">Δρόμοι</string>
-    <string name="roads_tab">Δρόμοι</string>
-    <string name="roads_closed_short">Κλειστοί δρόμοι</string>
     <string name="snow_tab">Χιόνι</string>
     <string name="snow_map">Χιόνι</string>
     <string name="cameras">Κάμερες</string>
-    <string name="road_closed">Κλειστοί</string>
-    <string name="road_chains">Αλυσίδες</string>
-    <string name="road_ferries">Πλοία</string>
-    <string name="road_closed_one">Διακοπή κυκλοφορίας</string>
-    <string name="road_ban">Απαγόρευση κυκλοφορίας</string>
-    <string name="road_chains_one">Χρειάζονται αλυσίδες</string>
-    <string name="road_ferry_one">Απαγόρευση απόπλου</string>
-    <string name="road_other">Άλλα</string>
-    <string name="road_restored">αποκαταστάθηκε</string>
-    <string name="road_bulletin">Δελτίο της Ελληνικής Αστυνομίας για τα καιρικά φαινόμενα, %1$s.</string>
-    <string name="road_open_pdf">Άνοιγμα δελτίου</string>
-    <string name="road_none">Δεν υπάρχει δελτίο καιρικών φαινομένων της Αστυνομίας τις τελευταίες δύο μέρες: κανένας δρόμος κλειστός λόγω καιρού.</string>
-    <string name="road_none_kind">Τίποτα τέτοιο στο δελτίο.</string>
-    <string name="source_roads">Πηγή: Ελληνική Αστυνομία (astynomia.gr), δελτία καιρικών φαινομένων. Στον χάρτη τα σημεία είναι η πόλη κάθε Διεύθυνσης Αστυνομίας. Επιβεβαιώστε με την Τροχαία (100) πριν ξεκινήσετε.</string>
     <string name="snow_on_map">Το χιόνι στον χάρτη</string>
     <string name="snow_none">Δεν υπάρχει χιόνι στο έδαφος ούτε αναμένεται τις επόμενες 24 ώρες.</string>
     <string name="snow_depth">Χιόνι στο έδαφος: %1$d εκ.</string>
@@ -354,10 +337,14 @@
     <string name="cameras_key_title">Οι κάμερες θέλουν δωρεάν κλειδί Windy</string>
     <string name="cameras_key_text">Οι κάμερες έρχονται από το Windy Webcams. Φτιάξε δωρεάν λογαριασμό, δημιούργησε κλειδί «Webcams API» και επικόλλησέ το εδώ.</string>
     <string name="cameras_key">Κλειδί Windy Webcams API</string>
-    <string name="cameras_key_sub">Για τις κάμερες στην καρτέλα Δρόμοι. Δωρεάν στο api.windy.com/keys.</string>
+    <string name="cameras_key_sub">Για τις κάμερες στην καρτέλα Χιόνι. Δωρεάν στο api.windy.com/keys.</string>
     <string name="camera_no_image">Δεν υπάρχει εικόνα αυτή τη στιγμή.</string>
     <string name="camera_live">Ζωντανά / time-lapse</string>
     <string name="cameras_credit">Κάμερες από το windy.com</string>
     <string name="source_cameras">Πηγή: Windy Webcams (windy.com). Οι εικόνες ανανεώνονται κάθε λίγα λεπτά.</string>
     <string name="save">Αποθήκευση</string>
+    <string name="tab_snow">Χιόνι</string>
+    <string name="snow_section">Χιόνι &amp; κάμερες</string>
+    <string name="snow_legend">Αριθμός = εκ. χιονιού στο έδαφος · +αριθμός = νέο χιόνι σε 24 ώρες · πιο σκούρο μπλε = περισσότερο χιόνι</string>
+    <string name="loading">Φόρτωση…</string>
 </resources>

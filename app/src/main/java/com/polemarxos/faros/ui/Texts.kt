@@ -92,11 +92,11 @@ object Texts {
 
     /** Map colour for a snow cell: deeper snow is a stronger blue; only new snow expected is violet. */
     fun snowColor(c: com.polemarxos.faros.data.SnowCell): Int = when {
-        c.depthCm >= 50 -> 0xCC0D47A1.toInt()
-        c.depthCm >= 20 -> 0xAA1E88E5.toInt()
-        c.depthCm >= 5 -> 0x8842A5F5.toInt()
-        c.depthCm >= 1 -> 0x6690CAF9.toInt()
-        else -> 0x669575CD.toInt()
+        c.depthCm >= 50 -> 0xE60D47A1.toInt()
+        c.depthCm >= 20 -> 0xD91565C0.toInt()
+        c.depthCm >= 5 -> 0xCC1E88E5.toInt()
+        c.depthCm >= 1 -> 0xBF42A5F5.toInt()
+        else -> 0xB37E57C2.toInt()
     }
 
     fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }

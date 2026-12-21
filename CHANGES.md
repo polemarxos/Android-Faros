@@ -1,5 +1,10 @@
 # Changes
 
+## 1.8.1
+- Closed roads removed (the police bulletins also showed old events); the app is small again
+- Snow and Cameras are now two separate tabs in the bottom bar
+- Snow on the map is much easier to see: strong blue squares with the centimetres written on them, and a note that explains them
+
 ## 1.8.0
 - Health: pharmacies and hospitals are now one tab with two sub-tabs
 - New Roads tab: closed roads, traffic bans, chains and ships not sailing from the Hellenic Police bad-weather bulletin, nearest first; snow on the ground and new snow in the next 24 hours (Open-Meteo); webcams (Windy, needs a free key)
