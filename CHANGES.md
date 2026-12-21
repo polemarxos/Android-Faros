@@ -1,5 +1,9 @@
 # Changes
 
+## 1.21.0
+- Pharmacy areas: each area's point is now where its own pharmacies are (median of up to 6 of them on vrisko's maps; the town's map point only settles pharmacies that disagree) — 375 of 379 areas, the other 4 have no pharmacy position yet
+- The area list is rebuilt every week (workflow "Pharmacy areas") and the app downloads it once a week, so changes reach phones without a new version
+
 ## 1.20.1
 - Pharmacies: with the automatic area off, nearby areas are searched around the first area you added (shown as "+ N nearby" on it)
 - Area list checked against the real positions of each area's pharmacies: 369 of 374 were right, 5 fixed (Λεωνίδι, Τραγανό, Παραλία Πατρών, Καστελλάνοι Μέσης, Πευκοχώρι); areas vrisko lists only on some days are kept

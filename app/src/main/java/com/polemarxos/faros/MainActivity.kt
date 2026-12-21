@@ -204,6 +204,7 @@ class MainActivity : AppCompatActivity(), Actions {
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }
             // Beaches: the list once a day; wind and sea only while the beaches are on screen (beachWeather()).
+            launch { com.polemarxos.faros.data.PharmacyAreas.sync(this@MainActivity) }
             launch { com.polemarxos.faros.beach.BeachRepo.syncBeaches(); if (tab == Tab.BEACHES) com.polemarxos.faros.beach.BeachRepo.refreshWeather() }
             // Start the lists with the last known place right away; look again if the fresh fix is far from it.
             val quick = Repo.data.value.loc ?: Prefs.current().last
