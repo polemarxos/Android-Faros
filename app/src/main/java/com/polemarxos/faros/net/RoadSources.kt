@@ -97,8 +97,28 @@ object RoadSources {
         }.filter { !it.lat.isNaN() && !it.lon.isNaN() }
     }
 
-    fun liveCams(): List<com.polemarxos.faros.data.LiveCam> =
-        parseLiveCams(Http.get(LIVE_LIST)).also { DebugLog.add("live cams: ${it.size} (${it.count { c -> c.live }} on air)") }
+    const val YT_LIST = "https://raw.githubusercontent.com/polemarxos/Android-Faros/main/cams/youtube.json"
+
+    /** Greek webcams live on YouTube now (list refreshed every 2 hours by GitHub Actions; all embeddable). */
+    fun parseYoutubeCams(json: String): List<com.polemarxos.faros.data.LiveCam> {
+        val a = JSONObject(json).optJSONArray("cams") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i ->
+            val o = a.getJSONObject(i)
+            val id = o.optString("id").takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) } ?: return@mapNotNull null
+            val t = o.optString("title").ifBlank { o.optString("place") }
+            com.polemarxos.faros.data.LiveCam(t, t, o.optDouble("lat"), o.optDouble("lon"), "https://www.youtube.com/watch?v=$id", true, id, o.optString("channel"))
+        }.filter { !it.lat.isNaN() && !it.lon.isNaN() }
+    }
+
+    /** Both lists; one failing does not lose the other. */
+    fun liveCams(): List<com.polemarxos.faros.data.LiveCam> {
+        val a = runCatching { parseLiveCams(Http.get(LIVE_LIST)) }.onFailure { DebugLog.error("live cams", it) }.getOrNull()
+        val b = runCatching { parseYoutubeCams(Http.get(YT_LIST)) }.onFailure { DebugLog.error("youtube cams", it) }.getOrNull()
+        if (a == null && b == null) throw java.io.IOException("live camera lists not reachable")
+        val all = b.orEmpty() + a.orEmpty()
+        DebugLog.add("live cams: ${a?.size ?: "✗"} mountain (${a?.count { it.live } ?: 0} on air), ${b?.size ?: "✗"} YouTube")
+        return all
+    }
 
     // ---------- Webcams (Windy) ----------
 
@@ -136,7 +156,8 @@ object RoadSources {
         val player = o.optJSONObject("player")
         // Only some cameras have a real live stream; the rest are still pictures every few minutes and a time-lapse.
         val live = player?.optString("live")?.ifEmpty { null }
-        val lapse = player?.optString("day")?.ifEmpty { null } ?: o.optJSONObject("urls")?.optString("detail")?.ifEmpty { null }
+        // Windy's embeddable players (they play inside Faros); the time-lapse of the day, else a longer one.
+        val lapse = listOf("day", "month", "year", "lifetime").firstNotNullOfOrNull { k -> player?.optString(k)?.ifEmpty { null } }
         return Shot(img, taken, live, lapse)
     }
 

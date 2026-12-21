@@ -139,7 +139,7 @@ fun CameraList(data: AppData, settings: Settings, actions: Actions) {
         } else {
             item { FeedStatus(data.webcams, actions::refresh) }
             val list = if (me == null) data.webcams.items else data.webcams.items.sortedBy { Geo.km(me, it.lat, it.lon) }
-            items(list.take(40), key = { it.id }) { WebcamCard(it, me, settings.windyKey, actions, startOpen = false) }
+            items(list, key = { it.id }) { WebcamCard(it, me, settings.windyKey, actions, startOpen = false) }
             item { Source(stringResource(R.string.source_cameras)) }
         }
     }
@@ -151,8 +151,12 @@ fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
     val context = LocalContext.current
     val toolbar = MaterialTheme.colorScheme.surface.toArgb()
     val name = if (Texts.isGreek(context)) c.nameEl else c.name
+    var play by remember(c.url) { mutableStateOf(false) }
+    // YouTube streams play right here in YouTube's player; the mountain streams open their owners' pages.
+    val open = { if (c.youtube != null) play = true else InAppTab.open(context, c.url, toolbar, "live cam") }
+    if (play && c.youtube != null) PlayerDialog(name, Player.youtube(c.youtube), stringResource(R.string.live_credit_youtube, c.channel)) { play = false }
     PlaceCard {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = c.live) { InAppTab.open(context, c.url, toolbar, "live cam") }) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = c.live) { open() }) {
             Box(
                 Modifier.size(40.dp).background(if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.CircleShape),
                 contentAlignment = Alignment.Center,
@@ -161,12 +165,12 @@ fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    listOfNotNull(stringResource(if (c.live) R.string.live_on_air else R.string.live_off_air), me?.let { Geo.formatKm(Geo.km(it, c.lat, c.lon)) }).joinToString(" · "),
+                    listOfNotNull(stringResource(if (c.live) R.string.live_on_air else R.string.live_off_air), c.channel.ifBlank { null }, me?.let { Geo.formatKm(Geo.km(it, c.lat, c.lon)) }).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (c.live) TextButton(onClick = { InAppTab.open(context, c.url, toolbar, "live cam") }) { Text(stringResource(R.string.camera_live)) }
+            if (c.live) TextButton(onClick = { open() }) { Text(stringResource(R.string.camera_live)) }
         }
     }
 }
@@ -231,9 +235,11 @@ fun WebcamCard(w: Webcam, me: LatLon?, key: String, actions: Actions, startOpen:
                         s.first?.taken?.takeIf { it > 0 }?.let {
                             Text(stringResource(R.string.camera_taken, Texts.ago(context, it, System.currentTimeMillis())), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
+                        var play by remember(w.id) { mutableStateOf<String?>(null) }
+                        play?.let { src -> PlayerDialog(w.title, src, stringResource(R.string.cameras_credit)) { play = null } }
                         Row {
-                            s.first?.live?.let { page -> TextButton(onClick = { actions.openUrl(page) }) { Text(stringResource(R.string.camera_live)) } }
-                            s.first?.timelapse?.let { page -> TextButton(onClick = { actions.openUrl(page) }) { Text(stringResource(R.string.camera_timelapse)) } }
+                            s.first?.live?.let { page -> TextButton(onClick = { play = page }) { Text(stringResource(R.string.camera_live)) } }
+                            s.first?.timelapse?.let { page -> TextButton(onClick = { play = page }) { Text(stringResource(R.string.camera_timelapse)) } }
                             TextButton(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, w.lat, w.lon, 12.0)) }) { Text(stringResource(R.string.tab_map)) }
                         }
                         Text(stringResource(R.string.cameras_credit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

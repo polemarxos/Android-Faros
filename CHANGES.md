@@ -1,5 +1,9 @@
 # Changes
 
+## 1.10.0
+- Cameras: webcams from all over Greece that are live on YouTube now, playing right inside Faros with YouTube's own player; the list (cams/youtube.json) is refreshed every 2 hours by GitHub Actions and keeps only streams that are live and allowed to be embedded
+- Windy cameras: "Live" and "Time-lapse" now play inside Faros (Windy's own embeddable player) instead of opening the site; the whole list of Greek Windy cameras is shown, not only the nearest 40
+
 ## 1.9.2
 - Fires: small spots get an outlined flame (they can also be factory heat, not only fields); new switch "Hide small spots" in the Fires list and in Settings, which also hides them on the map
 

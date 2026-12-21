@@ -362,6 +362,19 @@ class CoreTests {
         assertEquals(Hospital::class, Hospital("a", "", "", 0.0, 0.0)::class)
     }
 
+    @Test fun youtubeCams() {
+        val l = com.polemarxos.faros.net.RoadSources.parseYoutubeCams(
+            """{"cams":[{"id":"abcDEF12345","title":"Nafplio harbour live","channel":"Cam GR","place":"Ναύπλιο","lat":37.5673,"lon":22.8015},
+               {"id":"bad id!","title":"x","lat":37,"lon":22},{"id":"zzzzzzzzzzz","title":"no place"}]}""")
+        org.junit.Assert.assertEquals(1, l.size)
+        org.junit.Assert.assertEquals("abcDEF12345", l[0].youtube)
+        org.junit.Assert.assertTrue(l[0].live)
+        org.junit.Assert.assertEquals("Cam GR", l[0].channel)
+        org.junit.Assert.assertTrue(com.polemarxos.faros.ui.Player.page(com.polemarxos.faros.ui.Player.youtube("abcDEF12345")).contains("youtube-nocookie.com/embed/abcDEF12345"))
+        // the file in the repo is valid
+        com.polemarxos.faros.net.RoadSources.parseYoutubeCams(java.io.File("../cams/youtube.json").readText())
+    }
+
     @Test fun fireStrength() {
         fun f(frp: Double, conf: String = "n", lat: Double = 39.0) = com.polemarxos.faros.data.Fire(lat, 22.0, 0L, "N21", conf, frp)
         val w = com.polemarxos.faros.work.Alerts
