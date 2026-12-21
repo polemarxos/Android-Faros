@@ -114,6 +114,16 @@ object Demo {
         pharmacies = Feed(pharmacies, time = now), hospitals = Feed(hospitals, time = now), dutyCities = listOf("ATHINA"),
         quakes = Feed(quakes, time = now), fires = Feed(fires, time = now), warnings = Feed(warnings, time = now),
         strikes = Feed(strikes, time = now),
+        roads = Feed(listOf(com.polemarxos.faros.data.RoadBulletin("https://www.astynomia.gr/file/2026/12/16122026-kairika-08.30.pdf", now - 2 * 3_600_000L,
+            com.polemarxos.faros.net.RoadSources.parseBulletin(Demo::class.java.classLoader!!.getResource("kairika-sample.txt")!!.readText()))), time = now),
+        snow = Feed(listOf(
+            com.polemarxos.faros.data.SnowCell(38.1, 23.7, 4.0, 6.0), com.polemarxos.faros.data.SnowCell(40.3, 21.8, 35.0, 12.0),
+            com.polemarxos.faros.data.SnowCell(39.6, 21.2, 60.0, 0.0), com.polemarxos.faros.data.SnowCell(38.5, 22.5, 0.0, 3.0),
+        ), time = now),
+        webcams = Feed(listOf(
+            com.polemarxos.faros.data.Webcam("1", "Πάρνηθα – Τελεφερίκ", "Αχαρνές", 38.17, 23.71, now),
+            com.polemarxos.faros.data.Webcam("2", "Καλάβρυτα – Χιονοδρομικό", "Καλάβρυτα", 38.00, 22.20, now),
+        ), time = now),
     )
 
     val empty = AppData(locState = LocState.NO_PERMISSION)

@@ -180,6 +180,9 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshWarnings(greek) },
                 launch { Repo.refreshFires() },
                 launch { Repo.refreshStrikes() },
+                launch { Repo.refreshRoads() },
+                launch { Repo.refreshSnow() },
+                launch { Repo.refreshWebcams(Prefs.current().windyKey) },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }
             // Start the lists with the last known place right away; look again if the fresh fix is far from it.

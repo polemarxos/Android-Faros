@@ -1,5 +1,10 @@
 # Changes
 
+## 1.8.0
+- Health: pharmacies and hospitals are now one tab with two sub-tabs
+- New Roads tab: closed roads, traffic bans, chains and ships not sailing from the Hellenic Police bad-weather bulletin, nearest first; snow on the ground and new snow in the next 24 hours (Open-Meteo); webcams (Windy, needs a free key)
+- Map: new layers for closed roads, snow and cameras
+
 ## 1.7.3
 - Strikes: the "Alerts for all strikes" switch (schools, hospitals, public sector and others, not only transport) is now also in the Strikes tab, under the alerts note; the source note no longer talks only about transport
 

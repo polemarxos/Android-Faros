@@ -47,6 +47,10 @@ class LayoutCheck {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${tab.name.lowercase()}")
             }
+            for (sub in 0..2) {
+                shot.show(lang, dark, 1.3f) { AppScreen(Tab.ROADS, {}, Demo.data, Demo.settings.copy(windyKey = if (sub == 2 && dark) "" else "k".repeat(20)), Demo.status, Actions.None, Demo.now, roadsTab = sub) }
+                shot.save("$tag-roads-$sub")
+            }
             for (sub in 0..3) {
                 shot.show(lang, dark, 1.3f) { AppScreen(Tab.ALERTS, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, alertsTab = sub) }
                 shot.save("$tag-alerts-$sub")

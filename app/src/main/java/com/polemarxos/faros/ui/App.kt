@@ -8,6 +8,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.LocalGasStation
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.LocalHospital
 import androidx.compose.material.icons.filled.LocalPharmacy
 import androidx.compose.material.icons.filled.Map
@@ -46,9 +48,9 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, SETTINGS, GUIDE }
+enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, ROADS, SETTINGS, GUIDE }
 
-enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER }
+enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, ROADS, SNOW, CAMERAS }
 
 /** Where the map should look (set by a notification or a tap on a list item). */
 data class MapFocus(val layer: Layer, val lat: Double, val lon: Double, val zoom: Double = 11.0, val stamp: Long = System.nanoTime())
@@ -100,10 +102,14 @@ fun AppScreen(
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     startSos: Boolean = false,
     alertsTab: Int = 0,
+    roadsTab: Int = 0,
     guideOpen: Int = -1,
 ) {
     var sos by remember { mutableStateOf(startSos) }
-    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES)
+    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES, Tab.ROADS)
+    // The health tab remembers which of its two lists was open last.
+    var lastHealth by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Tab.PHARMACIES) }
+    if (tab == Tab.PHARMACIES || tab == Tab.HOSPITALS) lastHealth = tab
     Scaffold(
         topBar = {
             TopAppBar(
@@ -147,15 +153,17 @@ fun AppScreen(
                     com.polemarxos.faros.work.Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now).total
                 }
                 listOf(
-                    Triple(Tab.PHARMACIES, Icons.Default.LocalPharmacy, R.string.tab_pharmacies),
-                    Triple(Tab.HOSPITALS, Icons.Default.LocalHospital, R.string.tab_hospitals),
+                    Triple(Tab.PHARMACIES, Icons.Default.LocalHospital, R.string.tab_health),
                     Triple(Tab.FUEL, Icons.Default.LocalGasStation, R.string.tab_fuel),
                     Triple(Tab.MAP, Icons.Default.Map, R.string.tab_map),
                     Triple(Tab.ALERTS, Icons.Default.Warning, R.string.tab_alerts),
                     Triple(Tab.STRIKES, Icons.Default.DoNotDisturbOn, R.string.tab_strikes),
-                ).forEach { (t, icon, label) ->
+                    Triple(Tab.ROADS, Icons.Default.AcUnit, R.string.tab_roads),
+                ).forEach { (t0, icon, label) ->
+                    val health = t0 == Tab.PHARMACIES
+                    val t = if (health) lastHealth else t0
                     NavigationBarItem(
-                        selected = tab == t,
+                        selected = if (health) tab == Tab.PHARMACIES || tab == Tab.HOSPITALS else tab == t,
                         // Six tabs: on narrow screens only the chosen tab shows its name, so no name is cut.
                         alwaysShowLabel = wide,
                         onClick = { onTab(t) },
@@ -180,12 +188,22 @@ fun AppScreen(
     ) { pad ->
         Box(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
-                Tab.PHARMACIES -> PharmacyScreen(data, settings, actions, now)
-                Tab.HOSPITALS -> HospitalScreen(data, settings, actions, now)
+                Tab.PHARMACIES, Tab.HOSPITALS -> Column(Modifier.fillMaxSize()) {
+                    androidx.compose.material3.PrimaryTabRow(selectedTabIndex = if (tab == Tab.PHARMACIES) 0 else 1) {
+                        androidx.compose.material3.Tab(tab == Tab.PHARMACIES, { onTab(Tab.PHARMACIES) }, text = { Text(stringResource(R.string.tab_pharmacies), maxLines = 1) },
+                            icon = { Icon(Icons.Default.LocalPharmacy, null) })
+                        androidx.compose.material3.Tab(tab == Tab.HOSPITALS, { onTab(Tab.HOSPITALS) }, text = { Text(stringResource(R.string.tab_hospitals), maxLines = 1) },
+                            icon = { Icon(Icons.Default.LocalHospital, null) })
+                    }
+                    Box(Modifier.weight(1f)) {
+                        if (tab == Tab.PHARMACIES) PharmacyScreen(data, settings, actions, now) else HospitalScreen(data, settings, actions, now)
+                    }
+                }
                 Tab.FUEL -> FuelScreen()
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus)
                 Tab.ALERTS -> AlertsScreen(data, settings, actions, now, alertsTab) { onTab(Tab.GUIDE) }
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
+                Tab.ROADS -> RoadsScreen(data, settings, actions, now, roadsTab)
                 Tab.SETTINGS -> SettingsScreen(settings, status, actions)
                 Tab.GUIDE -> GuideScreen(guideOpen)
             }

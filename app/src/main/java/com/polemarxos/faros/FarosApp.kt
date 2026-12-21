@@ -9,6 +9,7 @@ import org.osmdroid.config.Configuration
 
 class FarosApp : Application() {
     override fun onCreate() {
+        runCatching { com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(applicationContext) }
         super.onCreate()
         com.polemarxos.faros.data.DebugLog.init(this, BuildConfig.VERSION_NAME)
         com.polemarxos.faros.net.Browser.init(this)

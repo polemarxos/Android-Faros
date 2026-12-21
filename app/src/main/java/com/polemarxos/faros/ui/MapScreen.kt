@@ -71,6 +71,9 @@ private sealed interface Picked {
     data class Q(val q: Quake) : Picked
     data class F(val f: Fire) : Picked
     data class W(val region: EmyRegion, val list: List<Warning>) : Picked
+    data class R(val notes: List<com.polemarxos.faros.data.RoadNote>) : Picked
+    data class S(val cell: com.polemarxos.faros.data.SnowCell) : Picked
+    data class C(val cam: com.polemarxos.faros.data.Webcam) : Picked
 }
 
 private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = null): BitmapDrawable {
@@ -167,6 +170,34 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
                 }
             }
+            Layer.ROADS -> data.roads.items.firstOrNull()?.notes.orEmpty().filter { !it.restored && it.lat != null }
+                .groupBy { it.lat!! to it.lon!! }.forEach { (pos, notes) ->
+                    val closed = notes.any { it.kind == com.polemarxos.faros.data.RoadKind.CLOSED || it.kind == com.polemarxos.faros.data.RoadKind.BAN }
+                    map.overlays += Marker(map).apply {
+                        position = GeoPoint(pos.first, pos.second)
+                        icon = dot(context, if (closed) android.graphics.Color.rgb(198, 40, 40) else android.graphics.Color.rgb(239, 108, 0), 28f, "${notes.size}")
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setOnMarkerClickListener { _, _ -> picked = Picked.R(notes); true }
+                    }
+                }
+            Layer.SNOW -> data.snow.items.filter { it.depthCm >= 1 || it.next24Cm >= 1 }.forEach { c ->
+                val h = 0.15
+                map.overlays += Polygon(map).apply {
+                    points = listOf(GeoPoint(c.lat - h, c.lon - h), GeoPoint(c.lat - h, c.lon + h), GeoPoint(c.lat + h, c.lon + h), GeoPoint(c.lat + h, c.lon - h))
+                    fillPaint.color = Texts.snowColor(c)
+                    outlinePaint.color = android.graphics.Color.TRANSPARENT
+                    outlinePaint.strokeWidth = 0f
+                    setOnClickListener { _, _, _ -> picked = Picked.S(c); true }
+                }
+            }
+            Layer.CAMERAS -> data.webcams.items.forEach { w ->
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(w.lat, w.lon)
+                    icon = dot(context, android.graphics.Color.rgb(30, 110, 200), 16f)
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.C(w); true }
+                }
+            }
             Layer.WEATHER -> data.warnings.items.filter { it.onset <= now + 36 * 3600_000L }.groupBy { it.regionCode }.forEach { (code, list) ->
                 val r = EmyRegion.entries.firstOrNull { it.name == code } ?: return@forEach
                 val top = list.maxOf { it.level }
@@ -206,6 +237,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
             listOf(
                 Layer.PHARMACIES to R.string.tab_pharmacies, Layer.HOSPITALS to R.string.tab_hospitals,
                 Layer.QUAKES to R.string.quakes, Layer.FIRES to R.string.fires, Layer.WEATHER to R.string.weather,
+                Layer.ROADS to R.string.roads_closed_short, Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras,
             ).forEach { (l, label) ->
                 FilterChip(
                     layer == l, { layer = l; picked = null },
@@ -237,6 +269,12 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.H -> HospitalCard(pk.h, data.loc, zNow, actions)
                             is Picked.Q -> QuakeCard(pk.q, data.loc, now, actions, onMap = null)
                             is Picked.F -> FireCard(pk.f, data.loc, now, actions)
+                            is Picked.R -> Column(Modifier.padding(14.dp)) {
+                                Text(pk.notes.first().directorate.ifEmpty { pk.notes.first().region }, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                pk.notes.forEach { RoadNoteRow(it) }
+                            }
+                            is Picked.S -> SnowCard(pk.cell, data.loc)
+                            is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
                             is Picked.W -> Column(Modifier.padding(14.dp)) {
                                 Text(if (Texts.isGreek(context)) pk.region.el else pk.region.en, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 pk.list.forEach { WarningCard(it, now, compact = true) }

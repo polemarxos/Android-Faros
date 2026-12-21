@@ -52,6 +52,10 @@ data class AppData(
     val fires: Feed<Fire> = Feed(),
     val warnings: Feed<Warning> = Feed(),
     val strikes: Feed<Strike> = Feed(),
+    /** Police weather bulletin (closed roads, chains, ferries); one item = the bulletin, empty = none in force. */
+    val roads: Feed<RoadBulletin> = Feed(),
+    val snow: Feed<SnowCell> = Feed(),
+    val webcams: Feed<Webcam> = Feed(),
 )
 
 object Repo {
@@ -291,6 +295,36 @@ object Repo {
             DebugLog.error("fires", e)
             update { it.copy(fires = it.fires.failed()) }
         }
+    }
+
+    private suspend fun <T> load(name: String, get: (AppData) -> Feed<T>, set: (AppData, Feed<T>) -> AppData, fetch: () -> List<T>) {
+        update { set(it, get(it).start()) }
+        try {
+            val list = withContext(Dispatchers.IO) { fetch() }
+            update { set(it, get(it).done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error(name, e)
+            update { set(it, get(it).failed()) }
+        }
+    }
+
+    suspend fun refreshRoads() = load("roads", { it.roads }, { d, f -> d.copy(roads = f) }) {
+        listOfNotNull(com.polemarxos.faros.net.RoadSources.bulletin())
+    }
+
+    /** Snow changes slowly: the grid is asked at most every 30 minutes. */
+    suspend fun refreshSnow() {
+        val s = data.value.snow
+        if (s.items.isNotEmpty() && System.currentTimeMillis() - s.time < 30 * 60_000L) return
+        load("snow", { it.snow }, { d, f -> d.copy(snow = f) }) { com.polemarxos.faros.net.RoadSources.snow() }
+    }
+
+    suspend fun refreshWebcams(key: String) {
+        if (key.isBlank()) { update { it.copy(webcams = Feed()) }; return }
+        val w = data.value.webcams
+        if (w.items.isNotEmpty() && System.currentTimeMillis() - w.time < 6 * 3600_000L) return
+        load("webcams", { it.webcams }, { d, f -> d.copy(webcams = f) }) { com.polemarxos.faros.net.RoadSources.webcams(key) }
     }
 
     suspend fun refreshStrikes() {

@@ -142,6 +142,20 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
         item { SwitchRow(stringResource(R.string.strike_alerts), stringResource(R.string.strike_alerts_sub), s.strikeAlerts) { on -> Prefs.update { it.copy(strikeAlerts = on) } } }
         item { SwitchRow(stringResource(R.string.strike_all), stringResource(R.string.strike_all_sub), s.strikeAll) { on -> Prefs.update { it.copy(strikeAll = on) } } }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+        // ---- roads: webcam key ----
+        item { SectionTitle(stringResource(R.string.tab_roads)) }
+        item {
+            var key by androidx.compose.runtime.saveable.rememberSaveable(s.windyKey) { androidx.compose.runtime.mutableStateOf(s.windyKey) }
+            Column {
+                androidx.compose.material3.OutlinedTextField(
+                    key, { key = it.trim() }, Modifier.fillMaxWidth(), singleLine = true,
+                    label = { Text(stringResource(R.string.cameras_key)) },
+                    supportingText = { Text(stringResource(R.string.cameras_key_sub)) },
+                )
+                if (key != s.windyKey) androidx.compose.material3.TextButton(onClick = { Prefs.update { it.copy(windyKey = key) }; actions.refresh() }) { Text(stringResource(R.string.save)) }
+            }
+        }
+        item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         // ---- pharmacies & hospitals ----
         item { SectionTitle(stringResource(R.string.places)) }
         item { SwitchRow(stringResource(R.string.area_auto_switch), stringResource(R.string.area_auto_sub), s.autoArea) { on -> Prefs.update { it.copy(autoArea = on) }; actions.refresh() } }

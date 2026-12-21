@@ -90,6 +90,15 @@ object Texts {
         when (level) { 4 -> R.string.level_red; 3 -> R.string.level_orange; else -> R.string.level_yellow }
     )
 
+    /** Map colour for a snow cell: deeper snow is a stronger blue; only new snow expected is violet. */
+    fun snowColor(c: com.polemarxos.faros.data.SnowCell): Int = when {
+        c.depthCm >= 50 -> 0xCC0D47A1.toInt()
+        c.depthCm >= 20 -> 0xAA1E88E5.toInt()
+        c.depthCm >= 5 -> 0x8842A5F5.toInt()
+        c.depthCm >= 1 -> 0x6690CAF9.toInt()
+        else -> 0x669575CD.toInt()
+    }
+
     fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }
 
     fun hazard(context: Context, h: Hazard) = context.getString(
