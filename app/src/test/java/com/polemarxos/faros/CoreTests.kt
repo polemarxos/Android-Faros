@@ -46,6 +46,20 @@ class CoreTests {
 
     // ---------- time ranges ----------
 
+    @Test fun pharmacyAreas() {
+        val pts = com.polemarxos.faros.data.PharmacyAreas.parse(
+            """[{"slug":"agia-paraskeyi","name":"Αγία Παρασκευή","pe":"ΑΤΤΙΚΗΣ","lat":38.012,"lon":23.82},
+               {"slug":"gerakas","name":"Γέρακας","pe":"ΑΤΤΙΚΗΣ","lat":38.02,"lon":23.86},
+               {"slug":"irakleio","name":"Ηράκλειο","pe":"ΗΡΑΚΛΕΙΟΥ","lat":35.34,"lon":25.13}]""")
+        val near = com.polemarxos.faros.data.PharmacyAreas.nearest(pts, com.polemarxos.faros.data.LatLon(38.005, 23.824))
+        org.junit.Assert.assertEquals(listOf("agia-paraskeyi", "gerakas"), near.map { it.area.slug })   // Crete is beyond MAX_KM
+        // the bundled list is valid: many areas, all inside Greece, unique slugs
+        val all = com.polemarxos.faros.data.PharmacyAreas.parse(java.io.File("src/main/assets/pharmacy_areas.json").readText())
+        org.junit.Assert.assertTrue(all.size > 300)
+        org.junit.Assert.assertEquals(all.size, all.map { it.area.slug }.toSet().size)
+        org.junit.Assert.assertTrue(all.all { it.lat in 34.5..42.0 && it.lon in 19.0..30.0 })
+    }
+
     @Test fun timeRanges() {
         val r = TimeRange.parse(" 21:00-08:30 (Επόμενης)")!!
         assertEquals(21 * 60, r.start); assertEquals(8 * 60 + 30, r.end); assertTrue(r.nextDay)

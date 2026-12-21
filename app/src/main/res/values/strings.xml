@@ -467,4 +467,8 @@
     <string name="n_fire_text_where">Area: %1$s</string>
     <string name="fire_info_all">Fire spots from NASA satellites, last 24 hours. The colour shows the intensity (MW). You are notified only of high-intensity wildfires, all over Greece.</string>
     <string name="all_greece_chip">All of Greece</string>
+    <plurals name="area_nearby">
+        <item quantity="one">+ %d nearby</item>
+        <item quantity="other">+ %d nearby</item>
+    </plurals>
 </resources>

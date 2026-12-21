@@ -454,4 +454,8 @@
     <string name="n_fire_text_where">Περιοχή: %1$s</string>
     <string name="fire_info_all">Εστίες φωτιάς από δορυφόρους της NASA, τελευταίες 24 ώρες. Το χρώμα δείχνει την ένταση (MW). Ειδοποιήσεις λαμβάνετε μόνο για πυρκαγιές μεγάλης έντασης, σε όλη την Ελλάδα.</string>
     <string name="all_greece_chip">Όλη η Ελλάδα</string>
+    <plurals name="area_nearby">
+        <item quantity="one">+ %d κοντινή</item>
+        <item quantity="other">+ %d κοντινές</item>
+    </plurals>
 </resources>

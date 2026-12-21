@@ -45,6 +45,8 @@ data class AppData(
     val loc: LatLon? = null,
     val locState: LocState = LocState.NO_PERMISSION,
     val autoArea: Area? = null,
+    /** Nearby areas added on top of the user's own because too few pharmacies were open there. */
+    val nearbyAreas: List<Area> = emptyList(),
     val pharmacies: Feed<Pharmacy> = Feed(),
     val hospitals: Feed<Hospital> = Feed(),
     val dutyCities: List<String> = emptyList(),
@@ -161,15 +163,35 @@ object Repo {
             }
             update { it.copy(autoArea = auto) }
             val areas = (listOfNotNull(auto.takeIf { s.autoArea }) + s.areas).distinctBy { it.slug }
-            if (areas.isEmpty()) {
+            if (areas.isEmpty() && !(s.autoArea && loc != null)) {
                 DebugLog.add("pharmacies: no area (auto ${s.autoArea}, location ${loc != null})")
-                update { it.copy(pharmacies = it.pharmacies.done(emptyList())) }
+                update { it.copy(pharmacies = it.pharmacies.done(emptyList()), nearbyAreas = emptyList()) }
                 return
             }
-            val lists = coroutineScope {
-                areas.map { a -> async { runCatching { Sources.pharmacies(a) }.onFailure { DebugLog.error("pharmacies ${a.slug}", it) }.getOrNull() } }.awaitAll()
+            suspend fun read(list: List<Area>) = coroutineScope {
+                list.map { a -> async { runCatching { Sources.pharmacies(a) }.onFailure { DebugLog.error("pharmacies ${a.slug}", it) }.getOrNull() } }.awaitAll()
             }
-            if (lists.all { it == null }) throw java.io.IOException("no pharmacy data for ${areas.map { it.slug }}")
+            val lists = read(areas).toMutableList()
+            // Too few open? Add the nearest areas, from the closest outwards, until enough are open
+            // (a village or island keeps going farther; capped by PharmacyAreas.MAX_AREAS / MAX_KM).
+            val nearby = ArrayList<Area>()
+            if (s.autoArea && loc != null) {
+                val now0 = java.time.ZonedDateTime.now(ATHENS)
+                fun openCount() = lists.filterNotNull().flatten().distinctBy { it.id }
+                    .count { it.state(now0) == OpenState.DUTY_NOW || it.state(now0) == OpenState.OPEN_NOW }
+                val queue = PharmacyAreas.nearest(PharmacyAreas.load(context), loc).map { it.area }
+                    .filter { q -> areas.none { it.slug == q.slug } }
+                var i = 0
+                while (openCount() < PharmacyAreas.WANT_OPEN && areas.size + nearby.size < PharmacyAreas.MAX_AREAS && i < queue.size) {
+                    val batch = queue.subList(i, minOf(i + 3, queue.size, i + PharmacyAreas.MAX_AREAS - areas.size - nearby.size))
+                    i += batch.size
+                    nearby += batch
+                    lists += read(batch)
+                }
+                DebugLog.add("pharmacies: +${nearby.size} nearby areas ${nearby.map { it.slug }}, ${openCount()} open now")
+            }
+            update { it.copy(nearbyAreas = nearby) }
+            if (lists.all { it == null }) throw java.io.IOException("no pharmacy data for ${(areas + nearby).map { it.slug }}")
             val all = lists.filterNotNull().flatten().distinctBy { it.id }
                 .map { p -> Cache.coords(p.id)?.let { c -> p.copy(lat = c.first, lon = c.second) } ?: p }
             // Show the list at once; fetch missing coordinates in batches (open ones first) and update as they come.

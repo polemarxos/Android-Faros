@@ -1,5 +1,9 @@
 # Changes
 
+## 1.20.0
+- Pharmacies: when fewer than 5 are open in your area, the nearest areas are added, from the closest outwards (up to 10 areas, 60 km), so a village or island still gets results; the area chip shows "+ N nearby"
+- New bundled list of all vrisko.gr pharmacy areas with map points (tools/pharmacy_areas.py, refreshed monthly)
+
 ## 1.19.0
 - Beach wind and sea are downloaded only when the beaches are on screen (Beaches page or the beaches map layer), not at every refresh (about 6–7 MB less each time)
 - Open-Meteo "too many requests" (HTTP 429): the app waits and tries again instead of failing (snow, beaches)

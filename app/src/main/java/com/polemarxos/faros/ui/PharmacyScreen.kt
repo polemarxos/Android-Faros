@@ -87,7 +87,11 @@ fun PharmacyScreen(data: AppData, settings: Settings, actions: Actions, now: Lon
                 if (settings.autoArea) {
                     AssistChip(
                         onClick = actions::refresh,
-                        label = { Text(data.autoArea?.name ?: stringResource(R.string.area_auto)) },
+                        label = {
+                            val own = data.autoArea?.name ?: stringResource(R.string.area_auto)
+                            // "Αγία Παρασκευή + 3 κοντινές": nearby areas were added because few pharmacies were open.
+                            Text(if (data.nearbyAreas.isEmpty()) own else own + " " + androidx.compose.ui.res.pluralStringResource(R.plurals.area_nearby, data.nearbyAreas.size, data.nearbyAreas.size))
+                        },
                         leadingIcon = { Icon(Icons.Default.MyLocation, null, Modifier.size(18.dp)) },
                     )
                 }
