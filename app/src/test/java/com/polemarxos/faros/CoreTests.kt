@@ -240,6 +240,14 @@ class CoreTests {
         val again = Checker.pick(s, me, null, fires, warnings, now, { seen.getOrPut(it) { HashSet() }.toMutableSet() }, { it in primed },
             { k, ids -> seen[k] = ids.toMutableSet() })
         assertTrue(again.fires.isEmpty() && again.warnings.isEmpty())
+        // A small spot near me (field burning) sends nothing, and is not marked seen…
+        val small = listOf(Fire(38.0, 23.6, now - 600_000, "N", "n", 2.7))
+        assertTrue(Checker.pick(s, me, null, small, null, now, { seen.getOrPut(it) { HashSet() }.toMutableSet() }, { it in primed },
+            { k, ids -> seen[k] = ids.toMutableSet() }).fires.isEmpty())
+        // …so when it grows into a real fire, it alerts.
+        val grown = small + Fire(38.001, 23.601, now - 60_000, "N", "n", 25.0)
+        assertEquals(1, Checker.pick(s, me, null, grown, null, now, { seen.getOrPut(it) { HashSet() }.toMutableSet() }, { it in primed },
+            { k, ids -> seen[k] = ids.toMutableSet() }).fires.size)
         val withKriti = s.copy(extraRegions = setOf(EmyRegion.KRITI.name))
         assertTrue(Alerts.warningMatches(warnings[2], withKriti, me))
         assertFalse(Alerts.warningMatches(warnings[2], withKriti.copy(snowAlerts = false), me))
@@ -253,7 +261,8 @@ class CoreTests {
             Warning("b", Hazard.WIND, 3, EmyRegion.KRITI.name, "Κρήτη", "", "", now - 1000, now + 3600_000),
         )
         val quakes = listOf(quake("q", 4.5, 38.2, 23.9, now - 3600_000), quake("far", 5.0, 35.3, 25.1, now - 3600_000))
-        val fires = listOf(Fire(38.05, 23.80, now, "N", "n", 1.0), Fire(38.051, 23.801, now, "N", "n", 1.0))
+        val fires = listOf(Fire(38.05, 23.80, now, "N", "n", 6.0), Fire(38.051, 23.801, now, "N", "n", 6.0),
+            Fire(38.2, 23.9, now, "N", "n", 2.5))   // a small spot near me: shown in the list, not counted
         val f = Alerts.forYou(s, me, quakes, fires, warnings, now)
         assertEquals(Alerts.ForYou(1, 1, 1), f)
         assertEquals(3, f.total)
@@ -351,6 +360,21 @@ class CoreTests {
         assertNotNull(Geo.nearestTown(37.8, 20.9))
         assertTrue(Geo.nearestTown(37.98, 23.73)!!.first.name.contains("Αθήν"))
         assertEquals(Hospital::class, Hospital("a", "", "", 0.0, 0.0)::class)
+    }
+
+    @Test fun fireStrength() {
+        fun f(frp: Double, conf: String = "n", lat: Double = 39.0) = com.polemarxos.faros.data.Fire(lat, 22.0, 0L, "N21", conf, frp)
+        val w = com.polemarxos.faros.work.Alerts
+        org.junit.Assert.assertFalse(w.strong(listOf(f(2.7))))
+        org.junit.Assert.assertFalse(w.strong(listOf(f(3.0), f(3.2))))
+        org.junit.Assert.assertTrue(w.strong(listOf(f(6.0), f(5.0))))
+        org.junit.Assert.assertTrue(w.strong(listOf(f(1.0), f(1.0), f(1.0))))
+        org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "h"))))
+        org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "85"))))
+        val t = com.polemarxos.faros.ui.Texts
+        // redder (less green) as the power grows
+        val g = listOf(1.0, 10.0, 100.0, 1000.0).map { android.graphics.Color.green(t.fireColor(it)) }
+        org.junit.Assert.assertTrue(g.toString(), g[0] > g[1] && g[1] > g[2] && g[2] == g[3])
     }
 
     @Test fun fireLand() {

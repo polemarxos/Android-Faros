@@ -206,7 +206,7 @@ def check_fires():
             t = c[itm].zfill(4)
             ts = int(datetime.datetime.strptime(c[idt] + t, '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc).timestamp() * 1000)
             if ts < (time.time() - 24 * 3600) * 1000: continue  # only what was seen in the last 24 hours
-            spots.append((lat, lon, ts, float(c[ifr] or 0)))
+            spots.append((lat, lon, ts, float(c[ifr] or 0), conf in ('h', 'high') or (conf.isdigit() and int(conf) >= 80)))
     prime = first_run('f'); seen = set(S['f'])
     fresh = [s for s in spots if fire_key(s[0], s[1]) not in seen]
     groups = []
@@ -216,11 +216,15 @@ def check_fires():
     # A group touching an already-seen spot is the same fire: no new message.
     old = [tuple(map(float, k.split(','))) for k in S['f'][-3000:]]
     for g in groups:
+        power = sum(s[3] for s in g)
+        # Small spots (< 10 MW in total, fewer than 3, none high-confidence) are usually field burning:
+        # no message, and not marked seen, so a fire that grows from them still sends one.
+        if power < 10 and len(g) < 3 and not any(s[4] for s in g): continue
         for s in g: S['f'].append(fire_key(s[0], s[1]))
         if prime or any(km(s[0], s[1], o[0], o[1]) <= 2.5 for s in g for o in old): continue
         top = max(g, key=lambda s: s[3])
         send('faros_f_' + area_at(top[0], top[1]), {'k': 'f', 'id': fire_key(top[0], top[1]), 't': top[2], 'la': top[0], 'lo': top[1],
-                                                      'n': len(g), 'frp': top[3]}, 6 * 3600)
+                                                      'n': len(g), 'frp': top[3], 'p': round(power, 1)}, 6 * 3600)
     if spots or prime: save()
 
 # ---------------- strikes (apergia.gr) ----------------

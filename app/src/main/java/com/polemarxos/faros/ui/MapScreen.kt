@@ -165,7 +165,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
             Layer.FIRES -> data.fires.items.forEach { f ->
                 map.overlays += Marker(map).apply {
                     position = GeoPoint(f.lat, f.lon)
-                    icon = dot(context, android.graphics.Color.rgb(230, 60, 20), 14f)
+                    icon = dot(context, Texts.fireColor(f.frp), (10 + 4 * kotlin.math.log10(f.frp.coerceAtLeast(1.0)) * 3).toFloat().coerceAtMost(30f))
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
                 }
@@ -279,7 +279,9 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.P -> PharmacyCard(pk.p, data.loc, zNow, actions)
                             is Picked.H -> HospitalCard(pk.h, data.loc, zNow, actions)
                             is Picked.Q -> QuakeCard(pk.q, data.loc, now, actions, onMap = null)
-                            is Picked.F -> FireCard(pk.f, data.loc, now, actions)
+                            is Picked.F -> com.polemarxos.faros.work.Alerts.clusters(data.fires.items).firstOrNull { pk.f in it }.orEmpty().ifEmpty { listOf(pk.f) }.let { g ->
+                                FireCard(pk.f.copy(frp = com.polemarxos.faros.work.Alerts.power(g)), data.loc, now, actions, count = g.size, strong = com.polemarxos.faros.work.Alerts.strong(g))
+                            }
                             is Picked.S -> SnowCard(pk.cell, data.loc)
                             is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
                             is Picked.L -> LiveCamCard(pk.cam, data.loc, actions)

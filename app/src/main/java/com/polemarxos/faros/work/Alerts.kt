@@ -56,6 +56,11 @@ object Alerts {
     /** Identity of one satellite spot (≈ 1 km cell). */
     fun fireKey(f: Fire) = "%.2f,%.2f".format(java.util.Locale.US, Math.round(f.lat * 100) / 100.0, Math.round(f.lon * 100) / 100.0)
 
+    /** A fire worth a notification: total power ≥ [STRONG_MW], or ≥ 3 spots, or a high-confidence spot. Smaller ones are usually field burning. */
+    const val STRONG_MW = 10.0
+    fun power(g: List<Fire>) = g.sumOf { it.frp }
+    fun strong(g: List<Fire>) = power(g) >= STRONG_MW || g.size >= 3 || g.any { it.confidence == "h" || it.confidence == "high" || (it.confidence.toIntOrNull() ?: 0) >= 80 }
+
     /** Spots closer than [km] to a spot of a group belong to the same fire. */
     fun clusters(fires: List<Fire>, km: Double = 2.5): List<List<Fire>> {
         val groups = ArrayList<MutableList<Fire>>()
@@ -89,7 +94,7 @@ object Alerts {
         return ForYou(
             weather = warnings.count { it.regionCode in watched && it.expires > now && it.onset < now + 24 * 3600_000L },
             quakes = quakes.count { now - it.time < 24 * 3600_000L && quakeMatches(it, s, me) },
-            fires = if (me == null) 0 else clusters(fires.filter { now - it.time <= 24 * 3600_000L && fireMatches(it, s, me) }).size,
+            fires = if (me == null) 0 else clusters(fires.filter { now - it.time <= 24 * 3600_000L && fireMatches(it, s, me) }).count(::strong),
         )
     }
 
@@ -152,11 +157,12 @@ object Alerts {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    fun postFire(context: Context, f: Fire, me: LatLon, count: Int, land: List<com.polemarxos.faros.net.Land>? = null) {
+    fun postFire(context: Context, f: Fire, me: LatLon, count: Int, land: List<com.polemarxos.faros.net.Land>? = null, mw: Double = f.frp) {
         if (!allowed(context)) return
         val id = 3000 + (fireKey(f).hashCode() and 0xffff)
         val km = Geo.km(me, f.lat, f.lon)
         val text = context.getString(R.string.n_fire_text, Geo.formatKm(km), Texts.direction(context, me.lat, me.lon, f.lat, f.lon), Texts.townNear(context, f.lat, f.lon)) +
+            "\n" + context.getString(R.string.fire_power, Texts.mw(mw)) +
             (land?.let { "\n" + Texts.landLine(context, it) } ?: "")
         val b = NotificationCompat.Builder(context, CH_FIRE)
             .setSmallIcon(R.drawable.ic_stat_fire)

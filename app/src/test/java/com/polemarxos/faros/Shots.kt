@@ -89,6 +89,7 @@ object Demo {
         Fire(38.10, 23.85, now - 2 * H, "N20", "nominal", 22.0),
         Fire(38.105, 23.852, now - 2 * H, "N20", "nominal", 14.0),
         Fire(37.52, 22.38, now - 6 * H, "N", "high", 40.0),
+        Fire(39.12, 22.44, now - 15 * H, "N21", "nominal", 2.7),
     )
 
     val warnings = listOf(

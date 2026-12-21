@@ -74,13 +74,15 @@ object Checker {
         if (fires != null) {
             val seenF = seen("f")
             val near = fires.filter { Alerts.fireMatches(it, s, me) && now - it.time < 12 * 3600_000L }
-            val groups = Alerts.clusters(near)
+            val groups = Alerts.clusters(near).filter(Alerts::strong)
             val fresh = groups.filter { g -> g.none { Alerts.fireKey(it) in seenF } }
             if (primed("f") && fresh.isNotEmpty() && me != null) {
-                val closest = fresh.flatten().minBy { Geo.km(me, it.lat, it.lon) }
-                outF += closest to fresh.size
+                val g = fresh.minBy { g -> g.minOf { Geo.km(me, it.lat, it.lon) } }
+                // One notification for the nearest fire; its power is the sum of its spots.
+                outF += g.maxBy { it.frp }.copy(frp = Alerts.power(g)) to fresh.size
             }
-            seenF += near.map { Alerts.fireKey(it) }
+            // Small spots are not marked seen: if they grow into a real fire, it still alerts.
+            seenF += groups.flatten().map { Alerts.fireKey(it) }
             save("f", seenF)
         }
         val outW = ArrayList<Warning>()

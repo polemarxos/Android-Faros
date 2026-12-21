@@ -99,6 +99,17 @@ object Texts {
         else -> 0xB37E57C2.toInt()
     }
 
+    /** Fire power as text: "2,5 MW", "140 MW". */
+    fun mw(v: Double): String = if (v < 10) "%.1f MW".format(java.util.Locale.getDefault(), v) else "%.0f MW".format(java.util.Locale.getDefault(), v)
+
+    /** Fire colour by power: ~1 MW amber → 10 MW orange → 100 MW+ deep red (log scale). */
+    fun fireColor(mw: Double): Int {
+        val t = (kotlin.math.log10(mw.coerceAtLeast(1.0)) / 2.0).coerceIn(0.0, 1.0)
+        val stops = intArrayOf(0xFFFFB300.toInt(), 0xFFF4511E.toInt(), 0xFFB71C1C.toInt())
+        val x = t * 2; val i = x.toInt().coerceAtMost(1); val f = (x - i).toFloat()
+        return androidx.core.graphics.ColorUtils.blendARGB(stops[i], stops[i + 1], f)
+    }
+
     fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }
 
     fun hazard(context: Context, h: Hazard) = context.getString(

@@ -1,5 +1,9 @@
 # Changes
 
+## 1.9.1
+- Fires: the icon gets redder the more powerful the fire (MW); small spots (under 10 MW, usually field or pruning burning) get a grass icon and the note "likely field burning"
+- Fire notifications only for strong fires (10 MW or more, or 3+ spots together, or high confidence). A small spot that grows into a real fire still alerts
+
 ## 1.9.0
 - Cameras: live video from mountains and ski resorts (35+ streams listed by snowreport.gr), on air first and nearest first, on the map as red ▶ marks; "Live" opens the stream inside Faros. The list lives in the repo (cams/live.json) and updates itself every hour, so streams that start, stop or move are followed without a new version
 - Fires: "What is burning" now comes from the EU land-cover map (CORINE), which answers in under a second; the OpenStreetMap servers were too slow and left "looking…" for ever. If it cannot find out, it says so

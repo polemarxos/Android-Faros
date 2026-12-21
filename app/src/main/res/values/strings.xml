@@ -133,7 +133,7 @@
     <string name="source_quakes">Source: EMSC (with the Geodynamic Institute of the National Observatory of Athens). Magnitudes may be revised.</string>
     <string name="fire_risk_map">Fire risk map</string>
     <string name="fires_on_map">Fires on the map</string>
-    <string name="fire_info">Fire spots seen by satellites in the last 24 hours. You get an alert for new ones within %1$d km.</string>
+    <string name="fire_info">Fire spots seen by satellites in the last 24 hours. The redder the icon, the stronger the fire (MW). Notifications only for strong fires within %1$d km; small spots (grass icon) are shown only here and on the map.</string>
     <string name="no_fires">No active fires seen in Greece in the last 24 hours.</string>
     <string name="fire_seen">Seen %1$s</string>
     <plurals name="spots">
@@ -369,4 +369,6 @@
     <string name="live_hide_off">Hide the ones not on air</string>
     <string name="source_live_cams">Live streams of mountains and ski resorts, listed by snowreport.gr; the list updates by itself every hour.</string>
     <string name="fire_land_failed">What is burning: could not find out right now</string>
+    <string name="fire_small">Small spot · likely field or pruning burning</string>
+    <string name="fire_power">Power: %1$s</string>
 </resources>

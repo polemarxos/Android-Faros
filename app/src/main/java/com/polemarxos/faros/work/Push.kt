@@ -100,12 +100,14 @@ object Push {
                 }
             }
             "f" -> {
-                val f = Fire(d(m, "la") ?: return "bad", d(m, "lo") ?: return "bad", l(m, "t") ?: now, "VIIRS", "nominal", d(m, "frp") ?: 0.0)
+                val f = Fire(d(m, "la") ?: return "bad", d(m, "lo") ?: return "bad", l(m, "t") ?: now, "VIIRS", "nominal", d(m, "p") ?: d(m, "frp") ?: 0.0)
+                val n = d(m, "n")?.toInt() ?: 1
                 val seen = Cache.seen("f")
                 val key = Alerts.fireKey(f)
                 when {
                     key in seen -> "fire already shown"
                     now - f.time > 24 * 3600_000L -> "fire older than 24 h: not shown"
+                    f.frp < Alerts.STRONG_MW && n < 3 -> "small fire (${com.polemarxos.faros.ui.Texts.mw(f.frp)}): no notification"
                     me == null || !Alerts.fireMatches(f, s, me) -> "fire ${me?.let { Geo.formatKm(Geo.km(it, f.lat, f.lon)) } ?: "?"} away: not for you"
                     else -> {
                         seen += key; Cache.setSeen("f", seen)

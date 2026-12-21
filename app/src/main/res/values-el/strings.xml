@@ -125,7 +125,7 @@
     <string name="source_quakes">Πηγή: EMSC (με το Γεωδυναμικό Ινστιτούτο του Αστεροσκοπείου Αθηνών). Τα μεγέθη μπορεί να αναθεωρηθούν.</string>
     <string name="fire_risk_map">Χάρτης κινδύνου πυρκαγιάς</string>
     <string name="fires_on_map">Φωτιές στον χάρτη</string>
-    <string name="fire_info">Εστίες φωτιάς που είδαν οι δορυφόροι τις τελευταίες 24 ώρες. Ειδοποίηση για νέες σε απόσταση έως %1$d km.</string>
+    <string name="fire_info">Εστίες φωτιάς που είδαν οι δορυφόροι τις τελευταίες 24 ώρες. Όσο πιο κόκκινο το εικονίδιο, τόσο πιο δυνατή η φωτιά (MW). Ειδοποίηση μόνο για δυνατές φωτιές σε απόσταση έως %1$d km· οι μικρές εστίες (εικονίδιο με χόρτο) φαίνονται μόνο εδώ και στον χάρτη.</string>
     <string name="no_fires">Δεν εντοπίστηκαν ενεργές φωτιές στην Ελλάδα τις τελευταίες 24 ώρες.</string>
     <string name="fire_seen">Εντοπίστηκε %1$s</string>
     <plurals name="spots">
@@ -356,4 +356,6 @@
     <string name="live_hide_off">Απόκρυψη όσων είναι εκτός</string>
     <string name="source_live_cams">Ζωντανές μεταδόσεις από βουνά και χιονοδρομικά, όπως τις καταγράφει το snowreport.gr· η λίστα ενημερώνεται μόνη της κάθε ώρα.</string>
     <string name="fire_land_failed">Τι καίγεται: δεν βρέθηκε πληροφορία τώρα</string>
+    <string name="fire_small">Μικρή εστία · πιθανό κάψιμο αγρού ή κλαδεμάτων</string>
+    <string name="fire_power">Ισχύς: %1$s</string>
 </resources>

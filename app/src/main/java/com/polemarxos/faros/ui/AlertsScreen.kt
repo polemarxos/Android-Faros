@@ -25,6 +25,8 @@ import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.Water
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Whatshot
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Info
@@ -244,7 +246,7 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
     var risk by remember { mutableStateOf(false) }
     val me = data.loc
     val groups = remember(data.fires.items, me) {
-        Alerts.clusters(data.fires.items).map { g -> g.maxBy { it.frp } to g.size }
+        Alerts.clusters(data.fires.items).map { g -> g.maxBy { it.frp }.copy(frp = Alerts.power(g)) to g }
             .sortedBy { (f, _) -> if (me != null) Geo.km(me, f.lat, f.lon) else 0.0 }
     }
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -259,8 +261,8 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
         item { Notice(Icons.Default.Info, stringResource(R.string.fire_info, settings.fireRadiusKm)) }
         item { FeedStatus(data.fires, actions::refresh) }
         if (!data.fires.loading && groups.isEmpty()) item { Empty(stringResource(R.string.no_fires)) }
-        items(groups.take(80)) { (f, n) ->
-            PlaceCard { FireCard(f, me, now, actions, count = n, bare = true) }
+        items(groups.take(80)) { (f, g) ->
+            PlaceCard { FireCard(f, me, now, actions, count = g.size, bare = true, strong = Alerts.strong(g)) }
         }
         item { Source(stringResource(R.string.source_fires) + "\n" + stringResource(R.string.source_fire_land)) }
     }
@@ -268,12 +270,17 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
 }
 
 @Composable
-fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, bare: Boolean = false) {
+fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, bare: Boolean = false, strong: Boolean = Alerts.strong(listOf(f))) {
     val context = LocalContext.current
     Column(if (bare) Modifier else Modifier.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(44.dp).background(Color(0xFFE64A19), CircleShape), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Whatshot, null, tint = Color.White)
+            // Strong fire: flame on a filled circle. Small spot (likely field burning): grass icon in a ring. Redder = more MW.
+            val c = Color(Texts.fireColor(f.frp))
+            Box(
+                Modifier.size(44.dp).then(if (strong) Modifier.background(c, CircleShape) else Modifier.border(3.dp, c, CircleShape)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(if (strong) Icons.Default.Whatshot else Icons.Default.Grass, null, tint = if (strong) Color.White else c)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
@@ -283,9 +290,10 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
                 )
                 Text(
                     stringResource(R.string.fire_seen, Texts.ago(context, f.time, now)) + " · " +
-                        context.resources.getQuantityString(R.plurals.spots, count, count),
+                        context.resources.getQuantityString(R.plurals.spots, count, count) + " · " + Texts.mw(f.frp),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (!strong) Text(stringResource(R.string.fire_small), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (me != null) Text(
                     stringResource(R.string.from_you, Geo.formatKm(Geo.km(me, f.lat, f.lon))) + " · " +
                         Texts.direction(context, me.lat, me.lon, f.lat, f.lon),
