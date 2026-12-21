@@ -72,7 +72,7 @@ def towns():
         keys = {plain(n), latin(n)}
         # common English spellings: "Chania" for Χανιά, "Nafplio" for Ναύπλιο
         keys |= {k.replace('y', 'i') for k in list(keys)} | {k.replace('ch', 'h') for k in list(keys)} | {k.replace('v', 'f') for k in list(keys)}
-        out.append((n, t['a'], t['o'], {k for k in keys if len(k) >= 4}))
+        out.append((n, t['a'], t['o'], {k for k in keys if len(k) >= 4 and k not in COMMON}))
     return out
 
 
