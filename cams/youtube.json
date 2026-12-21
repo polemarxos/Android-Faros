@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T05:44:54+00:00",
+ "updated": "2026-12-21T06:01:12+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -28,15 +28,6 @@
    "how": "town",
    "lat": 39.6243,
    "lon": 19.9217
-  },
-  {
-   "id": "Gf3d-B8jNso",
-   "title": "Snow Report Live | Powered by snowreport.gr - Ζωντανή μετάδοση από τα  χιονοδρομικά",
-   "channel": "Snow Report",
-   "place": "Καλάβρυτα",
-   "how": "town",
-   "lat": 38.0334,
-   "lon": 22.1104
   },
   {
    "id": "sE2H7IIoNPs",
