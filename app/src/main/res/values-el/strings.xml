@@ -323,7 +323,7 @@
     <string name="land_landfill">χωματερή</string>
     <string name="land_wetland">υγρότοπος</string>
     <string name="land_beach">παραλία</string>
-    <string name="source_fire_land">Τι καίγεται: OpenStreetMap στο σημείο του δορυφόρου (τι υπάρχει εκεί, όχι επιβεβαίωση).</string>
+    <string name="source_fire_land">Τι καίγεται: ευρωπαϊκός χάρτης χρήσεων γης (CORINE) στο σημείο του δορυφόρου (τι υπάρχει εκεί, όχι επιβεβαίωση).</string>
     <string name="tab_health">Υγεία</string>
     <string name="snow_tab">Χιόνι</string>
     <string name="snow_map">Χιόνι</string>
@@ -348,4 +348,12 @@
     <string name="loading">Φόρτωση…</string>
     <string name="camera_timelapse">Time-lapse</string>
     <string name="camera_taken">Η φωτογραφία τραβήχτηκε %1$s</string>
+    <string name="live_cams">Ζωντανό βίντεο</string>
+    <string name="picture_cams">Φωτογραφίες κάθε λίγα λεπτά</string>
+    <string name="live_on_air">Σε μετάδοση τώρα</string>
+    <string name="live_off_air">Εκτός μετάδοσης</string>
+    <string name="live_show_off">Εκτός μετάδοσης τώρα (%1$d)</string>
+    <string name="live_hide_off">Απόκρυψη όσων είναι εκτός</string>
+    <string name="source_live_cams">Ζωντανές μεταδόσεις από βουνά και χιονοδρομικά, όπως τις καταγράφει το snowreport.gr· η λίστα ενημερώνεται μόνη της κάθε ώρα.</string>
+    <string name="fire_land_failed">Τι καίγεται: δεν βρέθηκε πληροφορία τώρα</string>
 </resources>

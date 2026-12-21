@@ -354,21 +354,27 @@ class CoreTests {
     }
 
     @Test fun fireLand() {
-        val json = """{"elements":[
-            {"type":"area","id":1,"tags":{"landuse":"forest"}},
-            {"type":"way","id":2,"tags":{"natural":"scrub"}},
-            {"type":"way","id":3,"tags":{"landuse":"orchard","trees":"olive_trees"}},
-            {"type":"count","id":0,"tags":{"nodes":"0","ways":"1","relations":"0","total":"1"}}]}"""
-        val land = com.polemarxos.faros.net.FireInfo.parseLand(json)
-        assertEquals(com.polemarxos.faros.net.Land.FOREST, land.first())
-        assertTrue(com.polemarxos.faros.net.Land.OLIVES in land)
-        val town = """{"elements":[{"type":"area","id":1,"tags":{"landuse":"residential"}},{"type":"count","id":0,"tags":{"ways":"80","total":"80"}}]}"""
-        assertEquals(com.polemarxos.faros.net.Land.HOMES, com.polemarxos.faros.net.FireInfo.parseLand(town).first())
-        assertTrue(com.polemarxos.faros.net.FireInfo.parseLand("""{"elements":[]}""").isEmpty())
-        assertTrue(com.polemarxos.faros.net.FireInfo.landQuery(38.1, 23.9).contains("is_in(38.10000,23.90000)"))
+        val fi = com.polemarxos.faros.net.FireInfo
+        assertEquals(listOf("212"), fi.parseCodes("""{"features":[{"attributes":{"OBJECTID":1,"Code_18":"212"}}]}"""))
+        val l = fi.landFrom(listOf("312"), listOf("312", "112", "223"))
+        assertEquals(com.polemarxos.faros.net.Land.FOREST, l[0]); assertEquals(com.polemarxos.faros.net.Land.HOMES, l[1])
+        assertEquals(com.polemarxos.faros.net.Land.SCRUB, fi.landOf("324")); assertEquals(com.polemarxos.faros.net.Land.OLIVES, fi.landOf("223"))
+        assertEquals(com.polemarxos.faros.net.Land.INDUSTRY, fi.landOf("121")); assertNull(fi.landOf("523"))
+        assertTrue(fi.landUrl(38.1, 23.9).contains("geometry=23.90000,38.10000&geometryType=esriGeometryPoint"))
+        assertTrue(fi.landUrl(38.1, 23.9, 0.003).contains("esriGeometryEnvelope"))
     }
 
 
+
+    @Test fun liveCams() {
+        val j = """{"source":"snowreport.gr","updated":1,"cams":[{"url":"https://www.snowreport.gr/snowcam/kalavrita/live.html","name":"Kalavrita Live base","nameEl":"Καλάβρυτα Live βάση","lat":38.005813,"lon":22.197041,"live":true},
+            {"url":"https://www.snowreport.gr/snowcam/olympos","name":"Olympos","nameEl":"Ολυμπος","lat":40.09,"lon":22.37,"live":false},{"url":"http://bad","name":"x","lat":1,"lon":1}]}"""
+        val c = com.polemarxos.faros.net.RoadSources.parseLiveCams(j)
+        assertEquals(2, c.size); assertTrue(c[0].live); assertEquals("Καλάβρυτα Live βάση", c[0].nameEl)
+        // the file in the repo parses too
+        val repo = java.io.File("../cams/live.json").takeIf { it.exists() } ?: java.io.File("cams/live.json")
+        if (repo.exists()) assertTrue(com.polemarxos.faros.net.RoadSources.parseLiveCams(repo.readText()).size > 10)
+    }
 
     @Test fun snowAndCams() {
         val snow = """[{"current":{"snow_depth":0.12},"hourly":{"snowfall":[0.5,1.0,null]}},{"current":{"snow_depth":0.0},"hourly":{"snowfall":[0,0]}}]"""

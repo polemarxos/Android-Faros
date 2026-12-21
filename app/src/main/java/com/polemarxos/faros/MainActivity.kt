@@ -181,6 +181,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshFires() },
                 launch { Repo.refreshStrikes() },
                 launch { Repo.refreshSnow() },
+                launch { Repo.refreshLiveCams() },
                 launch { Repo.refreshWebcams(Prefs.current().windyKey) },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }

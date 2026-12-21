@@ -5,6 +5,9 @@ name: Build
 on:
   push:
     branches: [main]
+    # The hourly live-cameras list update is data, not code: no build for it.
+    paths-ignore:
+      - "cams/**"
   pull_request:
   workflow_dispatch:
 

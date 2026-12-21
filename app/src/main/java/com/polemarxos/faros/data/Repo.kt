@@ -54,6 +54,7 @@ data class AppData(
     val strikes: Feed<Strike> = Feed(),
     val snow: Feed<SnowCell> = Feed(),
     val webcams: Feed<Webcam> = Feed(),
+    val liveCams: Feed<LiveCam> = Feed(),
 )
 
 object Repo {
@@ -313,6 +314,8 @@ object Repo {
         if (s.items.isNotEmpty() && System.currentTimeMillis() - s.time < 30 * 60_000L) return
         load("snow", { it.snow }, { d, f -> d.copy(snow = f) }) { com.polemarxos.faros.net.RoadSources.snow() }
     }
+
+    suspend fun refreshLiveCams() = load("live cams", { it.liveCams }, { d, f -> d.copy(liveCams = f) }) { com.polemarxos.faros.net.RoadSources.liveCams() }
 
     suspend fun refreshWebcams(key: String) {
         if (key.isBlank()) { update { it.copy(webcams = Feed()) }; return }

@@ -73,6 +73,7 @@ private sealed interface Picked {
     data class W(val region: EmyRegion, val list: List<Warning>) : Picked
     data class S(val cell: com.polemarxos.faros.data.SnowCell) : Picked
     data class C(val cam: com.polemarxos.faros.data.Webcam) : Picked
+    data class L(val cam: com.polemarxos.faros.data.LiveCam) : Picked
 }
 
 private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = null): BitmapDrawable {
@@ -188,6 +189,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                 }
             }
             Layer.CAMERAS -> data.webcams.items.forEach { w ->
+                // (live streams are drawn after these, on top)
                 map.overlays += Marker(map).apply {
                     position = GeoPoint(w.lat, w.lon)
                     icon = dot(context, android.graphics.Color.rgb(30, 110, 200), 16f)
@@ -195,6 +197,17 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.C(w); true }
                 }
             }
+            else -> {}
+        }
+        if (layer == Layer.CAMERAS) data.liveCams.items.sortedBy { it.live }.forEach { c ->
+            map.overlays += Marker(map).apply {
+                position = GeoPoint(c.lat, c.lon)
+                icon = dot(context, if (c.live) android.graphics.Color.rgb(211, 47, 47) else android.graphics.Color.GRAY, 22f, "▶")
+                setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                setOnMarkerClickListener { _, _ -> picked = Picked.L(c); true }
+            }
+        }
+        when (layer) {
             Layer.WEATHER -> data.warnings.items.filter { it.onset <= now + 36 * 3600_000L }.groupBy { it.regionCode }.forEach { (code, list) ->
                 val r = EmyRegion.entries.firstOrNull { it.name == code } ?: return@forEach
                 val top = list.maxOf { it.level }
@@ -213,6 +226,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.W(r, list); true }
                 }
             }
+            else -> {}
         }
         data.loc?.let { me ->
             map.overlays += Marker(map).apply {
@@ -268,6 +282,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.F -> FireCard(pk.f, data.loc, now, actions)
                             is Picked.S -> SnowCard(pk.cell, data.loc)
                             is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
+                            is Picked.L -> LiveCamCard(pk.cam, data.loc, actions)
                             is Picked.W -> Column(Modifier.padding(14.dp)) {
                                 Text(if (Texts.isGreek(context)) pk.region.el else pk.region.en, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 pk.list.forEach { WarningCard(it, now, compact = true) }

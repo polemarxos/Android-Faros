@@ -3,6 +3,8 @@ package com.polemarxos.faros.ui
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,6 +54,7 @@ import com.polemarxos.faros.R
 import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Geo
 import com.polemarxos.faros.data.LatLon
+import com.polemarxos.faros.data.LiveCam
 import com.polemarxos.faros.data.Prefs
 import com.polemarxos.faros.data.Settings
 import com.polemarxos.faros.data.SnowCell
@@ -105,24 +108,66 @@ fun SnowCard(c: SnowCell, me: LatLon?) {
 
 // ---------------- Cameras ----------------
 
-/** Road, town and ski-resort webcams near you. */
+/** Live streams (mountains, ski resorts) first, then Windy picture webcams near you. */
 @Composable
 fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     val me = data.loc
+    var showOff by rememberSaveable { mutableStateOf(false) }
+    val live = remember(data.liveCams, me) {
+        data.liveCams.items.sortedWith(compareBy<LiveCam>({ !it.live }, { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }))
+    }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (settings.windyKey.isBlank()) {
-            item { WindyKeyCard(actions) }
-            return@LazyColumn
-        }
         item {
-            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 39.3, me?.lon ?: 22.5, if (me != null) 9.0 else 7.0)) }, Modifier.fillMaxWidth()) {
+            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 39.3, me?.lon ?: 22.5, if (me != null) 8.0 else 7.0)) }, Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Videocam, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cameras_on_map))
             }
         }
-        item { FeedStatus(data.webcams, actions::refresh) }
-        val list = if (me == null) data.webcams.items else data.webcams.items.sortedBy { Geo.km(me, it.lat, it.lon) }
-        items(list.take(40), key = { it.id }) { WebcamCard(it, me, settings.windyKey, actions, startOpen = false) }
-        item { Source(stringResource(R.string.source_cameras)) }
+        // ---- live video ----
+        item { SectionTitle(stringResource(R.string.live_cams), Modifier.padding(start = 4.dp, top = 4.dp)) }
+        item { FeedStatus(data.liveCams, actions::refresh) }
+        items(live.filter { it.live }, key = { "l" + it.url }) { LiveCamCard(it, me, actions) }
+        val off = live.filter { !it.live }
+        if (off.isNotEmpty()) item {
+            TextButton(onClick = { showOff = !showOff }) { Text(stringResource(if (showOff) R.string.live_hide_off else R.string.live_show_off, off.size)) }
+        }
+        if (showOff) items(off, key = { "o" + it.url }) { LiveCamCard(it, me, actions) }
+        item { Source(stringResource(R.string.source_live_cams)) }
+        // ---- pictures (Windy) ----
+        item { SectionTitle(stringResource(R.string.picture_cams), Modifier.padding(start = 4.dp, top = 8.dp)) }
+        if (settings.windyKey.isBlank()) {
+            item { WindyKeyCard(actions) }
+        } else {
+            item { FeedStatus(data.webcams, actions::refresh) }
+            val list = if (me == null) data.webcams.items else data.webcams.items.sortedBy { Geo.km(me, it.lat, it.lon) }
+            items(list.take(40), key = { it.id }) { WebcamCard(it, me, settings.windyKey, actions, startOpen = false) }
+            item { Source(stringResource(R.string.source_cameras)) }
+        }
+    }
+}
+
+/** A live stream: name, distance, on air or not; "Live" opens the stream page inside Faros. */
+@Composable
+fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
+    val context = LocalContext.current
+    val toolbar = MaterialTheme.colorScheme.surface.toArgb()
+    val name = if (Texts.isGreek(context)) c.nameEl else c.name
+    PlaceCard {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = c.live) { InAppTab.open(context, c.url, toolbar, "live cam") }) {
+            Box(
+                Modifier.size(40.dp).background(if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Default.Videocam, null, tint = if (c.live) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(
+                    listOfNotNull(stringResource(if (c.live) R.string.live_on_air else R.string.live_off_air), me?.let { Geo.formatKm(Geo.km(it, c.lat, c.lon)) }).joinToString(" · "),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (c.live) TextButton(onClick = { InAppTab.open(context, c.url, toolbar, "live cam") }) { Text(stringResource(R.string.camera_live)) }
+        }
     }
 }
 

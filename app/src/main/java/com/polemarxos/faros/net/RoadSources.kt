@@ -83,6 +83,23 @@ object RoadSources {
         return out
     }
 
+    // ---------- Live streams (list refreshed hourly by GitHub Actions from snowreport.gr) ----------
+
+    const val LIVE_LIST = "https://raw.githubusercontent.com/polemarxos/Android-Faros/main/cams/live.json"
+
+    fun parseLiveCams(json: String): List<com.polemarxos.faros.data.LiveCam> {
+        val a = JSONObject(json).optJSONArray("cams") ?: return emptyList()
+        return (0 until a.length()).mapNotNull { i ->
+            val o = a.getJSONObject(i)
+            val url = o.optString("url").takeIf { it.startsWith("https://") } ?: return@mapNotNull null
+            com.polemarxos.faros.data.LiveCam(o.optString("name"), o.optString("nameEl").ifBlank { o.optString("name") },
+                o.optDouble("lat"), o.optDouble("lon"), url, o.optBoolean("live"))
+        }.filter { !it.lat.isNaN() && !it.lon.isNaN() }
+    }
+
+    fun liveCams(): List<com.polemarxos.faros.data.LiveCam> =
+        parseLiveCams(Http.get(LIVE_LIST)).also { DebugLog.add("live cams: ${it.size} (${it.count { c -> c.live }} on air)") }
+
     // ---------- Webcams (Windy) ----------
 
     fun parseWebcams(json: String): List<Webcam> {

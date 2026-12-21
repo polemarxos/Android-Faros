@@ -1,0 +1,350 @@
+{
+ "source": "snowreport.gr",
+ "updated": 1797820951793,
+ "cams": [
+  {
+   "nameEl": "3-5 Πηγάδια Live Stream",
+   "lat": 40.639821,
+   "lon": 21.967565,
+   "url": "https://www.snowreport.gr/snowcam/pigadia/live.html",
+   "name": "3-5 Pigadia Live Stream",
+   "live": true
+  },
+  {
+   "nameEl": "Αγόριανη Παρνασσός",
+   "lat": 38.593435,
+   "lon": 22.501147,
+   "url": "https://www.snowreport.gr/snowcam/agoriani",
+   "name": "Agoriani Parnassos",
+   "live": true
+  },
+  {
+   "nameEl": "Ανήλιο Live Stream",
+   "lat": 39.748984,
+   "lon": 21.23014,
+   "url": "https://www.snowreport.gr/snowcam/anilio/live.html",
+   "name": "Anilio Live Stream",
+   "live": true
+  },
+  {
+   "nameEl": "Ανήλιο Κορυφή Live Stream",
+   "lat": 39.748984,
+   "lon": 21.23014,
+   "url": "https://www.snowreport.gr/snowcam/anilio/livetop.html",
+   "name": "Anilio Top Live Stream",
+   "live": true
+  },
+  {
+   "nameEl": "Ελατοχώρι Σαλέ",
+   "lat": 40.3166,
+   "lon": 22.2068,
+   "url": "https://www.snowreport.gr/snowcam/elatochori/elatochori.html",
+   "name": "Elatochori Chalet",
+   "live": true
+  },
+  {
+   "nameEl": "Ελατοχώρι Live",
+   "lat": 40.316211,
+   "lon": 22.206544,
+   "url": "https://www.snowreport.gr/snowcam/elatochori",
+   "name": "Elatochori Live",
+   "live": false
+  },
+  {
+   "nameEl": "Φαλακρό Live",
+   "lat": 41.305958,
+   "lon": 24.068206,
+   "url": "https://www.snowreport.gr/snowcam/falakro",
+   "name": "Falakro Live",
+   "live": false
+  },
+  {
+   "nameEl": "Χελμός  Πανόραμα",
+   "lat": 38.0059,
+   "lon": 22.197,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/live2.html",
+   "name": "Helmos Panorama",
+   "live": true
+  },
+  {
+   "nameEl": "Καιμακτσαλάν Live Stream",
+   "lat": 40.969167,
+   "lon": 21.918333,
+   "url": "https://www.snowreport.gr/snowcam/kaimaktsalan/live.html",
+   "name": "Kaimaktsalan LIVE STREAM",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Anerada",
+   "lat": 38.032481,
+   "lon": 22.118368,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/anerada.html",
+   "name": "Kalavrita Anerada",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Grand Chalet",
+   "lat": 38.0911,
+   "lon": 22.17,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/chalet.html",
+   "name": "Kalavrita Grand Chalet",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Live βάση",
+   "lat": 38.005813,
+   "lon": 22.197041,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/live.html",
+   "name": "Kalavrita Live base",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Parking",
+   "lat": 38.005813,
+   "lon": 22.197041,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/parking.html",
+   "name": "Kalavrita Parking",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Στύγα",
+   "lat": 37.9877,
+   "lon": 22.198,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/stygatop.html",
+   "name": "Kalavrita Styga",
+   "live": true
+  },
+  {
+   "nameEl": "Καλάβρυτα Βαθειά Λάκκα",
+   "lat": 37.998944,
+   "lon": 22.193222,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/vatheialaka.html",
+   "name": "Kalavrita Vatheia Laka",
+   "live": false
+  },
+  {
+   "nameEl": "Καλάβρυτα Κάτω Λουσοί",
+   "lat": 38.002594,
+   "lon": 22.13977,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/katolousoi.html",
+   "name": "Kalavryta Kato Lousoi",
+   "live": true
+  },
+  {
+   "nameEl": "Καρπενήσι Τάκης Φλέγκας",
+   "lat": 38.94365,
+   "lon": 21.80516,
+   "url": "https://www.snowreport.gr/snowcam/karpenissi/live.html",
+   "name": "Karpenissi  Takis Flegkas",
+   "live": false
+  },
+  {
+   "nameEl": "Λαιλιας live",
+   "lat": 41.26454,
+   "lon": 23.60512,
+   "url": "https://www.snowreport.gr/snowcam/lailias/live.html",
+   "name": "Lailias live",
+   "live": true
+  },
+  {
+   "nameEl": "Μαίναλο  Αρκτούρος",
+   "lat": 37.5,
+   "lon": 22.05,
+   "url": "https://www.snowreport.gr/snowcam/mainalo/live.html",
+   "name": "Mainalo Aktouros",
+   "live": true
+  },
+  {
+   "nameEl": "Μαίναλο βάση",
+   "lat": 37.6519,
+   "lon": 22.26349,
+   "url": "https://www.snowreport.gr/snowcam/mainalo/aetos.html",
+   "name": "Mainalo base",
+   "live": true
+  },
+  {
+   "nameEl": "Μέτσοβο Πλατεία",
+   "lat": 39.769924,
+   "lon": 22.182,
+   "url": "https://www.snowreport.gr/snowcam/metsovo/plateia.html",
+   "name": "Mestovo Square",
+   "live": false
+  },
+  {
+   "nameEl": "Μέτσοβο Kassaros",
+   "lat": 39.759208,
+   "lon": 21.113208,
+   "url": "https://www.snowreport.gr/snowcam/metsovo",
+   "name": "Metsovo Kassaros",
+   "live": false
+  },
+  {
+   "nameEl": "Ολυμπος",
+   "lat": 40.0923,
+   "lon": 22.3664,
+   "url": "https://www.snowreport.gr/snowcam/olympos",
+   "name": "Olympos",
+   "live": false
+  },
+  {
+   "nameEl": "Παρνασσός Αίολος",
+   "lat": 38.54388,
+   "lon": 22.59611,
+   "url": "https://www.snowreport.gr/snowcam/parnassos/parking.html",
+   "name": "Parnassos Aiolos",
+   "live": true
+  },
+  {
+   "nameEl": "Παρνασσός Αράχωβα",
+   "lat": 38.4806,
+   "lon": 22.5862,
+   "url": "https://www.snowreport.gr/snowcam/arachova",
+   "name": "Parnassos Arachova",
+   "live": false
+  },
+  {
+   "nameEl": "Παρνασσός Φτερόλακα Live",
+   "lat": 38.57,
+   "lon": 22.580572,
+   "url": "https://www.snowreport.gr/snowcam/parnassos/fterolakalive.html",
+   "name": "Parnassos Fterolaka Live",
+   "live": true
+  },
+  {
+   "nameEl": "Παρνασσός Φτερόλακα Κορυφή",
+   "lat": 38.55861,
+   "lon": 22.59056,
+   "url": "https://www.snowreport.gr/snowcam/parnassos/fterolakatop.html",
+   "name": "Parnassos Fterolaka Top",
+   "live": true
+  },
+  {
+   "nameEl": "Παρνασσός Κελάρια Live",
+   "lat": 38.548207,
+   "lon": 22.589439,
+   "url": "https://www.snowreport.gr/snowcam/parnassos/live.html",
+   "name": "Parnassos Kelaria Live",
+   "live": true
+  },
+  {
+   "nameEl": "Παρνασσός Λιβάδι",
+   "lat": 38.520671,
+   "lon": 22.547311,
+   "url": "https://www.snowreport.gr/snowcam/parnassos/livadi/livadi.html",
+   "name": "Parnassos Livadi",
+   "live": true
+  },
+  {
+   "nameEl": "Περτούλι Live",
+   "lat": 39.54966,
+   "lon": 21.52572,
+   "url": "https://www.snowreport.gr/snowcam/pertouli/live.html",
+   "name": "Pertouli Live",
+   "live": true
+  },
+  {
+   "nameEl": "Πήλιο Βάση",
+   "lat": 39.38778,
+   "lon": 23.081218,
+   "url": "https://www.snowreport.gr/snowcam/pilio/live.html",
+   "name": "Pilio",
+   "live": false
+  },
+  {
+   "nameEl": "Πήλιο",
+   "lat": 39.38778,
+   "lon": 23.081218,
+   "url": "https://www.snowreport.gr/snowcam/pilio/index.html",
+   "name": "Pilio",
+   "live": true
+  },
+  {
+   "nameEl": "Πήλιο Χάνια",
+   "lat": 39.396,
+   "lon": 23.062,
+   "url": "https://www.snowreport.gr/snowcam/pilio/road.html",
+   "name": "Pilio road",
+   "live": true
+  },
+  {
+   "nameEl": "Πισοδέρι  Live Σαλέ",
+   "lat": 40.771389,
+   "lon": 21.267222,
+   "url": "https://www.snowreport.gr/snowcam/pisoderi/live.html",
+   "name": "Pisoderi  Live Chalet",
+   "live": true
+  },
+  {
+   "nameEl": "Σέλι Βάση",
+   "lat": 40.541,
+   "lon": 22.01,
+   "url": "https://www.snowreport.gr/snowcam/selibase",
+   "name": "Seli Base",
+   "live": false
+  },
+  {
+   "nameEl": "Σέλι Πλατίτσας",
+   "lat": 40.541062,
+   "lon": 22.010302,
+   "url": "https://www.snowreport.gr/snowcam/seli",
+   "name": "Seli Platitsas",
+   "live": true
+  },
+  {
+   "nameEl": "Βασιλίτσα Alpine",
+   "lat": 40.0575,
+   "lon": 21.083056,
+   "url": "https://www.snowreport.gr/snowcam/vasilitsa/alpine.html",
+   "name": "Vasilitsa Alpine",
+   "live": true
+  },
+  {
+   "nameEl": "Βασιλίτσα Ελιμεία",
+   "lat": 40.057931,
+   "lon": 21.083122,
+   "url": "https://www.snowreport.gr/snowcam/vasilitsa/livepanorama.html",
+   "name": "Vasilitsa Elimeia",
+   "live": true
+  },
+  {
+   "nameEl": "Βασιλίτσα Φίλιππος",
+   "lat": 40.0525,
+   "lon": 21.0998,
+   "url": "https://www.snowreport.gr/snowcam/vasilitsa/live3.html",
+   "name": "Vasilitsa Filippos",
+   "live": true
+  },
+  {
+   "nameEl": "Βασιλίτσα Μέγας Αλέξανδρος",
+   "lat": 40.057931,
+   "lon": 21.083122,
+   "url": "https://www.snowreport.gr/snowcam/vasilitsa/live5.html",
+   "name": "Vasilitsa Megas Alexandros",
+   "live": true
+  },
+  {
+   "nameEl": "Καταφύγιο Βελούχι",
+   "lat": 38.94365,
+   "lon": 21.80516,
+   "url": "https://www.snowreport.gr/snowcam/karpenissi",
+   "name": "Velouchi Refuge",
+   "live": false
+  },
+  {
+   "nameEl": "Ζήρεια βάση",
+   "lat": 37.950406,
+   "lon": 22.425703,
+   "url": "https://www.snowreport.gr/snowcam/ziria",
+   "name": "Ziria base",
+   "live": false
+  },
+  {
+   "nameEl": "Ζήρεια Live",
+   "lat": 37.950406,
+   "lon": 22.425703,
+   "url": "https://www.snowreport.gr/snowcam/ziria/live.html",
+   "name": "Ziria Live",
+   "live": true
+  }
+ ]
+}

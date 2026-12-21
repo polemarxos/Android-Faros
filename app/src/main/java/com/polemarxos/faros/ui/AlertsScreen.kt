@@ -294,12 +294,16 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
             }
         }
         // What is at the spot, from OpenStreetMap (asked once per spot, kept for the session).
+        // null = still asking, empty list after a failure = could not find out.
+        var failed by remember(f.lat, f.lon) { mutableStateOf(false) }
         val land by produceState(com.polemarxos.faros.net.FireInfo.cachedLand(f.lat, f.lon), f.lat, f.lon) {
-            if (value == null && android.os.Build.FINGERPRINT != "robolectric")
+            if (value == null && android.os.Build.FINGERPRINT != "robolectric") {
                 value = withContext(Dispatchers.IO) { com.polemarxos.faros.net.FireInfo.land(f.lat, f.lon) }
+                if (value == null) failed = true
+            }
         }
         Text(
-            land?.let { Texts.landLine(context, it) } ?: stringResource(R.string.fire_land_loading),
+            land?.let { Texts.landLine(context, it) } ?: stringResource(if (failed) R.string.fire_land_failed else R.string.fire_land_loading),
             Modifier.padding(start = 56.dp, top = 4.dp),
             style = MaterialTheme.typography.bodySmall,
         )

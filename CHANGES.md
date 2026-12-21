@@ -1,5 +1,9 @@
 # Changes
 
+## 1.9.0
+- Cameras: live video from mountains and ski resorts (35+ streams listed by snowreport.gr), on air first and nearest first, on the map as red ▶ marks; "Live" opens the stream inside Faros. The list lives in the repo (cams/live.json) and updates itself every hour, so streams that start, stop or move are followed without a new version
+- Fires: "What is burning" now comes from the EU land-cover map (CORINE), which answers in under a second; the OpenStreetMap servers were too slow and left "looking…" for ever. If it cannot find out, it says so
+
 ## 1.8.3
 - Fires: only spots the satellites saw in the last 24 hours are shown and counted (older ones in NASA's files were showing as "2 days ago")
 - Strikes: alerts for every strike, always; the switches and the Transport filter are gone

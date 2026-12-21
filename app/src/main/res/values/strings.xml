@@ -336,7 +336,7 @@
     <string name="land_landfill">landfill</string>
     <string name="land_wetland">wetland</string>
     <string name="land_beach">beach</string>
-    <string name="source_fire_land">What is burning: OpenStreetMap at the satellite spot (what is there, not a confirmation).</string>
+    <string name="source_fire_land">What is burning: EU land-cover map (CORINE) at the satellite spot (what is there, not a confirmation).</string>
     <string name="tab_health">Health</string>
     <string name="snow_tab">Snow</string>
     <string name="snow_map">Snow</string>
@@ -361,4 +361,12 @@
     <string name="loading">Loading…</string>
     <string name="camera_timelapse">Time-lapse</string>
     <string name="camera_taken">Picture taken %1$s</string>
+    <string name="live_cams">Live video</string>
+    <string name="picture_cams">Pictures every few minutes</string>
+    <string name="live_on_air">On air now</string>
+    <string name="live_off_air">Not on air</string>
+    <string name="live_show_off">Not on air now (%1$d)</string>
+    <string name="live_hide_off">Hide the ones not on air</string>
+    <string name="source_live_cams">Live streams of mountains and ski resorts, listed by snowreport.gr; the list updates by itself every hour.</string>
+    <string name="fire_land_failed">What is burning: could not find out right now</string>
 </resources>

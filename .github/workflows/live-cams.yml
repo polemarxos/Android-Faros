@@ -1,0 +1,32 @@
+name: Live cameras
+
+# Every hour: refresh cams/live.json (the live mountain and ski-resort streams the app shows),
+# so the list follows the streams that start, stop, change or appear, without a new app version.
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-cams
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the list
+        run: python3 tools/live_cams.py
+      - name: Commit when it changed
+        run: |
+          if git diff --quiet -- cams/live.json; then echo "no change"; exit 0; fi
+          git config user.name "polemarxos"
+          git config user.email "polemarxos@users.noreply.github.com"
+          git add cams/live.json
+          git commit -m "Live cameras: update list"
+          git pull --rebase origin main
+          git push origin HEAD:main

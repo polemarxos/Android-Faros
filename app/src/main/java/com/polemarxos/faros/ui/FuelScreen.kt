@@ -49,7 +49,12 @@ import com.polemarxos.faros.data.DebugLog
 object FuelMap {
     const val URL = "https://fuelgr.gr/web/?auth_device=no_sponsor"
 
-    fun open(context: Context, toolbar: Int) {
+    fun open(context: Context, toolbar: Int) = InAppTab.open(context, URL, toolbar, "fuelGR")
+}
+
+/** A web page shown inside Faros through Chrome / Firefox (Custom Tab), with an × back to the app. */
+object InAppTab {
+    fun open(context: Context, url: String, toolbar: Int, what: String = url) {
         val chrome = CustomTabsClient.getPackageName(context, null)
         val colors = CustomTabColorSchemeParams.Builder().setToolbarColor(toolbar).build()
         val tab = CustomTabsIntent.Builder()
@@ -60,8 +65,8 @@ object FuelMap {
             .build()
         if (chrome != null) tab.intent.setPackage(chrome)
         if (context !is Activity) tab.intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        DebugLog.add("fuelGR: opening the map in ${chrome ?: "the default browser (no Custom Tabs browser found)"}")
-        runCatching { tab.launchUrl(context, Uri.parse(URL)) }.onFailure { DebugLog.error("fuelGR map", it) }
+        DebugLog.add("$what: opening in ${chrome ?: "the default browser (no Custom Tabs browser found)"}")
+        runCatching { tab.launchUrl(context, Uri.parse(url)) }.onFailure { DebugLog.error(what, it) }
     }
 }
 
