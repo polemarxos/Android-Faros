@@ -125,7 +125,7 @@ def main():
         "title": "Φάρος",
         "genre": "Emergency & safety",
         "mode": "Online",
-        "description": "Greece only, everything on one Home screen: on-duty pharmacies and hospitals nearest first, with phone and Google Maps navigation; "
+        "description": "Greece only, everything on one Home screen: on-duty pharmacies (your area plus nearby areas when few are open) and hospitals, nearest first, with phone and Google Maps navigation; "
                        "alerts for earthquakes (from the magnitude you choose) and for high-intensity wildfires, all over Greece or near you; "
                        "weather warnings for floods, snow, heat and wind, all with maps; all Blue Flag beaches with the wind in Beaufort, "
                        "waves and a suggestion of where to swim (wind from land or sea, favourites); strikes with an alert for every strike; "
