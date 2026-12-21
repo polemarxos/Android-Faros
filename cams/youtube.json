@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T06:01:12+00:00",
+ "updated": "2026-12-21T06:48:01+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -8,44 +8,44 @@
    "channel": "Palm Beach Channel",
    "place": "Ζάκυνθος",
    "how": "exact",
-   "lat": 37.78914,
-   "lon": 20.79009
+   "lat": 37.81639,
+   "lon": 20.87198
   },
   {
    "id": "NCl9a0abd0g",
    "title": "Ηράκλειο webcam - Ελ.Πλ.Βενιζέλου",
    "channel": "ΔΗΜΟΣ ΗΡΑΚΛΕΙΟΥ",
    "place": "Ηράκλειο",
-   "how": "town",
-   "lat": 35.3391,
-   "lon": 25.1333
+   "how": "exact",
+   "lat": 35.33914,
+   "lon": 25.133
   },
   {
    "id": "CcnlJI_UXyM",
    "title": "Arillas Corfu LIVE Webcam Corfu Greece",
    "channel": "Arillas Corfu LIVE streaming",
    "place": "Κέρκυρα",
-   "how": "town",
-   "lat": 39.6243,
-   "lon": 19.9217
+   "how": "exact",
+   "lat": 39.74924,
+   "lon": 19.65427
   },
   {
    "id": "sE2H7IIoNPs",
    "title": "Poros island Greece LIVE Cam - poroslive.gr",
    "channel": "POROSLIVE GR",
    "place": "Πόρος",
-   "how": "exact",
-   "lat": 37.52692,
-   "lon": 23.47525
+   "how": "town",
+   "lat": 37.4995,
+   "lon": 23.453
   },
   {
    "id": "kpyEOpLmXUk",
    "title": "Rodos Palladium Beach Live",
    "channel": "Rodos Palladium Leisure & Wellness",
    "place": "Ρόδος",
-   "how": "town",
-   "lat": 36.4341,
-   "lon": 28.2176
+   "how": "exact",
+   "lat": 36.36902,
+   "lon": 28.22037
   },
   {
    "id": "FJikTsEOgvc",
@@ -53,8 +53,8 @@
    "channel": "Hotel Amfilissos",
    "place": "Σάμος",
    "how": "exact",
-   "lat": 37.72462,
-   "lon": 26.81929
+   "lat": 37.69794,
+   "lon": 26.74981
   },
   {
    "id": "0RbAiWUYtBs",
@@ -80,8 +80,8 @@
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
    "how": "exact",
-   "lat": 37.53682,
-   "lon": 25.15798
+   "lat": 37.53781,
+   "lon": 25.16136
   },
   {
    "id": "PAK2GoHG7Hs",
@@ -89,8 +89,8 @@
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
    "how": "exact",
-   "lat": 37.53682,
-   "lon": 25.15798
+   "lat": 37.53973,
+   "lon": 25.15663
   }
  ]
 }
