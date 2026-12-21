@@ -9,6 +9,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DoNotDisturbOn
 import androidx.compose.material.icons.filled.LocalGasStation
 import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.LocalHospital
@@ -49,7 +50,7 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, SNOW, CAMERAS, SETTINGS, GUIDE }
+enum class Tab { PHARMACIES, HOSPITALS, FUEL, MAP, ALERTS, STRIKES, SNOW, CAMERAS, YOUTUBE, SETTINGS, GUIDE }
 
 enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, SNOW, CAMERAS }
 
@@ -106,7 +107,7 @@ fun AppScreen(
     guideOpen: Int = -1,
 ) {
     var sos by remember { mutableStateOf(startSos) }
-    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES, Tab.SNOW, Tab.CAMERAS)
+    val main = tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.MAP, Tab.ALERTS, Tab.STRIKES, Tab.SNOW, Tab.CAMERAS, Tab.YOUTUBE)
     // The health tab remembers which of its two lists was open last.
     var lastHealth by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(Tab.PHARMACIES) }
     if (tab == Tab.PHARMACIES || tab == Tab.HOSPITALS) lastHealth = tab
@@ -160,6 +161,7 @@ fun AppScreen(
                     Triple(Tab.STRIKES, Icons.Default.DoNotDisturbOn, R.string.tab_strikes),
                     Triple(Tab.SNOW, Icons.Default.AcUnit, R.string.tab_snow),
                     Triple(Tab.CAMERAS, Icons.Default.Videocam, R.string.cameras),
+                    Triple(Tab.YOUTUBE, Icons.Default.SmartDisplay, R.string.tab_youtube),
                 ).forEach { (t0, icon, label) ->
                     val health = t0 == Tab.PHARMACIES
                     val t = if (health) lastHealth else t0
@@ -206,6 +208,7 @@ fun AppScreen(
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
                 Tab.SNOW -> SnowList(data, actions)
                 Tab.CAMERAS -> CameraList(data, settings, actions)
+                Tab.YOUTUBE -> YoutubeList(data, actions)
                 Tab.SETTINGS -> SettingsScreen(settings, status, actions)
                 Tab.GUIDE -> GuideScreen(guideOpen)
             }

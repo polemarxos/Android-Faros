@@ -106,7 +106,7 @@ object RoadSources {
             val o = a.getJSONObject(i)
             val id = o.optString("id").takeIf { it.matches(Regex("[A-Za-z0-9_-]{6,20}")) } ?: return@mapNotNull null
             val t = o.optString("title").ifBlank { o.optString("place") }
-            com.polemarxos.faros.data.LiveCam(t, t, o.optDouble("lat"), o.optDouble("lon"), "https://www.youtube.com/watch?v=$id", true, id, o.optString("channel"))
+            com.polemarxos.faros.data.LiveCam(t, t, o.optDouble("lat"), o.optDouble("lon"), "https://www.youtube.com/watch?v=$id", true, id, o.optString("channel"), o.optString("place"))
         }.filter { !it.lat.isNaN() && !it.lon.isNaN() }
     }
 

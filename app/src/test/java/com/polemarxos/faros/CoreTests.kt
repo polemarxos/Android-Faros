@@ -386,8 +386,11 @@ class CoreTests {
         org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "85"))))
         val t = com.polemarxos.faros.ui.Texts
         // redder (less green) as the power grows
-        val g = listOf(1.0, 10.0, 100.0, 1000.0).map { android.graphics.Color.green(t.fireColor(it)) }
-        org.junit.Assert.assertTrue(g.toString(), g[0] > g[1] && g[1] > g[2] && g[2] == g[3])
+        val g = listOf(10.0, 25.0, 50.0, 100.0, 300.0, 1000.0).map { android.graphics.Color.green(t.fireColor(it)) }
+        org.junit.Assert.assertTrue(g.toString(), g[0] > g[1] && g[1] > g[2] && g[2] > g[3] && g[3] > g[4] && g[4] == g[5])
+        org.junit.Assert.assertEquals(t.SMALL_FIRE, t.fireColor(8.0, false))
+        org.junit.Assert.assertEquals(0xFFE53935.toInt(), t.fireColor(50.0, true))
+        org.junit.Assert.assertTrue(t.fireDot(2.0, false) < t.fireDot(10.0, true) && t.fireDot(300.0, true) == 32f)
     }
 
     @Test fun fireLand() {

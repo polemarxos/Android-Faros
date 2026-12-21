@@ -162,13 +162,16 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.Q(q); true }
                 }
             }
-            Layer.FIRES -> com.polemarxos.faros.work.Alerts.shown(data.fires.items, settings.hideSmallFires).forEach { f ->
-                map.overlays += Marker(map).apply {
+            // Each spot takes the colour and size of its whole fire (group of nearby spots).
+            Layer.FIRES -> com.polemarxos.faros.work.Alerts.clusters(com.polemarxos.faros.work.Alerts.shown(data.fires.items, settings.hideSmallFires)).forEach { g ->
+                val strong = com.polemarxos.faros.work.Alerts.strong(g)
+                val power = com.polemarxos.faros.work.Alerts.power(g)
+                g.forEach { f -> map.overlays += Marker(map).apply {
                     position = GeoPoint(f.lat, f.lon)
-                    icon = dot(context, Texts.fireColor(f.frp), (10 + 4 * kotlin.math.log10(f.frp.coerceAtLeast(1.0)) * 3).toFloat().coerceAtMost(30f))
+                    icon = dot(context, Texts.fireColor(power, strong), Texts.fireDot(power, strong))
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
-                }
+                } }
             }
             Layer.SNOW -> data.snow.items.filter { it.depthCm >= 1 || it.next24Cm >= 1 }.forEach { c ->
                 val h = 0.15

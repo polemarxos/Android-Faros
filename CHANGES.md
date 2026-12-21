@@ -1,5 +1,10 @@
 # Changes
 
+## 1.11.0
+- Fires: small spots are one quiet grey (list and map); strong fires go 10 MW orange → 25 → 50 → 100 → 300+ MW deep red; on the map every spot takes the colour and size of its whole fire
+- New YouTube tab (8th tab) with the Greek webcams live on YouTube, nearest first, showing their place and channel; the Cameras tab keeps the mountain streams and Windy
+- Better YouTube checks: really on air, public, not blocked in Greece, not news/music/church/games, not about another country; geotag first, else the town in the title made exact with OpenStreetMap; streams from the last run checked again; cams/youtube_fix.json to hide or place a stream by hand
+
 ## 1.10.0
 - Cameras: webcams from all over Greece that are live on YouTube now, playing right inside Faros with YouTube's own player; the list (cams/youtube.json) is refreshed every 3 hours by GitHub Actions and keeps only streams that are live and allowed to be embedded
 - Windy cameras: "Live" and "Time-lapse" now play inside Faros (Windy's own embeddable player) instead of opening the site; the whole list of Greek Windy cameras is shown, not only the nearest 40

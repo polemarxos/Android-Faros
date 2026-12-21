@@ -367,11 +367,14 @@
     <string name="live_off_air">Not on air</string>
     <string name="live_show_off">Not on air now (%1$d)</string>
     <string name="live_hide_off">Hide the ones not on air</string>
-    <string name="source_live_cams">Live streams: webcams across Greece live on YouTube now (they play inside Faros) and mountain and ski-resort streams from snowreport.gr (they open their page). The lists update by themselves.</string>
+    <string name="source_live_cams">Live streams of mountains and ski resorts, listed by snowreport.gr; they open their page. The list updates by itself every hour. YouTube webcams have their own tab.</string>
     <string name="fire_land_failed">What is burning: could not find out right now</string>
     <string name="fire_small">Small spot · usually field burning or factory heat</string>
     <string name="fire_power">Power: %1$s</string>
     <string name="hide_small_fires">Hide small spots</string>
     <string name="hide_small_fires_sub">Under 10 MW, usually field burning or factory heat</string>
     <string name="live_credit_youtube">Live on YouTube · %1$s</string>
+    <string name="tab_youtube">YouTube</string>
+    <string name="youtube_none">No webcam is live on YouTube right now.</string>
+    <string name="source_youtube">Webcams across Greece that are live on YouTube now and allow playing in apps. They play inside Faros with YouTube\'s player. The list is checked automatically every 3 hours.</string>
 </resources>

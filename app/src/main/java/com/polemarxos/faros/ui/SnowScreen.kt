@@ -114,7 +114,7 @@ fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     val me = data.loc
     var showOff by rememberSaveable { mutableStateOf(false) }
     val live = remember(data.liveCams, me) {
-        data.liveCams.items.sortedWith(compareBy<LiveCam>({ !it.live }, { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }))
+        data.liveCams.items.filter { it.youtube == null }.sortedWith(compareBy<LiveCam>({ !it.live }, { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }))
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
@@ -145,6 +145,26 @@ fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     }
 }
 
+/** YouTube tab: Greek webcams live on YouTube now, nearest first, each playing inside Faros. */
+@Composable
+fun YoutubeList(data: AppData, actions: Actions) {
+    val me = data.loc
+    val list = remember(data.liveCams, me) {
+        data.liveCams.items.filter { it.youtube != null }.sortedBy { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }
+    }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item {
+            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 38.5, me?.lon ?: 24.0, 7.0)) }, Modifier.fillMaxWidth()) {
+                Icon(Icons.Default.Videocam, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cameras_on_map))
+            }
+        }
+        item { FeedStatus(data.liveCams, actions::refresh) }
+        if (data.liveCams.items.isNotEmpty() && list.isEmpty()) item { Text(stringResource(R.string.youtube_none), style = MaterialTheme.typography.bodyMedium) }
+        items(list, key = { "y" + it.url }) { LiveCamCard(it, me, actions) }
+        item { Source(stringResource(R.string.source_youtube)) }
+    }
+}
+
 /** A live stream: name, distance, on air or not; "Live" opens the stream page inside Faros. */
 @Composable
 fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
@@ -165,7 +185,7 @@ fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    listOfNotNull(stringResource(if (c.live) R.string.live_on_air else R.string.live_off_air), c.channel.ifBlank { null }, me?.let { Geo.formatKm(Geo.km(it, c.lat, c.lon)) }).joinToString(" · "),
+                    listOfNotNull(stringResource(if (c.live) R.string.live_on_air else R.string.live_off_air), c.place.ifBlank { null }, c.channel.ifBlank { null }, me?.let { Geo.formatKm(Geo.km(it, c.lat, c.lon)) }).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

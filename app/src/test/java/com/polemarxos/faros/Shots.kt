@@ -119,6 +119,11 @@ object Demo {
             com.polemarxos.faros.data.SnowCell(38.1, 23.7, 4.0, 6.0), com.polemarxos.faros.data.SnowCell(40.3, 21.8, 35.0, 12.0),
             com.polemarxos.faros.data.SnowCell(39.6, 21.2, 60.0, 0.0), com.polemarxos.faros.data.SnowCell(38.5, 22.5, 0.0, 3.0),
         ), time = now),
+        liveCams = Feed(listOf(
+            com.polemarxos.faros.data.LiveCam("Tinos live: Το λιμάνι της Τήνου - port of Tinos", "Tinos live: Το λιμάνι της Τήνου - port of Tinos", 37.537, 25.161, "https://www.youtube.com/watch?v=aaaaaaaaaaa", true, "aaaaaaaaaaa", "Tinos Web Tv", "Τήνος"),
+            com.polemarxos.faros.data.LiveCam("Poros island Greece LIVE Cam - poroslive.gr", "Poros island Greece LIVE Cam - poroslive.gr", 37.50, 23.45, "https://www.youtube.com/watch?v=bbbbbbbbbbb", true, "bbbbbbbbbbb", "POROSLIVE GR", "Πόρος"),
+            com.polemarxos.faros.data.LiveCam("Kalavrita", "Καλάβρυτα", 38.0, 22.1, "https://www.snowreport.gr/x", true),
+        ), time = now),
         webcams = Feed(listOf(
             com.polemarxos.faros.data.Webcam("1", "Πάρνηθα – Τελεφερίκ", "Αχαρνές", 38.17, 23.71, now),
             com.polemarxos.faros.data.Webcam("2", "Καλάβρυτα – Χιονοδρομικό", "Καλάβρυτα", 38.00, 22.20, now),

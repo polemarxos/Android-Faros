@@ -276,7 +276,7 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
     Column(if (bare) Modifier else Modifier.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // Strong fire: flame on a filled circle. Small spot: outlined flame in a ring. Redder = more MW.
-            val c = Color(Texts.fireColor(f.frp))
+            val c = Color(Texts.fireColor(f.frp, strong))
             Box(
                 Modifier.size(44.dp).then(if (strong) Modifier.background(c, CircleShape) else Modifier.border(3.dp, c, CircleShape)),
                 contentAlignment = Alignment.Center,

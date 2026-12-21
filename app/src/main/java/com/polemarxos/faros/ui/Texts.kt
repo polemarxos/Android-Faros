@@ -102,13 +102,27 @@ object Texts {
     /** Fire power as text: "2,5 MW", "140 MW". */
     fun mw(v: Double): String = if (v < 10) "%.1f MW".format(java.util.Locale.getDefault(), v) else "%.0f MW".format(java.util.Locale.getDefault(), v)
 
-    /** Fire colour by power: ~1 MW amber → 10 MW orange → 100 MW+ deep red (log scale). */
+    /** Small spots: one quiet grey, whatever their MW (chosen by the user). */
+    const val SMALL_FIRE = 0xFF8A8A80.toInt()
+    private val FIRE_MW = doubleArrayOf(10.0, 25.0, 50.0, 100.0, 300.0)
+    private val FIRE_COL = intArrayOf(0xFFFB8C00.toInt(), 0xFFF4511E.toInt(), 0xFFE53935.toInt(), 0xFFC62828.toInt(), 0xFF8E0000.toInt())
+
+    /** Colour of a strong fire by power: 10 MW orange → 25 → 50 → 100 → 300+ MW deep red, blended on a log scale. */
     fun fireColor(mw: Double): Int {
-        val t = (kotlin.math.log10(mw.coerceAtLeast(1.0)) / 2.0).coerceIn(0.0, 1.0)
-        val stops = intArrayOf(0xFFFFB300.toInt(), 0xFFF4511E.toInt(), 0xFFB71C1C.toInt())
-        val x = t * 2; val i = x.toInt().coerceAtMost(1); val f = (x - i).toFloat()
-        return androidx.core.graphics.ColorUtils.blendARGB(stops[i], stops[i + 1], f)
+        if (mw <= FIRE_MW[0]) return FIRE_COL[0]
+        for (i in 0 until FIRE_MW.size - 1) if (mw <= FIRE_MW[i + 1]) {
+            val f = (kotlin.math.ln(mw / FIRE_MW[i]) / kotlin.math.ln(FIRE_MW[i + 1] / FIRE_MW[i])).toFloat()
+            return androidx.core.graphics.ColorUtils.blendARGB(FIRE_COL[i], FIRE_COL[i + 1], f)
+        }
+        return FIRE_COL.last()
     }
+
+    /** Icon colour for a fire group: grey when small, otherwise by its power. */
+    fun fireColor(mw: Double, strong: Boolean): Int = if (strong) fireColor(mw) else SMALL_FIRE
+
+    /** Map dot size: small spots 12, strong ones 16 (10 MW) up to 32 (300 MW+). */
+    fun fireDot(mw: Double, strong: Boolean): Float = if (!strong) 12f
+        else (16 + 16 * (kotlin.math.log10(mw.coerceAtLeast(10.0) / 10.0) / kotlin.math.log10(30.0))).toFloat().coerceIn(16f, 32f)
 
     fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }
 

@@ -3,20 +3,29 @@
 
 Runs in GitHub Actions every 3 hours with the repo secret YOUTUBE_API_KEY (YouTube Data API v3).
 Only streams YouTube marks as embeddable are kept, so the app may play them inside Faros with
-YouTube's own player. Each stream is placed on the map from its geotag, or from a Greek town
-named in its title. Streams that cannot be placed in Greece are left out.
+YouTube's own player. Checks per stream: public, embeddable, really on air now (started, not
+ended), not blocked in Greece, a webcam (not news/music/church/games), not about another country.
+Position: the video's own geotag if it is in Greece; otherwise the Greek town named in the title,
+made exact with OpenStreetMap (Nominatim) from the rest of the title ("Old Port", "Palm Beach
+Vasilikos") when that lands within 25 km of the town. Places found once are kept in
+cams/youtube_places.json, so each stream is looked up only once. Streams found in an earlier run
+are checked again even when today's searches miss them. cams/youtube_fix.json lets a stream (by
+video or channel id) be hidden or put at a fixed place by hand.
 Standard library only. Without a key it does nothing.
 """
 import json, os, re, sys, unicodedata, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'cams', 'youtube.json')
+PLACES = os.path.join(ROOT, 'cams', 'youtube_places.json')
+FIX = os.path.join(ROOT, 'cams', 'youtube_fix.json')
 TOWNS = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'towns.json')
 API = 'https://www.googleapis.com/youtube/v3/'
 # 8 searches x 100 quota units, every 3 hours = 6400 of the free 10000 a day.
 QUERIES = ['live cam Greece', 'webcam live Greece', 'ζωντανή κάμερα', 'live camera Ελλάδα',
            'Crete live webcam', 'Santorini Mykonos live cam', 'Athens Thessaloniki live cam', 'Greek island port live cam']
 CAMWORDS = re.compile(r'(?i)cam|κάμερα|καμερα|view|θέα|θεα|live\s*stream|ζωντανά|ζωντανα|harbou?r|port|beach|λιμάνι|παραλία')
+FOREIGN = re.compile(r'(?i)\b(italy|italia|venice|venezia|rome|roma|germany|deutschland|spain|españa|espana|france|paris|portugal|turkey|türkiye|turkiye|istanbul|izmir|bodrum|cyprus|κύπρος|kibris|croatia|hrvatska|montenegro|albania|shqip|bulgaria|българия|serbia|romania|malta|usa|florida|new york|brazil|brasil|janeiro|copacabana|japan|tokyo|thailand|bali|dubai|egypt|israel|lebanon|uk|london|ireland|netherlands|austria|switzerland|schweiz|norway|sweden|finland|iceland|canada|mexico|australia)\b')
 NOTCAM = re.compile(r'(?i)news|ειδήσεις|ειδησεις|δελτίο|radio|ραδιόφωνο|music|μουσική|church|εκκλησ|λειτουργ|θεία|gaming|game|ποδόσφαιρ|football|parliament|βουλή')
 
 
@@ -90,11 +99,49 @@ def place(text, places):
     return best
 
 
+def load(path, default):
+    try: return json.load(open(path, encoding='utf-8'))
+    except Exception: return default
+
+
+CLEAN = re.compile(r'(?i)🔴|\b(live|webcam|web cam|cam|camera|stream(ing)?|4k|hd|uhd|24/7|24h|real[- ]time|now|greece|greek|ελλάδα|ελλαδα|ζωντανή|ζωντανη|ζωντανά|ζωντανα|κάμερα|καμερα|μετάδοση|μεταδοση|view|θέα|island|νησί)\b|[|•·~]+')
+
+
+def nominatim(q):
+    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode({'q': q, 'format': 'jsonv2', 'countrycodes': 'gr', 'limit': 1})
+    req = urllib.request.Request(url, headers={'User-Agent': 'Faros-cams/1.0 (github.com/polemarxos/Android-Faros)'})
+    import time; time.sleep(1.2)  # Nominatim usage policy: at most 1 request a second
+    with urllib.request.urlopen(req, timeout=30) as r:
+        j = json.load(r)
+    return (float(j[0]['lat']), float(j[0]['lon']), j[0].get('name') or '') if j else None
+
+
+def km(a, b, c, d):
+    import math
+    x = math.radians(d - b) * math.cos(math.radians((a + c) / 2)); y = math.radians(c - a)
+    return 6371 * math.hypot(x, y)
+
+
+def exact(title, town, budget):
+    """Try the parts of the title next to the town's name; keep a hit within 25 km of the town."""
+    if budget[0] <= 0: return None
+    parts = [p.strip() for p in re.split(r'[|\-–—:,()\[\]]', CLEAN.sub(' ', title)) if len(p.strip()) >= 4]
+    for p in parts[:3]:
+        budget[0] -= 1
+        try: hit = nominatim('%s, %s' % (re.sub(r'\s+', ' ', p), town[0]))
+        except Exception as e: print('nominatim:', e); return None
+        if hit and km(hit[0], hit[1], town[1], town[2]) <= 25 and km(hit[0], hit[1], town[1], town[2]) > 0.3:
+            return hit
+        if budget[0] <= 0: break
+    return None
+
+
 def main():
     key = os.environ.get('YOUTUBE_API_KEY', '').strip()
     if not key:
         print('no YOUTUBE_API_KEY: skip'); return
-    ids = []
+    old = load(OUT, {})
+    ids = [c['id'] for c in old.get('cams', [])]          # streams from the last run are checked again
     for q in QUERIES:
         try:
             r = get('search', part='id', type='video', eventType='live', videoEmbeddable='true', regionCode='GR', maxResults=50, q=q, key=key)
@@ -103,35 +150,57 @@ def main():
         for it in r.get('items', []):
             v = it.get('id', {}).get('videoId')
             if v and v not in ids: ids.append(v)
-    print('found', len(ids), 'live videos')
-    places = towns()
-    cams = []
+    print('checking', len(ids), 'live videos')
+    places, known, fix = towns(), load(PLACES, {}), load(FIX, {})
+    budget = [40]
+    cams, why = [], {}
+    def skip(reason): why[reason] = why.get(reason, 0) + 1
     for i in range(0, len(ids), 50):
-        r = get('videos', part='snippet,status,liveStreamingDetails,recordingDetails', id=','.join(ids[i:i + 50]), key=key)
+        r = get('videos', part='snippet,status,liveStreamingDetails,recordingDetails,contentDetails', id=','.join(ids[i:i + 50]), key=key)
         for v in r.get('items', []):
-            sn, st = v.get('snippet', {}), v.get('status', {})
-            if sn.get('liveBroadcastContent') != 'live' or not st.get('embeddable'): continue
-            title = sn.get('title', '')
-            if not CAMWORDS.search(title) or NOTCAM.search(title + ' ' + sn.get('channelTitle', '')): continue
-            loc = (v.get('recordingDetails') or {}).get('location') or {}
-            lat, lon, name = loc.get('latitude'), loc.get('longitude'), None
-            p = place(title, places) or place(sn.get('description', '')[:300], places)
-            if lat is None or lon is None or not in_greece(lat, lon):
-                if not p: continue
-                name, lat, lon = p[0], p[1], p[2]
-            elif p: name = p[0]
-            if not in_greece(lat, lon): continue
-            cams.append({'id': v['id'], 'title': title.strip(), 'channel': sn.get('channelTitle', ''), 'place': name or '',
+            sn, st, ls = v.get('snippet', {}), v.get('status', {}), v.get('liveStreamingDetails', {})
+            title, chan, cid = sn.get('title', '').strip(), sn.get('channelTitle', ''), sn.get('channelId', '')
+            fx = fix.get(v['id']) or fix.get(cid) or {}
+            if fx.get('hide'): skip('hidden by hand'); continue
+            if sn.get('liveBroadcastContent') != 'live' or not ls.get('actualStartTime') or ls.get('actualEndTime'): skip('not on air'); continue
+            if not st.get('embeddable') or st.get('privacyStatus') != 'public': skip('not embeddable/public'); continue
+            rr = (v.get('contentDetails') or {}).get('regionRestriction') or {}
+            if 'GR' in rr.get('blocked', []) or ('allowed' in rr and 'GR' not in rr['allowed']): skip('blocked in Greece'); continue
+            if not fx and (not CAMWORDS.search(title) or NOTCAM.search(title + ' ' + chan)): skip('not a webcam'); continue
+            geo = (v.get('recordingDetails') or {}).get('location') or {}
+            glat, glon = geo.get('latitude'), geo.get('longitude')
+            if 'lat' in fx:
+                lat, lon, name, how = fx['lat'], fx['lon'], fx.get('place', ''), 'by hand'
+            elif glat is not None and glon is not None and not in_greece(glat, glon):
+                skip('geotag outside Greece'); continue
+            elif FOREIGN.search(title + ' ' + chan) and glat is None:
+                skip('another country'); continue
+            else:
+                town = place(title, places) or place(chan, places) or place(sn.get('description', '')[:300], places)
+                if glat is not None:
+                    lat, lon, name, how = glat, glon, town[0] if town else '', 'geotag'
+                elif not town:
+                    skip('no Greek place'); continue
+                elif v['id'] in known:
+                    k = known[v['id']]; lat, lon, name, how = k['lat'], k['lon'], k['place'], k['how']
+                else:
+                    hit = exact(title, town, budget)
+                    lat, lon, how = (hit[0], hit[1], 'exact') if hit else (town[1], town[2], 'town')
+                    name = town[0]
+                    if hit or budget[0] > 0: known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how}
+            if not in_greece(lat, lon): skip('outside Greece'); continue
+            cams.append({'id': v['id'], 'title': title, 'channel': chan, 'place': name or '', 'how': how,
                          'lat': round(lat, 5), 'lon': round(lon, 5)})
+    print('kept', len(cams), '| left out:', why)
     cams.sort(key=lambda c: (c['place'], c['title']))
-    old = {}
-    if os.path.exists(OUT):
-        try: old = json.load(open(OUT, encoding='utf-8'))
-        except Exception: pass
-    if [c['id'] for c in old.get('cams', [])] == [c['id'] for c in cams]:
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(PLACES, 'w', encoding='utf-8') as f: json.dump(known, f, ensure_ascii=False, indent=1, sort_keys=True)
+    if not os.path.exists(FIX):
+        with open(FIX, 'w', encoding='utf-8') as f:
+            json.dump({}, f)
+    if [(c['id'], c['lat'], c['lon']) for c in old.get('cams', [])] == [(c['id'], c['lat'], c['lon']) for c in cams]:
         print('no change (%d streams)' % len(cams)); return
     import datetime
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w', encoding='utf-8') as f:
         json.dump({'source': 'YouTube (embeddable live streams)', 'updated': datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),
                    'cams': cams}, f, ensure_ascii=False, indent=1)
