@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find Greek webcams that are live on YouTube right now and write cams/youtube.json.
 
-Runs in GitHub Actions every 2 hours with the repo secret YOUTUBE_API_KEY (YouTube Data API v3).
+Runs in GitHub Actions every 3 hours with the repo secret YOUTUBE_API_KEY (YouTube Data API v3).
 Only streams YouTube marks as embeddable are kept, so the app may play them inside Faros with
 YouTube's own player. Each stream is placed on the map from its geotag, or from a Greek town
 named in its title. Streams that cannot be placed in Greece are left out.
@@ -13,7 +13,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'cams', 'youtube.json')
 TOWNS = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'towns.json')
 API = 'https://www.googleapis.com/youtube/v3/'
-QUERIES = ['live cam Greece', 'webcam live Greece', 'ζωντανή κάμερα', 'live camera Ελλάδα']
+# 8 searches x 100 quota units, every 3 hours = 6400 of the free 10000 a day.
+QUERIES = ['live cam Greece', 'webcam live Greece', 'ζωντανή κάμερα', 'live camera Ελλάδα',
+           'Crete live webcam', 'Santorini Mykonos live cam', 'Athens Thessaloniki live cam', 'Greek island port live cam']
 CAMWORDS = re.compile(r'(?i)cam|κάμερα|καμερα|view|θέα|θεα|live\s*stream|ζωντανά|ζωντανα|harbou?r|port|beach|λιμάνι|παραλία')
 NOTCAM = re.compile(r'(?i)news|ειδήσεις|ειδησεις|δελτίο|radio|ραδιόφωνο|music|μουσική|church|εκκλησ|λειτουργ|θεία|gaming|game|ποδόσφαιρ|football|parliament|βουλή')
 

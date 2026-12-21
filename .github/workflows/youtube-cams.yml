@@ -1,11 +1,11 @@
 name: YouTube cameras
 
-# Every 2 hours: find Greek webcams that are live on YouTube and may be embedded, and refresh
+# Every 3 hours: find Greek webcams that are live on YouTube and may be embedded, and refresh
 # cams/youtube.json, which Faros plays inside the app with YouTube's own player.
 # Needs the repo secret YOUTUBE_API_KEY (YouTube Data API v3); without it the job does nothing.
 on:
   schedule:
-    - cron: "41 */2 * * *"
+    - cron: "41 */3 * * *"
   workflow_dispatch:
 
 permissions:
