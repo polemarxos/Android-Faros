@@ -3,48 +3,56 @@
   "how": "exact",
   "lat": 37.53781,
   "lon": 25.16136,
-  "place": "Τήνος"
+  "place": "Τήνος",
+  "v": 3
  },
  "CcnlJI_UXyM": {
   "how": "exact",
   "lat": 39.74924,
   "lon": 19.65427,
-  "place": "Κέρκυρα"
+  "place": "Κέρκυρα",
+  "v": 3
  },
  "FJikTsEOgvc": {
   "how": "exact",
   "lat": 37.69794,
   "lon": 26.74981,
-  "place": "Σάμος"
+  "place": "Σάμος",
+  "v": 3
  },
  "NCl9a0abd0g": {
   "how": "exact",
   "lat": 35.33914,
   "lon": 25.133,
-  "place": "Ηράκλειο"
+  "place": "Ηράκλειο",
+  "v": 3
  },
  "PAK2GoHG7Hs": {
   "how": "exact",
   "lat": 37.53973,
   "lon": 25.15663,
-  "place": "Τήνος"
+  "place": "Τήνος",
+  "v": 3
  },
  "kpyEOpLmXUk": {
   "how": "exact",
   "lat": 36.36902,
   "lon": 28.22037,
-  "place": "Ρόδος"
+  "place": "Ρόδος",
+  "v": 3
  },
  "sE2H7IIoNPs": {
   "how": "town",
   "lat": 37.4995,
   "lon": 23.453,
-  "place": "Πόρος"
+  "place": "Πόρος",
+  "v": 3
  },
  "ytpDTy7d9Ck": {
   "how": "exact",
   "lat": 37.81639,
   "lon": 20.87198,
-  "place": "Ζάκυνθος"
+  "place": "Ζάκυνθος",
+  "v": 3
  }
 }
