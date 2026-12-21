@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T06:48:01+00:00",
+ "updated": "2026-12-21T06:59:35+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -8,8 +8,8 @@
    "channel": "Palm Beach Channel",
    "place": "Ζάκυνθος",
    "how": "exact",
-   "lat": 37.81639,
-   "lon": 20.87198
+   "lat": 37.71522,
+   "lon": 20.98267
   },
   {
    "id": "NCl9a0abd0g",
@@ -43,9 +43,9 @@
    "title": "Rodos Palladium Beach Live",
    "channel": "Rodos Palladium Leisure & Wellness",
    "place": "Ρόδος",
-   "how": "exact",
-   "lat": 36.36902,
-   "lon": 28.22037
+   "how": "town",
+   "lat": 36.4341,
+   "lon": 28.2176
   },
   {
    "id": "FJikTsEOgvc",
@@ -53,8 +53,8 @@
    "channel": "Hotel Amfilissos",
    "place": "Σάμος",
    "how": "exact",
-   "lat": 37.69794,
-   "lon": 26.74981
+   "lat": 37.69913,
+   "lon": 26.74427
   },
   {
    "id": "0RbAiWUYtBs",
@@ -80,17 +80,17 @@
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
    "how": "exact",
-   "lat": 37.53781,
-   "lon": 25.16136
+   "lat": 37.53701,
+   "lon": 25.16159
   },
   {
    "id": "PAK2GoHG7Hs",
    "title": "Tinos live: Το λιμάνι της Τήνου - port of Tinos",
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
-   "how": "exact",
-   "lat": 37.53973,
-   "lon": 25.15663
+   "how": "town",
+   "lat": 37.5378,
+   "lon": 25.1612
   }
  ]
 }

@@ -1,58 +1,58 @@
 {
  "3WBEQrk20Ro": {
   "how": "exact",
-  "lat": 37.53781,
-  "lon": 25.16136,
+  "lat": 37.53701,
+  "lon": 25.16159,
   "place": "Τήνος",
-  "v": 3
+  "v": 4
  },
  "CcnlJI_UXyM": {
   "how": "exact",
   "lat": 39.74924,
   "lon": 19.65427,
   "place": "Κέρκυρα",
-  "v": 3
+  "v": 4
  },
  "FJikTsEOgvc": {
   "how": "exact",
-  "lat": 37.69794,
-  "lon": 26.74981,
+  "lat": 37.69913,
+  "lon": 26.74427,
   "place": "Σάμος",
-  "v": 3
+  "v": 4
  },
  "NCl9a0abd0g": {
   "how": "exact",
   "lat": 35.33914,
   "lon": 25.133,
   "place": "Ηράκλειο",
-  "v": 3
+  "v": 4
  },
  "PAK2GoHG7Hs": {
-  "how": "exact",
-  "lat": 37.53973,
-  "lon": 25.15663,
+  "how": "town",
+  "lat": 37.5378,
+  "lon": 25.1612,
   "place": "Τήνος",
-  "v": 3
+  "v": 4
  },
  "kpyEOpLmXUk": {
-  "how": "exact",
-  "lat": 36.36902,
-  "lon": 28.22037,
+  "how": "town",
+  "lat": 36.4341,
+  "lon": 28.2176,
   "place": "Ρόδος",
-  "v": 3
+  "v": 4
  },
  "sE2H7IIoNPs": {
   "how": "town",
   "lat": 37.4995,
   "lon": 23.453,
   "place": "Πόρος",
-  "v": 3
+  "v": 4
  },
  "ytpDTy7d9Ck": {
   "how": "exact",
-  "lat": 37.81639,
-  "lon": 20.87198,
+  "lat": 37.71522,
+  "lon": 20.98267,
   "place": "Ζάκυνθος",
-  "v": 3
+  "v": 4
  }
 }
