@@ -38,6 +38,11 @@ class StoreScreenshots {
             shot.show("el", false, 1f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, alertsTab = sub) }
             shot.save("${i + 1}")
         }
+        // 8 Home, 9 Beaches
+        listOf(Tab.HOME, Tab.BEACHES).forEachIndexed { i, tab ->
+            shot.show("el", false, 1f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches) }
+            shot.save("${i + 8}")
+        }
         val icon = ContextCompat.getDrawable(ctx, R.mipmap.ic_launcher)!!
         val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
         icon.setBounds(0, 0, 512, 512)

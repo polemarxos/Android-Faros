@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -74,6 +75,7 @@ private sealed interface Picked {
     data class S(val cell: com.polemarxos.faros.data.SnowCell) : Picked
     data class C(val cam: com.polemarxos.faros.data.Webcam) : Picked
     data class L(val cam: com.polemarxos.faros.data.LiveCam) : Picked
+    data class B(val beach: com.polemarxos.faros.beach.Beach) : Picked
 }
 
 private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = null): BitmapDrawable {
@@ -109,7 +111,7 @@ private fun fireDot(context: Context, color: Int, sizeDp: Float): BitmapDrawable
 }
 
 @Composable
-fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?) {
+fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?, beaches: com.polemarxos.faros.beach.BeachData = com.polemarxos.faros.beach.BeachData()) {
     val context = LocalContext.current
     var layer by rememberSaveable { mutableStateOf(focus?.layer ?: Layer.PHARMACIES) }
     var picked by remember { mutableStateOf<Picked?>(null) }
@@ -142,7 +144,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
 
     val primary = MaterialTheme.colorScheme.primary.toArgb()
     // Rebuild the markers whenever the data or the layer changes.
-    LaunchedEffect(layer, data, settings.showPrivate, settings.hideSmallFires, now) {
+    LaunchedEffect(layer, data, settings.showPrivate, settings.hideSmallFires, now, beaches) {
         map.overlays.clear()
         when (layer) {
             Layer.PHARMACIES -> data.pharmacies.items.filter { it.lat != null }.forEach { p ->
@@ -201,6 +203,16 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     icon = dot(context, Texts.snowColor(c) or 0xFF000000.toInt(), 26f, if (c.depthCm >= 1) "$cm" else "+$cm")
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.S(c); true }
+                }
+            }
+            // Beaches: a dot in the Beaufort colour with the Bf number now (as in Aigialos).
+            Layer.BEACHES -> beaches.beaches.forEach { b ->
+                val h = beaches.forecast(b)?.at(now)
+                map.overlays += Marker(map).apply {
+                    position = GeoPoint(b.lat, b.lon)
+                    icon = dot(context, h?.let { com.polemarxos.faros.beach.BeachTexts.bfColor(it.bf).toArgb() } ?: android.graphics.Color.rgb(120, 130, 145), 24f, h?.bf?.toString() ?: "?")
+                    setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                    setOnMarkerClickListener { _, _ -> picked = Picked.B(b); true }
                 }
             }
             Layer.CAMERAS -> data.webcams.items.forEach { w ->
@@ -263,7 +275,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
             listOf(
                 Layer.PHARMACIES to R.string.tab_pharmacies, Layer.HOSPITALS to R.string.tab_hospitals,
                 Layer.QUAKES to R.string.quakes, Layer.FIRES to R.string.fires, Layer.WEATHER to R.string.weather,
-                Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras,
+                Layer.SNOW to R.string.snow_map, Layer.CAMERAS to R.string.cameras, Layer.BEACHES to R.string.tab_beaches,
             ).forEach { (l, label) ->
                 FilterChip(
                     layer == l, { layer = l; picked = null },
@@ -300,6 +312,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.S -> SnowCard(pk.cell, data.loc)
                             is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
                             is Picked.L -> LiveCamCard(pk.cam, data.loc, actions)
+                            is Picked.B -> BeachMapCard(pk.beach, beaches.copy(loc = data.loc), now, actions)
                             is Picked.W -> Column(Modifier.padding(14.dp)) {
                                 Text(if (Texts.isGreek(context)) pk.region.el else pk.region.en, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 pk.list.forEach { WarningCard(it, now, compact = true) }
@@ -319,6 +332,27 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     Spacer(Modifier.size(8.dp))
                     TextButton(onClick = { actions.openUrl(com.polemarxos.faros.net.Sources.FIRE_RISK_PAGE) }) { Text(stringResource(R.string.fire_risk_map)) }
                 }
+            }
+        }
+    }
+}
+
+/** A beach on the map: name, Bf now, wind and waves, and buttons for its page and the way there. */
+@Composable
+private fun BeachMapCard(b: com.polemarxos.faros.beach.Beach, beaches: com.polemarxos.faros.beach.BeachData, now: Long, actions: Actions) {
+    val greek = Texts.isGreek(LocalContext.current)
+    val h = beaches.forecast(b)?.at(now)
+    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        com.polemarxos.faros.beach.BfBadge(h?.bf, 48.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(b.name(greek), style = MaterialTheme.typography.titleSmall, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            Text(listOfNotNull(b.area(greek), beaches.km(b)?.let { com.polemarxos.faros.data.Geo.formatKm(it) }).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (h != null) Text(com.polemarxos.faros.beach.windLine(h), style = MaterialTheme.typography.labelMedium)
+            Row {
+                androidx.compose.material3.TextButton(onClick = { actions.open(b) }) { Text(stringResource(R.string.bch_details)) }
+                androidx.compose.material3.TextButton(onClick = { actions.navigate(b) }) { Text(stringResource(R.string.bch_navigate)) }
             }
         }
     }

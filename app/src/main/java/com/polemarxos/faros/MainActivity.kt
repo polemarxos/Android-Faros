@@ -52,7 +52,8 @@ import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity(), Actions {
 
-    private var tab by mutableStateOf(Tab.PHARMACIES)
+    private var tab by mutableStateOf(Tab.HOME)
+    private var beachOpen by mutableStateOf<String?>(null)
     private var focus by mutableStateOf<MapFocus?>(null)
     private var status by mutableStateOf(Status())
     private var now by mutableLongStateOf(System.currentTimeMillis())
@@ -90,15 +91,21 @@ class MainActivity : AppCompatActivity(), Actions {
         setContent {
             val settings by Prefs.settings.collectAsState()
             val data by Repo.data.collectAsState()
+            val beaches by com.polemarxos.faros.beach.BeachRepo.data.collectAsState()
+            val beachSettings by com.polemarxos.faros.beach.BeachPrefs.settings.collectAsState()
             LaunchedEffect(Unit) {
                 while (true) { delay(30_000); now = System.currentTimeMillis() }
             }
             FarosTheme(settings.theme, settings.dynamicColor) {
-                AppScreen(tab, { tab = it }, data, settings, status, this, now, focus, snackbar)
+                AppScreen(
+                    tab, { if (it != Tab.BEACHES) beachOpen = null; tab = it }, data, settings, status, this, now, focus, snackbar,
+                    beaches = beaches, beachSettings = beachSettings, beachOpen = beachOpen,
+                )
             }
         }
         CheckWorker.schedule(this)
         Repo.showSaved()
+        com.polemarxos.faros.beach.BeachRepo.load(this)
         // Follow the right Firebase topics whenever the alert settings change.
         lifecycleScope.launch { Prefs.settings.collect { Push.sync(this@MainActivity) } }
         refreshStatus()
@@ -185,6 +192,8 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshWebcams(Prefs.current().windyKey) },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }
+            // Beaches: the list once a day, wind and sea when older than 30 minutes.
+            launch { com.polemarxos.faros.beach.BeachRepo.syncBeaches(); com.polemarxos.faros.beach.BeachRepo.refreshWeather() }
             // Start the lists with the last known place right away; look again if the fresh fix is far from it.
             val quick = Repo.data.value.loc ?: Prefs.current().last
             val lists = if (quick != null && Repo.hasLocation(this@MainActivity)) listOf(
@@ -231,6 +240,16 @@ class MainActivity : AppCompatActivity(), Actions {
         val nav = Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=$q")).setPackage("com.google.android.apps.maps")
         if (!openSafely(nav)) openSafely(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/maps/dir/?api=1&destination=$q")))
     }
+
+    // ---- beaches
+    override fun open(b: com.polemarxos.faros.beach.Beach?) {
+        beachOpen = b?.id
+        if (b != null) tab = Tab.BEACHES
+    }
+
+    override fun navigate(b: com.polemarxos.faros.beach.Beach) = navigate(b.lat, b.lon, b.el)
+
+    override fun showOnMap(b: com.polemarxos.faros.beach.Beach) = showOnMap(MapFocus(Layer.BEACHES, b.lat, b.lon, 13.0))
 
     override fun showOnMap(focus: MapFocus) {
         this.focus = focus

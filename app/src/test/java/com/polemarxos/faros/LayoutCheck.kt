@@ -43,6 +43,12 @@ class LayoutCheck {
         Prefs.setForTest(Demo.settings)
         for (lang in listOf("el", "en")) for (dark in listOf(false, true)) {
             val tag = "$lang-${if (dark) "dark" else "light"}"
+            for (tab in listOf(Tab.HOME, Tab.MORE, Tab.BEACHES)) {
+                shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches) }
+                shot.save("$lang-${if (dark) "dark" else "light"}-${tab.name.lowercase()}")
+            }
+            shot.show(lang, dark, 1.3f) { AppScreen(Tab.BEACHES, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches, beachOpen = Demo.beachList.first().id) }
+            shot.save("$lang-${if (dark) "dark" else "light"}-beach")
             for (tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.STRIKES, Tab.SETTINGS)) {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${tab.name.lowercase()}")

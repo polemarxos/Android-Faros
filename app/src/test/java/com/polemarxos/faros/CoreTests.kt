@@ -362,6 +362,22 @@ class CoreTests {
         assertEquals(Hospital::class, Hospital("a", "", "", 0.0, 0.0)::class)
     }
 
+    @Test fun beaches() {
+        val b = com.polemarxos.faros.beach.BeachRepo
+        val l = b.parseList(java.io.File("src/main/assets/beaches.json").readText())
+        org.junit.Assert.assertTrue("bundled beach list must be valid", b.valid(l))
+        val me = com.polemarxos.faros.data.LatLon(37.9, 23.7)
+        val calm = l.beaches.minBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }
+        val windy = l.beaches.sortedBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }[1]
+        fun f(w: Double) = com.polemarxos.faros.beach.Forecast(listOf(com.polemarxos.faros.beach.BeachHour(0, w, w, 0, 25.0, 0, 0.1, 22.0)))
+        val d = com.polemarxos.faros.beach.BeachData(listOf(windy, calm), mapOf(
+            com.polemarxos.faros.beach.BeachWeather.cellKey(calm.lat, calm.lon) to f(5.0),
+            com.polemarxos.faros.beach.BeachWeather.cellKey(windy.lat, windy.lon) to f(40.0),
+        ), loc = me)
+        if (com.polemarxos.faros.beach.BeachWeather.cellKey(calm.lat, calm.lon) != com.polemarxos.faros.beach.BeachWeather.cellKey(windy.lat, windy.lon))
+            org.junit.Assert.assertEquals(calm.id, d.bestNow(0)?.beach?.id)
+    }
+
     @Test fun youtubeCams() {
         val l = com.polemarxos.faros.net.RoadSources.parseYoutubeCams(
             """{"cams":[{"id":"abcDEF12345","title":"Nafplio harbour live","channel":"Cam GR","place":"Ναύπλιο","lat":37.5673,"lon":22.8015},

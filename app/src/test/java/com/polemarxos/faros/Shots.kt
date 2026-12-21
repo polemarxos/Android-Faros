@@ -46,6 +46,32 @@ object Demo {
     val now: Long = LocalDateTime.of(2026, 12, 16, 22, 40).atZone(ATHENS).toInstant().toEpochMilli()
     private val day = LocalDate.of(2026, 12, 16)
     private const val H = 3600_000L
+
+    // ---- beaches (made-up winds: calm Ionian, windy Cyclades)
+    private fun beachForecast(key: String, lat: Double, lon: Double): com.polemarxos.faros.beach.Forecast {
+        val start = now - (now % H) - 2 * H
+        val jitter = (kotlin.math.abs(key.hashCode()) % 9 - 4).toDouble()
+        val base = (when {
+            lon < 21.6 -> 7.0
+            lat > 40.0 -> 11.0
+            lon in 24.2..26.8 && lat in 36.2..38.2 -> 34.0
+            lat < 35.6 -> 14.0
+            lon > 26.8 -> 24.0
+            lat in 37.6..38.2 && lon in 23.4..24.1 -> 9.0
+            else -> 16.0
+        } + jitter).coerceAtLeast(2.0)
+        return com.polemarxos.faros.beach.Forecast((0 until 50).map { i ->
+            val t = start + i * H
+            val wind = (base * (0.8 + 0.3 * kotlin.math.sin(i / 24.0 * 2 * Math.PI))).coerceAtLeast(1.0)
+            com.polemarxos.faros.beach.BeachHour(t, wind, wind * 1.45, if (lon > 24) 15 else 320, 15.0, if (i % 17 == 9) 61 else 1, (wind / 60.0).coerceAtMost(1.6), 17.0)
+        })
+    }
+    val beachList = com.polemarxos.faros.beach.BeachRepo.parseBeaches(java.io.File("src/main/assets/beaches.json").readText())
+    val beaches = com.polemarxos.faros.beach.BeachData(
+        beachList,
+        com.polemarxos.faros.beach.BeachWeather.points(beachList).associate { it.key to beachForecast(it.key, it.lat, it.lon) },
+        now - 10 * 60_000L, listUpdated = "2026-12-20",
+    )
     private fun r(a: String) = TimeRange.parse(a)!!
 
     val me = LatLon(37.9755, 23.7348)

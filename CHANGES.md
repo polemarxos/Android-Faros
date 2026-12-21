@@ -1,5 +1,11 @@
 # Changes
 
+## 1.14.0
+- New Home page: eight tiles, always shown, two in a row: nearest open pharmacy, hospital on duty, weather warnings, strong fires near you, earthquakes, strikes, best beach now and snow near you; tiles with a warning take its colour. Tap a tile to open its page
+- New bottom bar: Home, Health, Dangers, Map, Cameras, More. "More" lists Beaches, Fuel, Snow, Strikes and the preparedness guide, each with what is inside
+- Beaches (from the Aigialos app): 616 Blue Flag beaches with wind, gusts, waves and sea temperature now and over the next hours, a suggestion of where to go (now, in 3 hours, tomorrow) within the distance you choose, a searchable list and a page for each beach; also a Beaches layer on the map with the Beaufort of each beach. The beach list updates by itself once a day
+- Back goes from a page of "More" to "More", and from the other tabs to Home
+
 ## 1.13.0
 - Fires: one icon for every fire (white flame on a filled circle). Small spots: very light yellow at 2 MW → light amber at 9 MW; strong fires: orange at 10 MW → red → deep red at 300+ MW
 - Map: every fire dot has a white flame inside; small spots 22 dp so they are easy to see, strong ones 24 → 36 dp by MW
