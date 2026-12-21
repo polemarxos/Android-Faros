@@ -1,15 +1,13 @@
 name: Pharmacy areas
 
-# Once a week: rebuild the list of vrisko.gr pharmacy areas; each area's point is where its own
-# pharmacies are. The app downloads data/pharmacy_areas.json weekly, so phones get it without a new version.
+# Rebuilds the list of vrisko.gr pharmacy areas; each area's point is where its own pharmacies are.
+# Manual only: vrisko.gr answers 403 to GitHub's servers (checked 21/12/2026), so the list is rebuilt
+# with tools/pharmacy_areas.py from elsewhere and pushed; the app downloads data/pharmacy_areas.json weekly.
 on:
-  schedule:
-    - cron: "29 4 * * 2"
   workflow_dispatch:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   update:
@@ -30,9 +28,3 @@ jobs:
           git config user.email polemarxos@users.noreply.github.com
           git add data/pharmacy_areas.json app/src/main/assets/pharmacy_areas.json tools/pharmacy_areas_cache.json tools/pharmacy_coords_cache.json
           git diff --cached --quiet || { git commit -m "Pharmacy areas: update from vrisko.gr"; git push; }
-      # GitHub stops scheduled runs in a repository with no activity for 60 days; enabling the workflow again keeps it going.
-      - name: Keep the weekly run alive
-        if: always()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pharmacy-areas.yml/enable" || true
