@@ -1,20 +1,22 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T05:23:37+00:00",
+ "updated": "2026-12-21T05:44:54+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
    "title": "🔴 Zakynthos LIVE Webcam 24/7 🇬🇷 | Palm Beach Vasilikos, Greece | Zante Live Camera",
    "channel": "Palm Beach Channel",
    "place": "Ζάκυνθος",
-   "lat": 37.787,
-   "lon": 20.8999
+   "how": "exact",
+   "lat": 37.78914,
+   "lon": 20.79009
   },
   {
    "id": "NCl9a0abd0g",
    "title": "Ηράκλειο webcam - Ελ.Πλ.Βενιζέλου",
    "channel": "ΔΗΜΟΣ ΗΡΑΚΛΕΙΟΥ",
    "place": "Ηράκλειο",
+   "how": "town",
    "lat": 35.3391,
    "lon": 25.1333
   },
@@ -23,6 +25,7 @@
    "title": "Arillas Corfu LIVE Webcam Corfu Greece",
    "channel": "Arillas Corfu LIVE streaming",
    "place": "Κέρκυρα",
+   "how": "town",
    "lat": 39.6243,
    "lon": 19.9217
   },
@@ -31,6 +34,7 @@
    "title": "Snow Report Live | Powered by snowreport.gr - Ζωντανή μετάδοση από τα  χιονοδρομικά",
    "channel": "Snow Report",
    "place": "Καλάβρυτα",
+   "how": "town",
    "lat": 38.0334,
    "lon": 22.1104
   },
@@ -39,14 +43,16 @@
    "title": "Poros island Greece LIVE Cam - poroslive.gr",
    "channel": "POROSLIVE GR",
    "place": "Πόρος",
-   "lat": 37.4995,
-   "lon": 23.453
+   "how": "exact",
+   "lat": 37.52692,
+   "lon": 23.47525
   },
   {
    "id": "kpyEOpLmXUk",
    "title": "Rodos Palladium Beach Live",
    "channel": "Rodos Palladium Leisure & Wellness",
    "place": "Ρόδος",
+   "how": "town",
    "lat": 36.4341,
    "lon": 28.2176
   },
@@ -55,14 +61,16 @@
    "title": "Hotel Amfilissos Live Stream. Location: Greece, Samos, Balos.",
    "channel": "Hotel Amfilissos",
    "place": "Σάμος",
-   "lat": 37.7576,
-   "lon": 26.9727
+   "how": "exact",
+   "lat": 37.72462,
+   "lon": 26.81929
   },
   {
    "id": "0RbAiWUYtBs",
    "title": "LIVE 24/7 | Skiathos Bay & Port – Real-Time Ship Spotting with Live AIS | Greece",
    "channel": "Ship Spotter’s Paradise",
    "place": "Σκιάθος",
+   "how": "geotag",
    "lat": 39.16266,
    "lon": 23.49098
   },
@@ -71,6 +79,7 @@
    "title": "Tinos Island New Port Live Streaming Camera ~ Vidalis Rent a Car since 1980",
    "channel": "Vidalis Rent a Car Tinos island",
    "place": "Τήνος",
+   "how": "geotag",
    "lat": 37.53875,
    "lon": 25.15629
   },
@@ -79,16 +88,18 @@
    "title": "Tinos live: Εξέδρα - Παλιό Λιμάνι Τήνου",
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
-   "lat": 37.5378,
-   "lon": 25.1612
+   "how": "exact",
+   "lat": 37.53682,
+   "lon": 25.15798
   },
   {
    "id": "PAK2GoHG7Hs",
    "title": "Tinos live: Το λιμάνι της Τήνου - port of Tinos",
    "channel": "Tinos Web Tv",
    "place": "Τήνος",
-   "lat": 37.5378,
-   "lon": 25.1612
+   "how": "exact",
+   "lat": 37.53682,
+   "lon": 25.15798
   }
  ]
 }

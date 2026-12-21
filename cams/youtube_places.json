@@ -1,0 +1,56 @@
+{
+ "3WBEQrk20Ro": {
+  "how": "exact",
+  "lat": 37.53682,
+  "lon": 25.15798,
+  "place": "Τήνος"
+ },
+ "CcnlJI_UXyM": {
+  "how": "town",
+  "lat": 39.6243,
+  "lon": 19.9217,
+  "place": "Κέρκυρα"
+ },
+ "FJikTsEOgvc": {
+  "how": "exact",
+  "lat": 37.72462,
+  "lon": 26.81929,
+  "place": "Σάμος"
+ },
+ "Gf3d-B8jNso": {
+  "how": "town",
+  "lat": 38.0334,
+  "lon": 22.1104,
+  "place": "Καλάβρυτα"
+ },
+ "NCl9a0abd0g": {
+  "how": "town",
+  "lat": 35.3391,
+  "lon": 25.1333,
+  "place": "Ηράκλειο"
+ },
+ "PAK2GoHG7Hs": {
+  "how": "exact",
+  "lat": 37.53682,
+  "lon": 25.15798,
+  "place": "Τήνος"
+ },
+ "kpyEOpLmXUk": {
+  "how": "town",
+  "lat": 36.4341,
+  "lon": 28.2176,
+  "place": "Ρόδος"
+ },
+ "sE2H7IIoNPs": {
+  "how": "exact",
+  "lat": 37.52692,
+  "lon": 23.47525,
+  "place": "Πόρος"
+ },
+ "ytpDTy7d9Ck": {
+  "how": "exact",
+  "lat": 37.78914,
+  "lon": 20.79009,
+  "place": "Ζάκυνθος"
+ }
+}
