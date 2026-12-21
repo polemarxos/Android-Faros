@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1797849916268,
+ "updated": 1797884269929,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -48,7 +48,7 @@
    "lon": 22.206544,
    "url": "https://www.snowreport.gr/snowcam/elatochori",
    "name": "Elatochori Live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Φαλακρό Live",
@@ -72,7 +72,7 @@
    "lon": 21.918333,
    "url": "https://www.snowreport.gr/snowcam/kaimaktsalan/live.html",
    "name": "Kaimaktsalan LIVE STREAM",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Καλάβρυτα Anerada",
