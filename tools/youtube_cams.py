@@ -61,6 +61,10 @@ EXTRA = [('Αθήνα', 37.9756, 23.7348, ['athens', 'athina', 'acropolis', 'akr
          ('Καλαμάτα', 37.0389, 22.1142, ['kalamata']), ('Χανιά', 35.5121, 24.0192, ['chania', 'hania', 'xania']), ('Μύκονος', 37.4450, 25.3260, ['mykonos'])]
 
 
+# Town names that are also everyday words in titles from other countries ("Panorama", "Iris"...).
+COMMON = {'panorama', 'πανοραμα', 'iris', 'ιρισ', 'vista', 'marina', 'μαρινα', 'center', 'centro', 'nea', 'nova', 'aria', 'αρια', 'limani'}
+
+
 def towns():
     out = [(n, a, o, set(k)) for n, a, o, k in EXTRA]
     for t in json.load(open(TOWNS, encoding='utf-8')):
