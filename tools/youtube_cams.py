@@ -238,6 +238,7 @@ def main():
                 else:
                     hit = exact(title, sn.get('description', ''), chan, town, budget)
                     lat, lon, how = (hit[0], hit[1], 'exact') if hit else (town[1], town[2], 'town')
+                    print('place:', title[:60], '->', (hit[2], hit[4], round(hit[3], 1)) if hit else 'town ' + town[0])
                     name = town[0]
                     if hit or budget[0] > 0: known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how}
             if not in_greece(lat, lon): skip('outside Greece'); continue
