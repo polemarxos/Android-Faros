@@ -17,12 +17,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Fails (red) when vrisko.gr refuses GitHub's servers; then nothing is changed.
       - name: Update the list
-        id: update
-        continue-on-error: true
         run: python3 tools/pharmacy_areas.py
       - name: Publish
-        if: steps.update.outcome == 'success'
         run: |
           git config user.name polemarxos
           git config user.email polemarxos@users.noreply.github.com
