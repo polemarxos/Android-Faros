@@ -160,7 +160,9 @@ fun AppScreen(
                 Tab.QUAKES -> AlertPage(1, data, settings, actions, now) { onTab(Tab.GUIDE) }
                 Tab.FIRES -> AlertPage(2, data, settings, actions, now) { onTab(Tab.GUIDE) }
                 Tab.PREPARE -> AlertPage(3, data, settings, actions, now) { onTab(Tab.GUIDE) }
-                Tab.BEACHES -> com.polemarxos.faros.beach.BeachesScreen(beaches.copy(loc = data.loc, locState = data.locState), beachSettings, actions, now, beachOpen)
+                Tab.BEACHES -> androidx.compose.runtime.key(Unit) {
+                    androidx.compose.runtime.LaunchedEffect(Unit) { actions.beachWeather() }
+                    com.polemarxos.faros.beach.BeachesScreen(beaches.copy(loc = data.loc, locState = data.locState), beachSettings, actions, now, beachOpen) }
                 Tab.FUEL -> FuelScreen()
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus, beaches, mapSheet)
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)

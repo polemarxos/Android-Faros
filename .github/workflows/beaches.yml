@@ -1,0 +1,40 @@
+name: Beach list
+
+# Once a week: compare the bundled beach list with the Blue Flag register and publish changes.
+# The app downloads data/beaches.json from main, so a new list reaches phones without a new version.
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update the list
+        id: update
+        # A refused or unreachable update is not an error: the app keeps the last good list and next week tries again.
+        continue-on-error: true
+        run: python3 tools/update_beaches.py data/beaches.json app/src/main/assets/beaches.json
+      - name: Publish
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name polemarxos
+          git config user.email polemarxos@users.noreply.github.com
+          git add data/beaches.json app/src/main/assets/beaches.json
+          git commit -m "Beach list: update from the Blue Flag register"
+          git push
+      # GitHub stops scheduled runs in a repository with no activity for 60 days; enabling the workflow again keeps it going.
+      - name: Keep the weekly run alive
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/beaches.yml/enable" || true

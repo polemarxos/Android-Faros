@@ -118,6 +118,7 @@ private fun fireDot(context: Context, color: Int, sizeDp: Float): BitmapDrawable
 fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?, beaches: com.polemarxos.faros.beach.BeachData = com.polemarxos.faros.beach.BeachData(), startSheet: Boolean = false) {
     val context = LocalContext.current
     var layer by rememberSaveable { mutableStateOf(focus?.layer ?: Layer.PHARMACIES) }
+    androidx.compose.runtime.LaunchedEffect(layer) { if (layer == Layer.BEACHES) actions.beachWeather() }
     var picked by remember { mutableStateOf<Picked?>(null) }
     val zNow = Instant.ofEpochMilli(now).atZone(ATHENS)
     val map = remember {

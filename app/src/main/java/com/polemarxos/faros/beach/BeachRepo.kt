@@ -63,6 +63,8 @@ interface BeachActions {
     fun showBeachesOnMap() {}
     fun openUrl(url: String) {}
     fun refresh() {}
+    /** Wind and sea for the beaches, asked only when beaches are on screen (it is a big download). */
+    fun beachWeather() {}
     fun askLocation() {}
 }
 
@@ -89,12 +91,12 @@ data class BeachData(
 }
 
 /**
- * Blue Flag beaches with wind and sea, as in the Aigialos app: the bundled list (updated from Aigialos'
+ * Blue Flag beaches with wind and sea, as in the Aigialos app: the bundled list (updated weekly in this repo's data/beaches.json; formerly from Aigialos'
  * GitHub once a day) and Open-Meteo weather, cached for 30 minutes.
  */
 object BeachRepo {
     const val FRESH_MS = 30 * 60_000L
-    const val LIST_URL = "https://raw.githubusercontent.com/polemarxos/Android-Aigialos/main/data/beaches.json"
+    const val LIST_URL = "https://raw.githubusercontent.com/polemarxos/Android-Faros/main/data/beaches.json"
     private val _data = MutableStateFlow(BeachData())
     val data: StateFlow<BeachData> = _data.asStateFlow()
     private var cacheFile: File? = null

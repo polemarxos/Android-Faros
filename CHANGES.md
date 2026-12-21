@@ -1,5 +1,11 @@
 # Changes
 
+## 1.19.0
+- Beach wind and sea are downloaded only when the beaches are on screen (Beaches page or the beaches map layer), not at every refresh (about 6–7 MB less each time)
+- Open-Meteo "too many requests" (HTTP 429): the app waits and tries again instead of failing (snow, beaches)
+- A second refresh started a few seconds after the first is skipped
+- The Blue Flag beach list now lives in this repo (data/beaches.json, weekly "Beach list" workflow), no longer in Aigialos
+
 ## 1.18.1
 - Fire notifications are clearly described as being only for high-intensity wildfires
 - "Hide small spots" removed from Settings (it stays on the Fires page)

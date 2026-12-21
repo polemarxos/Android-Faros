@@ -182,7 +182,13 @@ class MainActivity : AppCompatActivity(), Actions {
 
     // ---------------- Actions ----------------
 
+    private var lastRefresh = 0L
+
     override fun refresh() {
+        // A second refresh a few seconds after the first (start + resume, after an update) only doubles the requests.
+        val t = System.currentTimeMillis()
+        if (loadJob?.isActive == true && t - lastRefresh < 10_000) { com.polemarxos.faros.data.DebugLog.add("refresh: skipped, one is running"); return }
+        lastRefresh = t
         loadJob?.cancel()
         com.polemarxos.faros.data.DebugLog.add("refresh · location permission ${Repo.hasLocation(this)} · notifications ${status.notifications}")
         loadJob = lifecycleScope.launch {
@@ -197,8 +203,8 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshWebcams(Prefs.current().windyKey) },
             )
             launch { com.polemarxos.faros.net.Browser.warmUp() }
-            // Beaches: the list once a day, wind and sea when older than 30 minutes.
-            launch { com.polemarxos.faros.beach.BeachRepo.syncBeaches(); com.polemarxos.faros.beach.BeachRepo.refreshWeather() }
+            // Beaches: the list once a day; wind and sea only while the beaches are on screen (beachWeather()).
+            launch { com.polemarxos.faros.beach.BeachRepo.syncBeaches(); if (tab == Tab.BEACHES) com.polemarxos.faros.beach.BeachRepo.refreshWeather() }
             // Start the lists with the last known place right away; look again if the fresh fix is far from it.
             val quick = Repo.data.value.loc ?: Prefs.current().last
             val lists = if (quick != null && Repo.hasLocation(this@MainActivity)) listOf(
@@ -247,6 +253,8 @@ class MainActivity : AppCompatActivity(), Actions {
     }
 
     // ---- beaches
+    override fun beachWeather() { lifecycleScope.launch { com.polemarxos.faros.beach.BeachRepo.refreshWeather() } }
+
     override fun open(b: com.polemarxos.faros.beach.Beach?) {
         beachOpen = b?.id
         if (b != null) tab = Tab.BEACHES

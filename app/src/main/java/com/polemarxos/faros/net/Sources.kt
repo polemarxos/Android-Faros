@@ -31,6 +31,7 @@ object Http {
     fun get(url: String, post: Boolean = false, timeout: Int = 20_000): String {
         var u = URL(url)
         var hops = 0
+        var busy = 0
         val t0 = System.currentTimeMillis()
         while (true) {
             val c = u.openConnection() as HttpURLConnection
@@ -60,6 +61,15 @@ object Http {
                     val to = URL(u, c.getHeaderField("Location"))
                     com.polemarxos.faros.data.DebugLog.add("↪ ${short(u)} → $code ${short(to)}")
                     u = to
+                    continue
+                }
+                // Open-Meteo: 429 = too many requests in this minute → wait and try again (twice).
+                if (code == 429 && u.host.endsWith("open-meteo.com") && busy < 2) {
+                    val wait = c.getHeaderField("Retry-After")?.toLongOrNull()?.coerceIn(5, 60) ?: (20L * (busy + 1))
+                    com.polemarxos.faros.data.DebugLog.add("… ${short(u)} → 429, trying again in $wait s")
+                    busy++
+                    c.disconnect()
+                    Thread.sleep(wait * 1000)
                     continue
                 }
                 if (code == 204) return ""  // EMSC: no earthquakes in that window

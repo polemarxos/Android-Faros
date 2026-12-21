@@ -58,7 +58,7 @@ object BeachWeather {
 
     private suspend fun get(url: String, log: (String) -> Unit): String = withContext(Dispatchers.IO) {
         var last: Exception? = null
-        repeat(2) { attempt ->
+        repeat(3) { attempt ->
             val t0 = System.currentTimeMillis()
             val c = URL(url).openConnection() as HttpURLConnection
             c.connectTimeout = 15_000
@@ -71,14 +71,16 @@ object BeachWeather {
                 if (code in 200..299) return@withContext body
                 val reason = runCatching { JSONObject(body).optString("reason") }.getOrNull().orEmpty()
                 last = IOException("HTTP $code ${reason.take(120)}".trim())
-                if (code == 429 || code in 400..499) throw last!!
+                // 429 = too many requests in this minute: wait and try again; other 4xx will not get better.
+                if (code == 429 && attempt < 2) { kotlinx.coroutines.delay(20_000L * (attempt + 1)); return@repeat }
+                if (code in 400..499) throw last!!
             } catch (e: IOException) {
                 last = e
                 if (e.message?.startsWith("HTTP 4") == true) throw e
             } finally {
                 c.disconnect()
             }
-            if (attempt == 0) kotlinx.coroutines.delay(1500)
+            if (attempt < 2) kotlinx.coroutines.delay(1500)
         }
         throw last ?: IOException("no answer")
     }
