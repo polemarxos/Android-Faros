@@ -7,7 +7,7 @@ YouTube's own player. Checks per stream: public, embeddable, really on air now (
 ended), not blocked in Greece, a webcam (not news/music/church/games), not about another country.
 Position: the video's own geotag if it is in Greece; otherwise the Greek town named in the title,
 made exact with OpenStreetMap (Nominatim) from the rest of the title ("Old Port", "Palm Beach
-Vasilikos") when that lands within 25 km of the town. Places found once are kept in
+Vasilikos") only when the found place's own name is in the title and it lies within 40 km of the town. Places found once are kept in
 cams/youtube_places.json, so each stream is looked up only once. Streams found in an earlier run
 are checked again even when today's searches miss them. cams/youtube_fix.json lets a stream (by
 video or channel id) be hidden or put at a fixed place by hand.
@@ -108,12 +108,11 @@ CLEAN = re.compile(r'(?i)🔴|\b(live|webcam|web cam|cam|camera|stream(ing)?|4k|
 
 
 def nominatim(q):
-    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode({'q': q, 'format': 'jsonv2', 'countrycodes': 'gr', 'limit': 1})
+    url = 'https://nominatim.openstreetmap.org/search?' + urllib.parse.urlencode({'q': q, 'format': 'jsonv2', 'countrycodes': 'gr', 'limit': 5, 'namedetails': 1})
     req = urllib.request.Request(url, headers={'User-Agent': 'Faros-cams/1.0 (github.com/polemarxos/Android-Faros)'})
     import time; time.sleep(1.2)  # Nominatim usage policy: at most 1 request a second
     with urllib.request.urlopen(req, timeout=30) as r:
-        j = json.load(r)
-    return (float(j[0]['lat']), float(j[0]['lon']), j[0].get('name') or '') if j else None
+        return json.load(r)
 
 
 def km(a, b, c, d):
@@ -122,18 +121,69 @@ def km(a, b, c, d):
     return 6371 * math.hypot(x, y)
 
 
-def exact(title, town, budget):
-    """Try the parts of the title next to the town's name; keep a hit within 25 km of the town."""
-    if budget[0] <= 0: return None
-    parts = [p.strip() for p in re.split(r'[|\-–—:,()\[\]]', CLEAN.sub(' ', title)) if len(p.strip()) >= 4]
-    for p in parts[:3]:
-        budget[0] -= 1
-        try: hit = nominatim('%s, %s' % (re.sub(r'\s+', ' ', p), town[0]))
-        except Exception as e: print('nominatim:', e); return None
-        if hit and km(hit[0], hit[1], town[1], town[2]) <= 25 and km(hit[0], hit[1], town[1], town[2]) > 0.3:
-            return hit
+STOP = {'hotel', 'beach', 'port', 'harbour', 'harbor', 'bay', 'town', 'old', 'new', 'the', 'and', 'with', 'from', 'location',
+        'channel', 'resort', 'leisure', 'wellness', 'rent', 'car', 'since', 'ship', 'spotting', 'paradise', 'square',
+        'λιμάνι', 'λιμανι', 'παραλία', 'παραλια', 'πλατεία', 'πλατεια', 'της', 'του', 'των', 'στο', 'στη', 'παλιό', 'παλιο', 'νέο', 'νεο'}
+# Kinds of place a webcam looks at; a hit of another kind (a road, a district) only counts when its name matches well.
+GOOD = {'beach', 'hotel', 'harbour', 'marina', 'pier', 'ferry_terminal', 'village', 'hamlet', 'town', 'suburb', 'square',
+        'viewpoint', 'peak', 'bay', 'cape', 'island', 'islet', 'locality', 'neighbourhood', 'attraction', 'resort', 'guest_house', 'apartment'}
+
+
+def words(text):
+    out = set()
+    for w in re.split(r'[^\w]+', text):
+        for k in (plain(w), latin(w)):
+            k = k.replace('y', 'i').replace('ph', 'f').replace('v', 'f')
+            if len(k) >= 4 and k not in STOP: out.add(k)
+    return out
+
+
+def candidates(title, desc):
+    """Phrases that may name the exact spot: the parts of the title and of 'Location: …', most specific first."""
+    text = CLEAN.sub(' ', title)
+    out = []
+    m = re.search(r'(?i)location\s*:\s*([^\n.]+)', title + '\n' + desc)
+    if m: out += [p.strip() for p in reversed(m.group(1).split(','))]
+    out += [p.strip() for p in re.split(r'[|\-–—:,()\[\]~]', text)]
+    out += [p.strip() for p in re.split(r'[|\-–—:,()\[\]~\n]', CLEAN.sub(' ', desc[:200]))]
+    # single unusual words too ("Arillas", "Vasilikos", "Palladium", "Amfilissos")
+    out += [w for w in re.split(r'[^\w]+', text) if len(w) >= 5 and not CAMWORDS.fullmatch(w) and plain(w) not in STOP and latin(w).lower() not in STOP]
+    seen, res = set(), []
+    for p in out:
+        p = re.sub(r'\s+', ' ', p).strip(' .')
+        if len(p) >= 4 and p.lower() not in seen and words(p):
+            seen.add(p.lower()); res.append(p)
+    return res[:8]
+
+
+def exact(title, desc, chan, town, budget):
+    """Find the exact spot: a Nominatim hit within 40 km of the town whose own name shares a word with the title
+    (or the channel, e.g. a hotel's name), preferring beaches, harbours, hotels and villages. None if nothing fits."""
+    want = words(title) | words(chan) | words(desc[:200])
+    twords = words(town[0])                                  # the town's own names (all spellings) do not count
+    for n, a, o, keys in EXTRA:
+        if n == town[0]: twords |= {k.replace('y', 'i').replace('ph', 'f').replace('v', 'f') for k in keys} | words(' '.join(keys))
+    best = None
+    for p in candidates(title, desc):
         if budget[0] <= 0: break
-    return None
+        for q in (p + ', ' + town[0], p):
+            if budget[0] <= 0: break
+            budget[0] -= 1
+            try: hits = nominatim(q)
+            except Exception as e: print('nominatim:', e); return best
+            for h in hits:
+                lat, lon = float(h['lat']), float(h['lon'])
+                d = km(lat, lon, town[1], town[2])
+                if d > 40: continue
+                names = ' '.join([h.get('name') or ''] + list((h.get('namedetails') or {}).values()))
+                common = (words(names) - twords) & want
+                if not common: continue                       # the place's own name must be in the title
+                kind = h.get('type') or ''
+                score = 3 * len(common) + (2 if kind in GOOD else 0) + float(h.get('importance') or 0)
+                if best is None or score > best[3]:
+                    best = (lat, lon, h.get('name') or p, score, kind)
+            if best and best[3] >= 5: return best
+    return best
 
 
 def main():
@@ -152,7 +202,7 @@ def main():
             if v and v not in ids: ids.append(v)
     print('checking', len(ids), 'live videos')
     places, known, fix = towns(), load(PLACES, {}), load(FIX, {})
-    budget = [40]
+    budget = [80]
     cams, why = [], {}
     def skip(reason): why[reason] = why.get(reason, 0) + 1
     for i in range(0, len(ids), 50):
@@ -186,7 +236,7 @@ def main():
                 elif v['id'] in known:
                     k = known[v['id']]; lat, lon, name, how = k['lat'], k['lon'], k['place'], k['how']
                 else:
-                    hit = exact(title, town, budget)
+                    hit = exact(title, sn.get('description', ''), chan, town, budget)
                     lat, lon, how = (hit[0], hit[1], 'exact') if hit else (town[1], town[2], 'town')
                     name = town[0]
                     if hit or budget[0] > 0: known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how}
