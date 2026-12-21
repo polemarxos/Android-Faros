@@ -163,7 +163,7 @@ object Repo {
             }
             update { it.copy(autoArea = auto) }
             val areas = (listOfNotNull(auto.takeIf { s.autoArea }) + s.areas).distinctBy { it.slug }
-            if (areas.isEmpty() && !(s.autoArea && loc != null)) {
+            if (areas.isEmpty() && !(s.autoArea && loc != null)) {   // nothing chosen and no position
                 DebugLog.add("pharmacies: no area (auto ${s.autoArea}, location ${loc != null})")
                 update { it.copy(pharmacies = it.pharmacies.done(emptyList()), nearbyAreas = emptyList()) }
                 return
@@ -175,11 +175,15 @@ object Repo {
             // Too few open? Add the nearest areas, from the closest outwards, until enough are open
             // (a village or island keeps going farther; capped by PharmacyAreas.MAX_AREAS / MAX_KM).
             val nearby = ArrayList<Area>()
-            if (s.autoArea && loc != null) {
+            // Centre of the search: where you are (automatic area), else the first area you added by hand.
+            val points = PharmacyAreas.load(context)
+            val centre = if (s.autoArea && loc != null) loc
+                else s.areas.firstNotNullOfOrNull { a -> points.firstOrNull { it.area.slug == a.slug }?.let { LatLon(it.lat, it.lon) } }
+            if (centre != null) {
                 val now0 = java.time.ZonedDateTime.now(ATHENS)
                 fun openCount() = lists.filterNotNull().flatten().distinctBy { it.id }
                     .count { it.state(now0) == OpenState.DUTY_NOW || it.state(now0) == OpenState.OPEN_NOW }
-                val queue = PharmacyAreas.nearest(PharmacyAreas.load(context), loc).map { it.area }
+                val queue = PharmacyAreas.nearest(points, centre).map { it.area }
                     .filter { q -> areas.none { it.slug == q.slug } }
                 var i = 0
                 while (openCount() < PharmacyAreas.WANT_OPEN && areas.size + nearby.size < PharmacyAreas.MAX_AREAS && i < queue.size) {

@@ -32,6 +32,12 @@ FIX = {
     "ΕΥΒΟΙΑΣ|Έξω Παναγίτσα": [38.45386, 23.58823],
     "ΜΕΣΣΗΝΙΑΣ|Χώρα Τριφυλίας": [37.05152, 21.72147],
     "ΡΕΘΥΜΝΟΥ|Πέραμα Ρεθύμνου": [35.36870, 24.70296],
+    # From the positions of their own pharmacies (check of 21/12/2026):
+    "ΑΡΚΑΔΙΑΣ|Λεωνίδι": [37.16607, 22.85799],
+    "ΗΛΕΙΑΣ|Τραγανό": [37.89787, 21.31406],
+    "ΑΧΑΪΑΣ|Παραλία Πατρών": [38.19443, 21.71189],
+    "ΚΕΡΚΥΡΑΣ|Καστελλάνοι Μέσης": [39.48687, 19.92468],
+    "ΧΑΛΚΙΔΙΚΗΣ|Πευκοχώρι": [40.01627, 23.52626],
 }
 
 
@@ -127,6 +133,10 @@ def main():
                 print("  far from its prefecture, dropped:", r["name"], pe, file=sys.stderr)
                 r["lat"] = r["lon"] = None
     rows = [r for r in rows if r["lat"] is not None]
+    # vrisko lists only areas that have data right now: keep areas seen before, so one quiet day loses nothing.
+    if os.path.exists(OUT):
+        seen = {r["slug"] for r in rows}
+        rows += [r for r in json.load(open(OUT, encoding="utf-8")) if r["slug"] not in seen]
     rows.sort(key=lambda r: r["slug"])
     json.dump(rows, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(len(rows), "areas written to", os.path.relpath(OUT, ROOT))

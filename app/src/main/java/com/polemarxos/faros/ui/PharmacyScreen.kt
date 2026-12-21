@@ -95,10 +95,13 @@ fun PharmacyScreen(data: AppData, settings: Settings, actions: Actions, now: Lon
                         leadingIcon = { Icon(Icons.Default.MyLocation, null, Modifier.size(18.dp)) },
                     )
                 }
-                settings.areas.forEach { a ->
+                settings.areas.forEachIndexed { i, a ->
+                    // Without the automatic area, nearby areas are searched around the first area added by hand.
+                    val extra = if (!settings.autoArea && i == 0 && data.nearbyAreas.isNotEmpty())
+                        " " + androidx.compose.ui.res.pluralStringResource(R.plurals.area_nearby, data.nearbyAreas.size, data.nearbyAreas.size) else ""
                     InputChip(
                         selected = false, onClick = { actions.removeArea(a) },
-                        label = { Text(a.name) },
+                        label = { Text(a.name + extra) },
                         trailingIcon = { Icon(Icons.Default.Close, stringResource(R.string.remove), Modifier.size(18.dp)) },
                     )
                 }

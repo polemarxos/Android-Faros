@@ -1,5 +1,9 @@
 # Changes
 
+## 1.20.1
+- Pharmacies: with the automatic area off, nearby areas are searched around the first area you added (shown as "+ N nearby" on it)
+- Area list checked against the real positions of each area's pharmacies: 369 of 374 were right, 5 fixed (Λεωνίδι, Τραγανό, Παραλία Πατρών, Καστελλάνοι Μέσης, Πευκοχώρι); areas vrisko lists only on some days are kept
+
 ## 1.20.0
 - Pharmacies: when fewer than 5 are open in your area, the nearest areas are added, from the closest outwards (up to 10 areas, 60 km), so a village or island still gets results; the area chip shows "+ N nearby"
 - New bundled list of all vrisko.gr pharmacy areas with map points (tools/pharmacy_areas.py, refreshed monthly)
