@@ -32,8 +32,8 @@ object Push {
     fun topics(s: Settings, me: LatLon?): Set<String> {
         val t = mutableSetOf("faros_test")
         if (s.quakeAlerts) t += "faros_q"
-        if (s.strikeAlerts) t += "faros_s"
-        if (s.strikeAll) t += "faros_s_all"
+        // Every strike, always (transport ones are in this topic too).
+        t += "faros_s_all"
         if (s.weatherAlerts) Alerts.watchedRegions(s, me).forEach { t += "faros_w_$it" }
         if (s.fireAlerts && me != null) {
             EmyRegion.entries.filter { r -> r.anchors.any { Geo.km(me.lat, me.lon, it.first, it.second) <= s.fireRadiusKm + 70 } }
@@ -96,7 +96,6 @@ object Push {
                 when {
                     key in seen -> "strike already shown"
                     st.to < now -> "strike over"
-                    !(s.strikeAll || (s.strikeAlerts && st.transport)) -> "strike ${st.sub}: not for you"
                     else -> { seen += key; Cache.setSeen("s", seen); Alerts.postStrike(context, st, reminder); "strike ${st.sub} shown" }
                 }
             }
@@ -106,6 +105,7 @@ object Push {
                 val key = Alerts.fireKey(f)
                 when {
                     key in seen -> "fire already shown"
+                    now - f.time > 24 * 3600_000L -> "fire older than 24 h: not shown"
                     me == null || !Alerts.fireMatches(f, s, me) -> "fire ${me?.let { Geo.formatKm(Geo.km(it, f.lat, f.lon)) } ?: "?"} away: not for you"
                     else -> {
                         seen += key; Cache.setSeen("f", seen)

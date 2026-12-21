@@ -1,5 +1,9 @@
 # Changes
 
+## 1.8.3
+- Fires: only spots the satellites saw in the last 24 hours are shown and counted (older ones in NASA's files were showing as "2 days ago")
+- Strikes: alerts for every strike, always; the switches and the Transport filter are gone
+
 ## 1.8.2
 - Snow map: the explanation box is gone
 - Cameras: they are still pictures every few minutes, not live video, and the app now says so: it shows when the picture was taken, refreshes it every minute while open, has a Time-lapse button, and a Live button only for the few cameras that really stream

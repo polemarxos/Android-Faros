@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Subway
 import androidx.compose.material.icons.filled.Train
 import androidx.compose.material.icons.filled.Tram
 import androidx.compose.material.icons.filled.Work
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -85,32 +84,13 @@ fun strikeGroups(list: List<Strike>, now: Long): List<Pair<Int, List<Strike>>> {
 
 @Composable
 fun StrikesScreen(data: AppData, settings: Settings, actions: Actions, now: Long) {
-    var transportOnly by rememberSaveable { mutableStateOf(false) }
-    val list = data.strikes.items.filter { !transportOnly || it.transport }
+    val list = data.strikes.items
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(!transportOnly, { transportOnly = false }, label = { Text(stringResource(R.string.all)) })
-                FilterChip(transportOnly, { transportOnly = true }, label = { Text(stringResource(R.string.transport)) })
-            }
-        }
         item {
             Notice(
                 Icons.Default.NotificationsActive,
-                stringResource(
-                    when {
-                        settings.strikeAll -> R.string.strike_alert_all
-                        settings.strikeAlerts -> R.string.strike_alert_transport
-                        else -> R.string.strike_alert_off
-                    }
-                ),
+                stringResource(R.string.strike_alert_all),
             )
-        }
-        // The same switch as in Settings, here where you see the strikes.
-        item {
-            SwitchRow(stringResource(R.string.strike_all), stringResource(R.string.strike_all_sub), settings.strikeAll) { on ->
-                com.polemarxos.faros.data.Prefs.update { it.copy(strikeAll = on) }
-            }
         }
         item { FeedStatus(data.strikes, actions::refresh) }
         val groups = strikeGroups(list, now)

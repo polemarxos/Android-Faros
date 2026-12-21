@@ -182,7 +182,11 @@ object Sources {
         }.awaitAll()
         log("fires: ${parts.map { it?.size ?: "✗" }} on Greek land")
         if (parts.all { it == null }) throw IOException("fire data unavailable")
-        parts.filterNotNull().flatten().sortedByDescending { it.time }
+        // The "24h" files can still carry older spots: keep only what the satellites saw in the last 24 hours.
+        val since = System.currentTimeMillis() - 24 * 3600_000L
+        val all = parts.filterNotNull().flatten()
+        all.filter { it.time >= since }.sortedByDescending { it.time }
+            .also { if (it.size != all.size) log("fires: ${all.size - it.size} older than 24 h left out") }
     }
 
     /** Strikes from a week ago (still running) to two months ahead. */

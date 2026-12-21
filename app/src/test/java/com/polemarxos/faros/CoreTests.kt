@@ -328,10 +328,9 @@ class CoreTests {
         assertEquals("strike mmm.pno shown", com.polemarxos.faros.work.Push.handle(ctx, m, now))
         assertEquals("strike already shown", com.polemarxos.faros.work.Push.handle(ctx, m, now))
         assertEquals("strike mmm.pno shown", com.polemarxos.faros.work.Push.handle(ctx, m + ("k" to "sr"), now))   // the evening reminder is separate
-        assertTrue(com.polemarxos.faros.work.Push.handle(ctx, m + ("id" to "9") + ("sub" to "school") + ("c" to "strikeEducation"), now).endsWith("not for you"))
-        com.polemarxos.faros.data.Prefs.setForTest(Settings(strikeAlerts = false))
-        assertTrue("faros_s" !in com.polemarxos.faros.work.Push.topics(Settings(strikeAlerts = false), me))
-        assertTrue("faros_s_all" in com.polemarxos.faros.work.Push.topics(Settings(strikeAll = true), me))
+        // Every strike is shown, not only transport, and always.
+        assertEquals("strike school shown", com.polemarxos.faros.work.Push.handle(ctx, m + ("id" to "9") + ("sub" to "school") + ("c" to "strikeEducation"), now))
+        assertTrue("faros_s_all" in com.polemarxos.faros.work.Push.topics(Settings(strikeAlerts = false, strikeAll = false), me))
     }
 
     @Test fun sorting() {

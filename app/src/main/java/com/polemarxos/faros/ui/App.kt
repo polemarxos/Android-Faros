@@ -147,7 +147,7 @@ fun AppScreen(
                 val cfg = androidx.compose.ui.platform.LocalConfiguration.current
                 val wide = cfg.screenWidthDp / cfg.fontScale >= 360
                 val strikesToday = data.strikes.items.count { s ->
-                    (settings.strikeAll || (settings.strikeAlerts && s.transport)) && s.from < now + 36 * 3600_000L && s.to > now
+                    s.from < now + 36 * 3600_000L && s.to > now
                 }
                 val warnCount = androidx.compose.runtime.remember(data, settings, now / 60_000) {
                     com.polemarxos.faros.work.Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now).total

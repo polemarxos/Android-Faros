@@ -137,11 +137,6 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
             }
         }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
-        // ---- strikes ----
-        item { SectionTitle(stringResource(R.string.tab_strikes)) }
-        item { SwitchRow(stringResource(R.string.strike_alerts), stringResource(R.string.strike_alerts_sub), s.strikeAlerts) { on -> Prefs.update { it.copy(strikeAlerts = on) } } }
-        item { SwitchRow(stringResource(R.string.strike_all), stringResource(R.string.strike_all_sub), s.strikeAll) { on -> Prefs.update { it.copy(strikeAll = on) } } }
-        item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         // ---- snow & cameras: webcam key ----
         item { SectionTitle(stringResource(R.string.snow_section)) }
         item {

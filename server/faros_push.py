@@ -205,6 +205,7 @@ def check_fires():
             if not on_land(lat, lon): continue
             t = c[itm].zfill(4)
             ts = int(datetime.datetime.strptime(c[idt] + t, '%Y-%m-%d%H%M').replace(tzinfo=datetime.timezone.utc).timestamp() * 1000)
+            if ts < (time.time() - 24 * 3600) * 1000: continue  # only what was seen in the last 24 hours
             spots.append((lat, lon, ts, float(c[ifr] or 0)))
     prime = first_run('f'); seen = set(S['f'])
     fresh = [s for s in spots if fire_key(s[0], s[1]) not in seen]

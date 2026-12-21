@@ -89,7 +89,7 @@ object Alerts {
         return ForYou(
             weather = warnings.count { it.regionCode in watched && it.expires > now && it.onset < now + 24 * 3600_000L },
             quakes = quakes.count { now - it.time < 24 * 3600_000L && quakeMatches(it, s, me) },
-            fires = if (me == null) 0 else clusters(fires.filter { fireMatches(it, s, me) }).size,
+            fires = if (me == null) 0 else clusters(fires.filter { now - it.time <= 24 * 3600_000L && fireMatches(it, s, me) }).size,
         )
     }
 
