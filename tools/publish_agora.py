@@ -94,8 +94,8 @@ def main():
     img_dir = os.path.join(store, "Images", ID)
     os.makedirs(img_dir, exist_ok=True)
     from PIL import Image
-    # The store shows three pictures: Pharmacies, Weather alerts, Strikes.
-    for i, shot in ((1, 1), (2, 3), (3, 5)):
+    # The store shows three pictures: Pharmacies, Fires, Cameras.
+    for i, shot in ((1, 1), (2, 6), (3, 7)):
         Image.open(os.path.join(HERE, f"store/screenshots/{shot}.png")).convert("RGB").save(
             os.path.join(img_dir, f"{i}.jpg"), quality=88)
 
@@ -125,9 +125,11 @@ def main():
         "title": "Φάρος",
         "genre": "Emergency & safety",
         "mode": "Online",
-        "description": "Greece only: on-duty pharmacies and hospitals nearest first, with phone and Google Maps navigation, "
-                       "plus alerts for earthquakes (from the magnitude you choose), fires near you, floods, snow, heatwaves and strong winds, "
-                       "with maps, a Strikes tab with alerts for public-transport strikes, and a Fuel tab with the fuelGR map of stations and prices. Instant alerts through Firebase. "
+        "description": "Greece only: on-duty pharmacies and hospitals nearest first, with phone and Google Maps navigation; "
+                       "alerts for earthquakes (from the magnitude you choose), fires near you (the stronger the fire, the redder its icon), "
+                       "and weather warnings for floods, snow, heat and wind, all with maps; a Strikes tab with an alert for every strike; "
+                       "a Fuel tab with the fuelGR map of stations and prices; a snow map; and live cameras from all over Greece "
+                       "(YouTube streams that play inside the app, mountain and ski-resort streams, Windy). Instant alerts through Firebase. "
                        "SOS numbers, an \"I'm OK\" SMS, a preparedness guide and a Home Screen widget. Greek and English.",
     }
     if entry is None:
