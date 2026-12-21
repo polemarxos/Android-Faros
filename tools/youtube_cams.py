@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'cams', 'youtube.json')
 PLACES = os.path.join(ROOT, 'cams', 'youtube_places.json')
 FIX = os.path.join(ROOT, 'cams', 'youtube_fix.json')
+PLACES_V = 3   # raise when the way of placing changes, so every stream is placed again
 TOWNS = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'towns.json')
 API = 'https://www.googleapis.com/youtube/v3/'
 # 8 searches x 100 quota units, every 3 hours = 6400 of the free 10000 a day.
@@ -163,7 +164,7 @@ def exact(title, desc, chan, town, budget):
     twords = words(town[0])                                  # the town's own names (all spellings) do not count
     for n, a, o, keys in EXTRA:
         if n == town[0]: twords |= {k.replace('y', 'i').replace('ph', 'f').replace('v', 'f') for k in keys} | words(' '.join(keys))
-    best = None
+    best, anchors = None, []                                  # anchors: villages/localities the title itself names
     for p in candidates(title, desc):
         if budget[0] <= 0: break
         for q in (p + ', ' + town[0], p):
@@ -179,11 +180,36 @@ def exact(title, desc, chan, town, budget):
                 common = (words(names) - twords) & want
                 if not common: continue                       # the place's own name must be in the title
                 kind = h.get('type') or ''
+                if kind in PLACEKINDS and words(h.get('name') or '') & want: anchors.append((lat, lon, h.get('name') or p))
                 score = 3 * len(common) + (2 if kind in GOOD else 0) + float(h.get('importance') or 0)
                 if best is None or score > best[3]:
                     best = (lat, lon, h.get('name') or p, score, kind)
-            if best and best[3] >= 5: return best
+            if best and best[3] >= 5 and agrees(best, anchors): return best
+    if best and not agrees(best, anchors):
+        # The title names a village or area (e.g. "Vasilikos") and the best hit is far from it: trust the village.
+        a = anchors[0]
+        print('  hit', best[2], 'is', round(km(best[0], best[1], a[0], a[1]), 1), 'km from', a[2], '-> using', a[2])
+        return (a[0], a[1], a[2], 4.0, 'village')
     return best
+
+
+PLACEKINDS = {'village', 'hamlet', 'town', 'suburb', 'locality', 'neighbourhood', 'isolated_dwelling', 'quarter'}
+
+
+def agrees(hit, anchors):
+    """A hit agrees with the villages named in the title when it lies within 6 km of one of them (or none are named)."""
+    return not anchors or any(km(hit[0], hit[1], a[0], a[1]) <= 6 for a in anchors)
+
+
+COORD = re.compile(r'(?<![\d.])(3[4-9]|4[01])\.(\d{3,})\s*[,;/ ]\s*(19|2\d)\.(\d{3,})(?![\d.])')
+
+
+def coords_in(text):
+    """Coordinates written in the description or a Google Maps link (…@37.6991,26.7442 or "37.6991, 26.7442")."""
+    m = COORD.search(text or '')
+    if not m: return None
+    lat, lon = float(m.group(1) + '.' + m.group(2)), float(m.group(3) + '.' + m.group(4))
+    return (lat, lon) if in_greece(lat, lon) else None
 
 
 def main():
@@ -233,14 +259,18 @@ def main():
                     lat, lon, name, how = glat, glon, town[0] if town else '', 'geotag'
                 elif not town:
                     skip('no Greek place'); continue
-                elif v['id'] in known:
+                elif v['id'] in known and known[v['id']].get('v') == PLACES_V:
                     k = known[v['id']]; lat, lon, name, how = k['lat'], k['lon'], k['place'], k['how']
+                elif coords_in(sn.get('description', '')) and km(*coords_in(sn.get('description', '')), town[1], town[2]) <= 60:
+                    (lat, lon), name, how = coords_in(sn.get('description', '')), town[0], 'description'
+                    known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how, 'v': PLACES_V}
+                    print('place:', title[:60], '-> coordinates in the description')
                 else:
                     hit = exact(title, sn.get('description', ''), chan, town, budget)
                     lat, lon, how = (hit[0], hit[1], 'exact') if hit else (town[1], town[2], 'town')
                     print('place:', title[:60], '->', (hit[2], hit[4], round(hit[3], 1)) if hit else 'town ' + town[0])
                     name = town[0]
-                    if hit or budget[0] > 0: known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how}
+                    if hit or budget[0] > 0: known[v['id']] = {'lat': round(lat, 5), 'lon': round(lon, 5), 'place': name, 'how': how, 'v': PLACES_V}
             if not in_greece(lat, lon): skip('outside Greece'); continue
             cams.append({'id': v['id'], 'title': title, 'channel': chan, 'place': name or '', 'how': how,
                          'lat': round(lat, 5), 'lon': round(lon, 5)})
