@@ -32,6 +32,8 @@ UA_SITE = "Mozilla/5.0 (X11; Linux x86_64) Faros/1.0"
 UA_OSM = "Faros-tools/1.0 (polemarxos@users.noreply.github.com)"
 BASE = "https://www.vrisko.gr/efimeries-farmakeion"
 PER_AREA = 6
+BLOCKED = [0]          # 403 answers so far
+TOMORROW = [True]      # tomorrow's lists (a POST) are skipped once vrisko refuses them
 # Used only while an area has no pharmacy with a position (Nominatim picked the wrong place or none).
 FIX = {
     "ΔΩΔΕΚΑΝΗΣΩΝ|Λέρος": [37.14915, 26.85098],
@@ -54,8 +56,10 @@ def get(url, ua=UA_SITE, data=None, ajax=False):
             with urllib.request.urlopen(urllib.request.Request(url, data=data, headers=headers), timeout=30) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception as e:  # noqa: BLE001
-            if attempt == 3:
+            # 403 = refused (this server or this kind of request is blocked): asking again only wastes time.
+            if attempt == 3 or getattr(e, "code", None) == 403:
                 print("  failed", url, e, file=sys.stderr)
+                BLOCKED[0] += getattr(e, "code", None) == 403
                 return ""
             time.sleep(5 * (attempt + 1))
 
@@ -84,8 +88,13 @@ def map_ids(text):
 
 def pharmacy_ids(slug, pref):
     found = map_ids(get(f"{BASE}/{slug}/"))
-    data = urllib.parse.urlencode({"SelectedPrefecture": pref, "SelectedRegion": slug, "Regions": slug, "Dates": "Tomorrow"}).encode()
-    found += [i for i in map_ids(get(BASE + "/ApplyFilters", data=data, ajax=True)) if i not in found]
+    if TOMORROW[0]:
+        data = urllib.parse.urlencode({"SelectedPrefecture": pref, "SelectedRegion": slug, "Regions": slug, "Dates": "Tomorrow"}).encode()
+        before = BLOCKED[0]
+        found += [i for i in map_ids(get(BASE + "/ApplyFilters", data=data, ajax=True)) if i not in found]
+        if BLOCKED[0] > before:
+            TOMORROW[0] = False
+            print("  tomorrow's lists refused (403): using today's lists only", file=sys.stderr)
     return found
 
 
@@ -165,6 +174,8 @@ def main():
 
     with ThreadPoolExecutor(4) as ex:
         results = list(ex.map(one, listed))
+    if BLOCKED[0] > len(listed) // 2:
+        sys.exit(f"vrisko.gr refused {BLOCKED[0]} requests (403): nothing written")
     rows, stats = [], {"from pharmacies": 0, "kept": 0, "hand-fixed": 0, "OpenStreetMap": 0, "none": 0}
     for slug, name, pref, pts in results:
         key = f"{pref}|{name}"
