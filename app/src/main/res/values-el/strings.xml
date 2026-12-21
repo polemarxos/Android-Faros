@@ -339,12 +339,13 @@
     <string name="cameras_key">Κλειδί Windy Webcams API</string>
     <string name="cameras_key_sub">Για τις κάμερες στην καρτέλα Χιόνι. Δωρεάν στο api.windy.com/keys.</string>
     <string name="camera_no_image">Δεν υπάρχει εικόνα αυτή τη στιγμή.</string>
-    <string name="camera_live">Ζωντανά / time-lapse</string>
+    <string name="camera_live">Ζωντανά</string>
     <string name="cameras_credit">Κάμερες από το windy.com</string>
-    <string name="source_cameras">Πηγή: Windy Webcams (windy.com). Οι εικόνες ανανεώνονται κάθε λίγα λεπτά.</string>
+    <string name="source_cameras">Πηγή: Windy Webcams (windy.com). Φωτογραφίες που ανανεώνονται κάθε λίγα λεπτά, όχι ζωντανό βίντεο· μόνο λίγες κάμερες έχουν και ζωντανή μετάδοση.</string>
     <string name="save">Αποθήκευση</string>
     <string name="tab_snow">Χιόνι</string>
     <string name="snow_section">Χιόνι &amp; κάμερες</string>
-    <string name="snow_legend">Αριθμός = εκ. χιονιού στο έδαφος · +αριθμός = νέο χιόνι σε 24 ώρες · πιο σκούρο μπλε = περισσότερο χιόνι</string>
     <string name="loading">Φόρτωση…</string>
+    <string name="camera_timelapse">Time-lapse</string>
+    <string name="camera_taken">Η φωτογραφία τραβήχτηκε %1$s</string>
 </resources>

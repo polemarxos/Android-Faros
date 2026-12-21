@@ -280,15 +280,6 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                 }
             }
         }
-        if (layer == Layer.SNOW && picked == null) {
-            val n = data.snow.items.count { it.depthCm >= 1 || it.next24Cm >= 1 }
-            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp, start = 12.dp, end = 12.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
-                Text(
-                    if (data.snow.loading && n == 0) stringResource(R.string.loading) else if (n == 0) stringResource(R.string.snow_none) else stringResource(R.string.snow_legend),
-                    Modifier.padding(horizontal = 12.dp, vertical = 8.dp), style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
         if (layer == Layer.FIRES && picked == null) {
             Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {

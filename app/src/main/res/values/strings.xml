@@ -352,12 +352,13 @@
     <string name="cameras_key">Windy Webcams API key</string>
     <string name="cameras_key_sub">For the cameras in the Snow tab. Free at api.windy.com/keys.</string>
     <string name="camera_no_image">No picture right now.</string>
-    <string name="camera_live">Live / time-lapse</string>
+    <string name="camera_live">Live</string>
     <string name="cameras_credit">Webcams provided by windy.com</string>
-    <string name="source_cameras">Source: Windy Webcams (windy.com). The pictures are refreshed every few minutes.</string>
+    <string name="source_cameras">Source: Windy Webcams (windy.com). Still pictures refreshed every few minutes, not live video; a few cameras also have a live stream.</string>
     <string name="save">Save</string>
     <string name="tab_snow">Snow</string>
     <string name="snow_section">Snow &amp; cameras</string>
-    <string name="snow_legend">Number = cm of snow on the ground · +number = new snow in 24 h · darker blue = more snow</string>
     <string name="loading">Loading…</string>
+    <string name="camera_timelapse">Time-lapse</string>
+    <string name="camera_taken">Picture taken %1$s</string>
 </resources>

@@ -109,12 +109,20 @@ object RoadSources {
         return out.filter { Geo.inZone(it.lat, it.lon) }
     }
 
-    /** Fresh image link (valid ~10 minutes) and player page for one webcam. */
-    fun webcamImage(key: String, id: String): Pair<String?, String?> {
-        val o = JSONObject(text("https://api.windy.com/webcams/api/v3/webcams/$id?include=images,urls&lang=el", mapOf("x-windy-api-key" to key)))
-        val img = o.optJSONObject("images")?.optJSONObject("current")?.let { it.optString("preview").ifEmpty { it.optString("thumbnail") } }
-        val urls = o.optJSONObject("urls")
-        val page = urls?.optString("detail")?.ifEmpty { null } ?: urls?.optJSONObject("player")?.optString("day")?.ifEmpty { null }
-        return img?.ifEmpty { null } to page
+    /** One look at a webcam: the latest still picture (link valid ~10 minutes), when it was taken, and its pages. */
+    data class Shot(val image: String?, val taken: Long, val live: String?, val timelapse: String?)
+
+    fun parseShot(json: String): Shot {
+        val o = JSONObject(json)
+        val img = o.optJSONObject("images")?.optJSONObject("current")?.let { it.optString("preview").ifEmpty { it.optString("thumbnail") } }?.ifEmpty { null }
+        val taken = runCatching { ZonedDateTime.parse(o.optString("lastUpdatedOn"), DateTimeFormatter.ISO_DATE_TIME).toInstant().toEpochMilli() }.getOrDefault(0L)
+        val player = o.optJSONObject("player")
+        // Only some cameras have a real live stream; the rest are still pictures every few minutes and a time-lapse.
+        val live = player?.optString("live")?.ifEmpty { null }
+        val lapse = player?.optString("day")?.ifEmpty { null } ?: o.optJSONObject("urls")?.optString("detail")?.ifEmpty { null }
+        return Shot(img, taken, live, lapse)
     }
+
+    fun webcamShot(key: String, id: String): Shot =
+        parseShot(text("https://api.windy.com/webcams/api/v3/webcams/$id?include=images,urls,player&lang=el", mapOf("x-windy-api-key" to key)))
 }

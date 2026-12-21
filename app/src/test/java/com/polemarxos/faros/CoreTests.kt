@@ -379,6 +379,8 @@ class CoreTests {
             {"webcamId":124,"title":"Off","status":"inactive","location":{"city":"x","latitude":38.0,"longitude":22.0}}]}"""
         val w = com.polemarxos.faros.net.RoadSources.parseWebcams(cams)
         assertEquals(1, w.size); assertEquals("123", w[0].id)
+        val shot = com.polemarxos.faros.net.RoadSources.parseShot("""{"webcamId":123,"lastUpdatedOn":"2026-12-21T01:50:00.000Z","images":{"current":{"preview":"https://imgproxy.windy.com/p.jpg"}},"player":{"day":"https://webcams.windy.com/webcams/public/embed/player/123/day","live":""}}""")
+        assertEquals("https://imgproxy.windy.com/p.jpg", shot.image); assertNull(shot.live); assertNotNull(shot.timelapse); assertTrue(shot.taken > 0)
     }
 
 }

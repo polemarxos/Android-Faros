@@ -165,22 +165,30 @@ fun WebcamCard(w: Webcam, me: LatLon?, key: String, actions: Actions, startOpen:
             }
             if (open) {
                 Spacer(Modifier.height(8.dp))
-                val shot by produceState<Pair<android.graphics.Bitmap?, String?>?>(null, w.id) {
-                    value = withContext(Dispatchers.IO) {
-                        runCatching {
-                            val (img, page) = RoadSources.webcamImage(key, w.id)
-                            val bmp = img?.let { u -> RoadSources.bytes(u).let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
-                            bmp to page
-                        }.getOrElse { com.polemarxos.faros.data.DebugLog.error("webcam ${w.id}", it); null to null }
+                val context = LocalContext.current
+                // The picture is asked again every minute while the card is open, so it stays the latest one.
+                val shot by produceState<Pair<RoadSources.Shot?, android.graphics.Bitmap?>?>(null, w.id) {
+                    while (true) {
+                        value = withContext(Dispatchers.IO) {
+                            runCatching {
+                                val s = RoadSources.webcamShot(key, w.id)
+                                s to s.image?.let { u -> RoadSources.bytes(u).let { BitmapFactory.decodeByteArray(it, 0, it.size) } }
+                            }.getOrElse { com.polemarxos.faros.data.DebugLog.error("webcam ${w.id}", it); (value?.first) to (value?.second) }
+                        }
+                        kotlinx.coroutines.delay(60_000)
                     }
                 }
                 when (val s = shot) {
                     null -> Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     else -> {
-                        s.first?.let { Image(it.asImageBitmap(), w.title, Modifier.fillMaxWidth().aspectRatio(it.width.toFloat() / it.height.coerceAtLeast(1)), contentScale = ContentScale.Fit) }
+                        s.second?.let { Image(it.asImageBitmap(), w.title, Modifier.fillMaxWidth().aspectRatio(it.width.toFloat() / it.height.coerceAtLeast(1)), contentScale = ContentScale.Fit) }
                             ?: Text(stringResource(R.string.camera_no_image), style = MaterialTheme.typography.bodySmall)
+                        s.first?.taken?.takeIf { it > 0 }?.let {
+                            Text(stringResource(R.string.camera_taken, Texts.ago(context, it, System.currentTimeMillis())), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
                         Row {
-                            s.second?.let { page -> TextButton(onClick = { actions.openUrl(page) }) { Text(stringResource(R.string.camera_live)) } }
+                            s.first?.live?.let { page -> TextButton(onClick = { actions.openUrl(page) }) { Text(stringResource(R.string.camera_live)) } }
+                            s.first?.timelapse?.let { page -> TextButton(onClick = { actions.openUrl(page) }) { Text(stringResource(R.string.camera_timelapse)) } }
                             TextButton(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, w.lat, w.lon, 12.0)) }) { Text(stringResource(R.string.tab_map)) }
                         }
                         Text(stringResource(R.string.cameras_credit), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

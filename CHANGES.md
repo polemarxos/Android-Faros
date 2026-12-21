@@ -1,5 +1,9 @@
 # Changes
 
+## 1.8.2
+- Snow map: the explanation box is gone
+- Cameras: they are still pictures every few minutes, not live video, and the app now says so: it shows when the picture was taken, refreshes it every minute while open, has a Time-lapse button, and a Live button only for the few cameras that really stream
+
 ## 1.8.1
 - Closed roads removed (the police bulletins also showed old events); the app is small again
 - Snow and Cameras are now two separate tabs in the bottom bar
