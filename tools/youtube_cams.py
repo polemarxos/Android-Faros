@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'cams', 'youtube.json')
 PLACES = os.path.join(ROOT, 'cams', 'youtube_places.json')
 FIX = os.path.join(ROOT, 'cams', 'youtube_fix.json')
-PLACES_V = 3   # raise when the way of placing changes, so every stream is placed again
+PLACES_V = 4   # raise when the way of placing changes, so every stream is placed again
 TOWNS = os.path.join(ROOT, 'app', 'src', 'main', 'assets', 'towns.json')
 API = 'https://www.googleapis.com/youtube/v3/'
 # 8 searches x 100 quota units, every 3 hours = 6400 of the free 10000 a day.
@@ -122,7 +122,7 @@ def km(a, b, c, d):
     return 6371 * math.hypot(x, y)
 
 
-STOP = {'hotel', 'beach', 'port', 'harbour', 'harbor', 'bay', 'town', 'old', 'new', 'the', 'and', 'with', 'from', 'location',
+STOP = {'live', 'life', 'time', 'webcam', 'camera', 'stream', 'streaming', 'greece', 'greek', 'island', 'zante', 'cams', 'view', 'hotel', 'beach', 'port', 'harbour', 'harbor', 'bay', 'town', 'old', 'new', 'the', 'and', 'with', 'from', 'location',
         'channel', 'resort', 'leisure', 'wellness', 'rent', 'car', 'since', 'ship', 'spotting', 'paradise', 'square',
         'λιμάνι', 'λιμανι', 'παραλία', 'παραλια', 'πλατεία', 'πλατεια', 'της', 'του', 'των', 'στο', 'στη', 'παλιό', 'παλιο', 'νέο', 'νεο'}
 # Kinds of place a webcam looks at; a hit of another kind (a road, a district) only counts when its name matches well.
@@ -180,11 +180,12 @@ def exact(title, desc, chan, town, budget):
                 common = (words(names) - twords) & want
                 if not common: continue                       # the place's own name must be in the title
                 kind = h.get('type') or ''
+                if (h.get('category') or '') in BADCAT or kind in BADKIND: continue   # bus stops, roads, offices: never what a webcam shows
                 if kind in PLACEKINDS and words(h.get('name') or '') & want: anchors.append((lat, lon, h.get('name') or p))
                 score = 3 * len(common) + (2 if kind in GOOD else 0) + float(h.get('importance') or 0)
+                if kind in ('hotel', 'resort', 'guest_house', 'apartment') and re.search(r'(?i)hotel|resort|ξενοδοχ|palladium|suites|villas', title + ' ' + chan): score += 3
                 if best is None or score > best[3]:
                     best = (lat, lon, h.get('name') or p, score, kind)
-            if best and best[3] >= 5 and agrees(best, anchors): return best
     if best and not agrees(best, anchors):
         # The title names a village or area (e.g. "Vasilikos") and the best hit is far from it: trust the village.
         a = anchors[0]
@@ -193,6 +194,8 @@ def exact(title, desc, chan, town, budget):
     return best
 
 
+BADCAT = {'highway', 'railway', 'public_transport', 'office', 'shop', 'boundary', 'landuse'}
+BADKIND = {'bus_stop', 'platform', 'stop_position', 'coast_guard', 'police', 'townhall', 'bar', 'pub', 'cafe', 'restaurant', 'fast_food'}
 PLACEKINDS = {'village', 'hamlet', 'town', 'suburb', 'locality', 'neighbourhood', 'isolated_dwelling', 'quarter'}
 
 
@@ -228,7 +231,7 @@ def main():
             if v and v not in ids: ids.append(v)
     print('checking', len(ids), 'live videos')
     places, known, fix = towns(), load(PLACES, {}), load(FIX, {})
-    budget = [80]
+    budget = [120]
     cams, why = [], {}
     def skip(reason): why[reason] = why.get(reason, 0) + 1
     for i in range(0, len(ids), 50):
