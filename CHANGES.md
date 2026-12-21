@@ -1,5 +1,9 @@
 # Changes
 
+## 1.18.1
+- Fire notifications are clearly described as being only for high-intensity wildfires
+- "Hide small spots" removed from Settings (it stays on the Fires page)
+
 ## 1.18.0
 - Earthquake and fire alerts are for all of Greece by default (fires now have an "All of Greece" choice; the old defaults 200 km / 30 km switch to it once)
 - Settings: distance choices wrap onto a second line instead of scrolling sideways

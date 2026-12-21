@@ -132,7 +132,7 @@
     <string name="source_quakes">Source: EMSC (with the Geodynamic Institute of the National Observatory of Athens). Magnitudes may be revised.</string>
     <string name="fire_risk_map">Fire risk map</string>
     <string name="fires_on_map">Fires on the map</string>
-    <string name="fire_info">Fire spots seen by satellites in the last 24 hours. The redder the icon, the stronger the fire (MW). Notifications only for strong fires within %1$d km.</string>
+    <string name="fire_info">Fire spots from NASA satellites, last 24 hours. The colour shows the intensity (MW). You are notified only of high-intensity wildfires within %1$d km.</string>
     <string name="no_fires">No active fires seen in Greece in the last 24 hours.</string>
     <string name="fire_seen">Seen %1$s</string>
     <plurals name="spots">
@@ -263,7 +263,7 @@
     <string name="im_ok_prompt">“I\'m OK” button in the alert</string>
     <string name="im_ok_prompt_sub">When the earthquake was close enough to be felt where you are</string>
     <string name="fire_alerts">Fire alerts</string>
-    <string name="fire_alerts_sub">New strong fires, within the distance you pick</string>
+    <string name="fire_alerts_sub">Only for high-intensity wildfires. Small spots do not trigger a notification.</string>
     <string name="fire_radius">Distance from you</string>
     <string name="weather_alerts">EMY weather warnings</string>
     <string name="weather_alerts_sub">For the warning area you are in</string>
@@ -465,6 +465,6 @@
     <string name="map_layers">Map layers</string>
     <string name="map_layers_title">What the map shows</string>
     <string name="n_fire_text_where">Area: %1$s</string>
-    <string name="fire_info_all">Fire spots seen by satellites in the last 24 hours. The redder the icon, the stronger the fire (MW). Notifications for strong fires all over Greece.</string>
+    <string name="fire_info_all">Fire spots from NASA satellites, last 24 hours. The colour shows the intensity (MW). You are notified only of high-intensity wildfires, all over Greece.</string>
     <string name="all_greece_chip">All of Greece</string>
 </resources>
