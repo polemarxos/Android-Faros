@@ -84,28 +84,14 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+/** One of the alert pages opened from Home: 0 weather, 1 earthquakes, 2 fires, 3 preparedness. */
 @Composable
-fun AlertsScreen(data: AppData, settings: Settings, actions: Actions, now: Long, startSub: Int = 0, onGuide: () -> Unit) {
-    var sub by rememberSaveable(startSub) { mutableStateOf(startSub) }
-    Column(Modifier.fillMaxSize()) {
-        val mine = remember(data, settings, now / 60_000) { Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now) }
-        androidx.compose.material3.PrimaryScrollableTabRow(selectedTabIndex = sub, edgePadding = 8.dp) {
-            listOf(R.string.weather to mine.weather, R.string.quakes to mine.quakes, R.string.fires to mine.fires, R.string.prepare to 0)
-                .forEachIndexed { i, (t, n) ->
-                    Tab(sub == i, { sub = i }, text = {
-                        if (n > 0) androidx.compose.material3.BadgedBox(badge = { androidx.compose.material3.Badge { Text("$n") } }) {
-                            Text(stringResource(t), maxLines = 1, modifier = Modifier.padding(end = 6.dp))
-                        } else Text(stringResource(t), maxLines = 1)
-                    })
-                }
-        }
-        when (sub) {
-            0 -> WeatherList(data, settings, actions, now)
-            1 -> QuakeList(data, settings, actions, now)
-            2 -> FireList(data, settings, actions, now)
-            else -> PrepareList(settings, actions, onGuide)
-        }
+fun AlertPage(which: Int, data: AppData, settings: Settings, actions: Actions, now: Long, onGuide: () -> Unit) {
+    when (which) {
+        0 -> WeatherList(data, settings, actions, now)
+        1 -> QuakeList(data, settings, actions, now)
+        2 -> FireList(data, settings, actions, now)
+        else -> PrepareList(settings, actions, onGuide)
     }
 }
 

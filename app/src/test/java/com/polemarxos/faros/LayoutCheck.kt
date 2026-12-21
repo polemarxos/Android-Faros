@@ -43,7 +43,7 @@ class LayoutCheck {
         Prefs.setForTest(Demo.settings)
         for (lang in listOf("el", "en")) for (dark in listOf(false, true)) {
             val tag = "$lang-${if (dark) "dark" else "light"}"
-            for (tab in listOf(Tab.HOME, Tab.MORE, Tab.BEACHES)) {
+            for (tab in listOf(Tab.HOME, Tab.BEACHES)) {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches) }
                 shot.save("$lang-${if (dark) "dark" else "light"}-${tab.name.lowercase()}")
             }
@@ -58,7 +58,7 @@ class LayoutCheck {
                 shot.save("$tag-${t.name.lowercase()}")
             }
             for (sub in 0..3) {
-                shot.show(lang, dark, 1.3f) { AppScreen(Tab.ALERTS, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, alertsTab = sub) }
+                shot.show(lang, dark, 1.3f) { AppScreen(listOf(Tab.WEATHER, Tab.QUAKES, Tab.FIRES, Tab.PREPARE)[sub], {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-alerts-$sub")
             }
             shot.show(lang, dark, 1.3f) { AppScreen(Tab.GUIDE, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, guideOpen = 0) }

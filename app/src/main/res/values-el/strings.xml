@@ -5,7 +5,6 @@
     <string name="tab_pharmacies">Φαρμακεία</string>
     <string name="tab_hospitals">Νοσοκομεία</string>
     <string name="tab_map">Χάρτης</string>
-    <string name="tab_alerts">Κίνδυνοι</string>
     <string name="tab_strikes">Απεργίες</string>
     <string name="transport">Συγκοινωνίες</string>
     <string name="today">Σήμερα</string>
@@ -324,7 +323,6 @@
     <string name="land_wetland">υγρότοπος</string>
     <string name="land_beach">παραλία</string>
     <string name="source_fire_land">Τι καίγεται: ευρωπαϊκός χάρτης χρήσεων γης (CORINE) στο σημείο του δορυφόρου (τι υπάρχει εκεί, όχι επιβεβαίωση).</string>
-    <string name="tab_health">Υγεία</string>
     <string name="snow_tab">Χιόνι</string>
     <string name="snow_map">Χιόνι</string>
     <string name="cameras">Κάμερες</string>
@@ -438,42 +436,5 @@
     <string name="bch_title">Παραλίες με Γαλάζια Σημαία</string>
     <string name="bch_tab_suggest">Πρόταση</string>
     <string name="bch_tab_list">Λίστα</string>
-    <string name="tab_home">Αρχική</string>
-    <string name="tab_more">Άλλα</string>
     <string name="tab_beaches">Παραλίες</string>
-    <string name="home_loading">Φορτώνει…</string>
-    <string name="home_pharmacy">Φαρμακείο</string>
-    <string name="home_pharmacy_none">Κανένα ανοιχτό τώρα</string>
-    <string name="home_open">ανοιχτό %1$s</string>
-    <string name="home_duty">εφημερεύει %1$s</string>
-    <string name="home_hospital">Νοσοκομείο</string>
-    <string name="home_on_duty">εφημερεύει τώρα</string>
-    <string name="home_weather">Καιρός</string>
-    <string name="home_weather_none">Καμία προειδοποίηση</string>
-    <string name="home_level">%1$s</string>
-    <string name="home_yellow">Κίτρινη</string>
-    <string name="home_orange">Πορτοκαλί</string>
-    <string name="home_red">Κόκκινη</string>
-    <string name="home_fires">Φωτιές</string>
-    <string name="home_fires_none">Καμία ως %1$d km</string>
-    <string name="home_quakes">Σεισμοί</string>
-    <string name="home_quakes_none">Ήσυχα</string>
-    <string name="home_strikes">Απεργίες</string>
-    <string name="home_strikes_none">Καμία σήμερα και αύριο</string>
-    <string name="home_beach">Παραλία</string>
-    <string name="home_beach_none">Χωρίς στοιχεία ακόμα</string>
-    <string name="home_snow">Χιόνι</string>
-    <string name="home_snow_none">Χωρίς χιόνι κοντά σου</string>
-    <string name="more_beaches">%1$d παραλίες με Γαλάζια Σημαία, μποφόρ και πρόταση</string>
-    <string name="more_fuel">Πρατήρια και τιμές</string>
-    <string name="more_snow">Χιόνι τώρα και τις επόμενες 24 ώρες</string>
-    <string name="more_guide">Τι να κάνεις σε σεισμό, φωτιά ή πλημμύρα</string>
-    <plurals name="home_fires_n">
-        <item quantity="one">%d δυνατή φωτιά κοντά</item>
-        <item quantity="other">%d δυνατές φωτιές κοντά</item>
-    </plurals>
-    <plurals name="home_strikes_n">
-        <item quantity="one">%d σήμερα/αύριο</item>
-        <item quantity="other">%d σήμερα/αύριο</item>
-    </plurals>
 </resources>

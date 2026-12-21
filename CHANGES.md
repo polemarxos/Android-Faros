@@ -1,5 +1,10 @@
 # Changes
 
+## 1.15.0
+- No bottom bar any more: Home shows all 12 sections as icons, three in a row (Pharmacies, Hospitals, Weather, Earthquakes, Fires, Cameras, Beaches, Fuel, Snow, Strikes, Map, Preparedness), white icons on coloured rounded squares, with a number on Weather, Earthquakes, Fires and Strikes when something concerns you
+- "Dangers" is gone: Weather, Earthquakes and Fires are sections of their own; Preparedness ("I'm OK", the guide, emergency numbers) too
+- Every page has Back to Home (the guide goes back to Preparedness, a beach's page to the beach list)
+
 ## 1.14.0
 - New Home page: eight tiles, always shown, two in a row: nearest open pharmacy, hospital on duty, weather warnings, strong fires near you, earthquakes, strikes, best beach now and snow near you; tiles with a warning take its colour. Tap a tile to open its page
 - New bottom bar: Home, Health, Dangers, Map, Cameras, More. "More" lists Beaches, Fuel, Snow, Strikes and the preparedness guide, each with what is inside

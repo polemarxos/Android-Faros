@@ -7,7 +7,6 @@
     <string name="tab_pharmacies">Pharmacies</string>
     <string name="tab_hospitals">Hospitals</string>
     <string name="tab_map">Map</string>
-    <string name="tab_alerts">Alerts</string>
     <string name="tab_strikes">Strikes</string>
     <string name="transport">Transport</string>
     <string name="today">Today</string>
@@ -337,7 +336,6 @@
     <string name="land_wetland">wetland</string>
     <string name="land_beach">beach</string>
     <string name="source_fire_land">What is burning: EU land-cover map (CORINE) at the satellite spot (what is there, not a confirmation).</string>
-    <string name="tab_health">Health</string>
     <string name="snow_tab">Snow</string>
     <string name="snow_map">Snow</string>
     <string name="cameras">Cameras</string>
@@ -451,42 +449,5 @@
     <string name="bch_title">Blue Flag beaches</string>
     <string name="bch_tab_suggest">Suggestion</string>
     <string name="bch_tab_list">List</string>
-    <string name="tab_home">Home</string>
-    <string name="tab_more">More</string>
     <string name="tab_beaches">Beaches</string>
-    <string name="home_loading">Loading…</string>
-    <string name="home_pharmacy">Pharmacy</string>
-    <string name="home_pharmacy_none">None open now</string>
-    <string name="home_open">open %1$s</string>
-    <string name="home_duty">on duty %1$s</string>
-    <string name="home_hospital">Hospital</string>
-    <string name="home_on_duty">on duty now</string>
-    <string name="home_weather">Weather</string>
-    <string name="home_weather_none">No warnings</string>
-    <string name="home_level">%1$s</string>
-    <string name="home_yellow">Yellow</string>
-    <string name="home_orange">Orange</string>
-    <string name="home_red">Red</string>
-    <string name="home_fires">Fires</string>
-    <string name="home_fires_none">None within %1$d km</string>
-    <string name="home_quakes">Earthquakes</string>
-    <string name="home_quakes_none">Quiet</string>
-    <string name="home_strikes">Strikes</string>
-    <string name="home_strikes_none">None today or tomorrow</string>
-    <string name="home_beach">Beach</string>
-    <string name="home_beach_none">No data yet</string>
-    <string name="home_snow">Snow</string>
-    <string name="home_snow_none">No snow near you</string>
-    <string name="more_beaches">%1$d Blue Flag beaches, Beaufort and a suggestion</string>
-    <string name="more_fuel">Stations and prices</string>
-    <string name="more_snow">Snow now and over the next 24 hours</string>
-    <string name="more_guide">What to do in an earthquake, fire or flood</string>
-    <plurals name="home_fires_n">
-        <item quantity="one">%d strong fire near you</item>
-        <item quantity="other">%d strong fires near you</item>
-    </plurals>
-    <plurals name="home_strikes_n">
-        <item quantity="one">%d today/tomorrow</item>
-        <item quantity="other">%d today/tomorrow</item>
-    </plurals>
 </resources>
