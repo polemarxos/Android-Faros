@@ -53,7 +53,7 @@ object BeachWeather {
         fun f(d: Double) = String.format(Locale.ROOT, "%.3f", d)
         val vars = if (wind) "wind_speed_10m,wind_direction_10m,wind_gusts_10m,temperature_2m,weather_code" else "wave_height,sea_surface_temperature"
         return "$base?latitude=${b.joinToString(",") { f(it.lat) }}&longitude=${b.joinToString(",") { f(it.lon) }}" +
-            "&hourly=$vars&forecast_days=3&past_hours=1&timeformat=unixtime&cell_selection=" + (if (wind) "nearest" else "sea")
+            "&hourly=$vars&forecast_days=7&past_hours=1&timeformat=unixtime&cell_selection=" + (if (wind) "nearest" else "sea")
     }
 
     private suspend fun get(url: String, log: (String) -> Unit): String = withContext(Dispatchers.IO) {

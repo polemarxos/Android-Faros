@@ -438,11 +438,8 @@
     <string name="bch_updated_at">Wind updated %s</string>
     <string name="bch_waves">Waves</string>
     <string name="bch_weather_error">The weather did not load: %s</string>
-    <string name="bch_when_3h">In 3 hours</string>
     <string name="bch_when_go">When are you going?</string>
     <string name="bch_when_now">Now</string>
-    <string name="bch_when_ta">Tomorrow 17:00</string>
-    <string name="bch_when_tm">Tomorrow 11:00</string>
     <string name="bch_wind">Wind</string>
     <string name="bch_within_km">Up to %d km</string>
     <string name="bch_details">Details</string>
@@ -450,4 +447,11 @@
     <string name="bch_tab_suggest">Suggestion</string>
     <string name="bch_tab_list">List</string>
     <string name="tab_beaches">Beaches</string>
+    <string name="bch_when_pick">Pick day and time</string>
+    <string name="bch_km_pick">Other distance</string>
+    <string name="bch_next">Next</string>
+    <string name="bch_cancel">Cancel</string>
+    <string name="bch_ok">OK</string>
+    <string name="bch_when_hour">What time?</string>
+    <string name="bch_all_on_map">Beaches on the map</string>
 </resources>

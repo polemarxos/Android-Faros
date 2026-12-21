@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,6 +71,9 @@ fun ListScreen(data: BeachData, settings: BeachSettings, actions: BeachActions, 
             leadingIcon = { Icon(Icons.Outlined.Search, null) },
             trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) { Icon(Icons.Default.Clear, stringResource(R.string.bch_clear)) } },
         )
+        androidx.compose.material3.OutlinedButton(onClick = actions::showBeachesOnMap, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
+            Icon(Icons.Outlined.Map, null, Modifier.padding(end = 8.dp)); Text(stringResource(R.string.bch_all_on_map))
+        }
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
             listOf(BeachSort.DISTANCE to R.string.bch_sort_distance, BeachSort.WIND to R.string.bch_sort_wind, BeachSort.NAME to R.string.bch_sort_name).forEach { (s, l) ->

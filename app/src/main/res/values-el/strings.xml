@@ -425,11 +425,8 @@
     <string name="bch_updated_at">Ο αέρας ενημερώθηκε %s</string>
     <string name="bch_waves">Κύμα</string>
     <string name="bch_weather_error">Δεν φόρτωσε ο καιρός: %s</string>
-    <string name="bch_when_3h">Σε 3 ώρες</string>
     <string name="bch_when_go">Πότε θα πας;</string>
     <string name="bch_when_now">Τώρα</string>
-    <string name="bch_when_ta">Αύριο 17:00</string>
-    <string name="bch_when_tm">Αύριο 11:00</string>
     <string name="bch_wind">Άνεμος</string>
     <string name="bch_within_km">Έως %d km</string>
     <string name="bch_details">Λεπτομέρειες</string>
@@ -437,4 +434,11 @@
     <string name="bch_tab_suggest">Πρόταση</string>
     <string name="bch_tab_list">Λίστα</string>
     <string name="tab_beaches">Παραλίες</string>
+    <string name="bch_when_pick">Επίλεξε ημέρα και ώρα</string>
+    <string name="bch_km_pick">Άλλη απόσταση</string>
+    <string name="bch_next">Επόμενο</string>
+    <string name="bch_cancel">Άκυρο</string>
+    <string name="bch_ok">OK</string>
+    <string name="bch_when_hour">Τι ώρα;</string>
+    <string name="bch_all_on_map">Οι παραλίες στον χάρτη</string>
 </resources>

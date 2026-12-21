@@ -1,5 +1,11 @@
 # Changes
 
+## 1.16.0
+- Beaches, "When will you go?": Now, or pick any day of the coming week and an hour (wind and sea forecast now covers 7 days)
+- Beaches, "How far?": 20 km (now the default), 50 km, or any distance from 5 to 300 km or all of Greece
+- Beach list: a button that opens the map with all the beaches
+- The Map tile always opens the map where you are now
+
 ## 1.15.0
 - No bottom bar any more: Home shows all 12 sections as icons, three in a row (Pharmacies, Hospitals, Weather, Earthquakes, Fires, Cameras, Beaches, Fuel, Snow, Strikes, Map, Preparedness), white icons on coloured rounded squares, with a number on Weather, Earthquakes, Fires and Strikes when something concerns you
 - "Dangers" is gone: Weather, Earthquakes and Fires are sections of their own; Preparedness ("I'm OK", the guide, emergency numbers) too

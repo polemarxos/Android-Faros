@@ -366,6 +366,7 @@ class CoreTests {
         val b = com.polemarxos.faros.beach.BeachRepo
         val l = b.parseList(java.io.File("src/main/assets/beaches.json").readText())
         org.junit.Assert.assertTrue("bundled beach list must be valid", b.valid(l))
+        org.junit.Assert.assertEquals(20, com.polemarxos.faros.beach.BeachSettings().maxKm)
         val me = com.polemarxos.faros.data.LatLon(37.9, 23.7)
         val calm = l.beaches.minBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }
         val windy = l.beaches.sortedBy { com.polemarxos.faros.beach.BeachGeo.km(me, it.lat, it.lon) }[1]

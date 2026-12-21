@@ -18,7 +18,7 @@ enum class BeachSort { DISTANCE, WIND, NAME }
 
 data class BeachSettings(
     /** Recommendation radius in km, null = all of Greece. */
-    val maxKm: Int? = 50,
+    val maxKm: Int? = 20,
     val sort: BeachSort = BeachSort.DISTANCE,
 )
 
@@ -33,7 +33,7 @@ object BeachPrefs {
         val p = c.getSharedPreferences("beaches", Context.MODE_PRIVATE)
         sp = p
         _s.value = BeachSettings(
-            maxKm = p.getInt("maxKm", 50).takeIf { it > 0 },
+            maxKm = p.getInt("maxKm", 20).takeIf { it > 0 },
             sort = runCatching { BeachSort.valueOf(p.getString("sort", "DISTANCE")!!) }.getOrDefault(BeachSort.DISTANCE),
         )
     }
@@ -54,6 +54,8 @@ interface BeachActions {
     fun open(b: Beach?) {}
     fun navigate(b: Beach) {}
     fun showOnMap(b: Beach) {}
+    /** The map with every beach (Beaches layer). */
+    fun showBeachesOnMap() {}
     fun openUrl(url: String) {}
     fun refresh() {}
     fun askLocation() {}

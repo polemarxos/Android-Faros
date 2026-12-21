@@ -36,14 +36,15 @@ fun BeachesScreen(data: BeachData, settings: BeachSettings, actions: BeachAction
         return
     }
     var sub by rememberSaveable { mutableIntStateOf(0) }
-    var whenGo by rememberSaveable { mutableStateOf(When.NOW) }
+    // null = now; otherwise the time the user picked.
+    var goAt by rememberSaveable { mutableStateOf<Long?>(null) }
     Column(Modifier.fillMaxSize()) {
         PrimaryTabRow(selectedTabIndex = sub) {
             Tab(sub == 0, { sub = 0 }, text = { Text(stringResource(R.string.bch_tab_suggest), maxLines = 1) }, icon = { Icon(Icons.Default.ThumbUp, null) })
             Tab(sub == 1, { sub = 1 }, text = { Text(stringResource(R.string.bch_tab_list), maxLines = 1) }, icon = { Icon(Icons.Default.FormatListBulleted, null) })
         }
         Box(Modifier.weight(1f)) {
-            if (sub == 0) SuggestScreen(data, settings, actions, now, whenGo) { whenGo = it }
+            if (sub == 0) SuggestScreen(data, settings, actions, now, goAt) { goAt = it }
             else ListScreen(data, settings, actions, now)
         }
     }

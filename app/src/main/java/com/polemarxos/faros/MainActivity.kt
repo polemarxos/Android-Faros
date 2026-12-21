@@ -98,7 +98,12 @@ class MainActivity : AppCompatActivity(), Actions {
             }
             FarosTheme(settings.theme, settings.dynamicColor) {
                 AppScreen(
-                    tab, { if (it != Tab.BEACHES) beachOpen = null; tab = it }, data, settings, status, this, now, focus, snackbar,
+                    tab, {
+                        if (it != Tab.BEACHES) beachOpen = null
+                        // The Map tile always opens the map where the user is now (not where an earlier "on map" left it).
+                        if (it == Tab.MAP) focus = null
+                        tab = it
+                    }, data, settings, status, this, now, focus, snackbar,
                     beaches = beaches, beachSettings = beachSettings, beachOpen = beachOpen,
                 )
             }
@@ -250,6 +255,11 @@ class MainActivity : AppCompatActivity(), Actions {
     override fun navigate(b: com.polemarxos.faros.beach.Beach) = navigate(b.lat, b.lon, b.el)
 
     override fun showOnMap(b: com.polemarxos.faros.beach.Beach) = showOnMap(MapFocus(Layer.BEACHES, b.lat, b.lon, 13.0))
+
+    override fun showBeachesOnMap() {
+        val me = Repo.data.value.loc
+        showOnMap(MapFocus(Layer.BEACHES, me?.lat ?: 38.4, me?.lon ?: 24.0, if (me != null) 10.0 else 6.5))
+    }
 
     override fun showOnMap(focus: MapFocus) {
         this.focus = focus

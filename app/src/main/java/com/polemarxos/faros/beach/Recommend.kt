@@ -34,7 +34,7 @@ data class Pick(
 
 object Recommend {
     /** Distance choices in km; null = all of Greece. */
-    val distances: List<Int?> = listOf(20, 50, 100, 200, null)
+    val distances: List<Int> = listOf(20, 50)
 
     /**
      * Lower is better. Wind matters most (2 Bf or less is ideal for swimming), then waves, gusts,
