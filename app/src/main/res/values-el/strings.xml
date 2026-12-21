@@ -252,7 +252,7 @@
     <string name="im_ok_prompt">Κουμπί «Είμαι καλά» στην ειδοποίηση</string>
     <string name="im_ok_prompt_sub">Όταν ο σεισμός ήταν αρκετά κοντά ώστε να έγινε αισθητός εκεί που είστε</string>
     <string name="fire_alerts">Ειδοποιήσεις φωτιάς</string>
-    <string name="fire_alerts_sub">Νέες εστίες κοντά στην τελευταία σας θέση</string>
+    <string name="fire_alerts_sub">Νέες δυνατές φωτιές, στην απόσταση που διαλέγετε</string>
     <string name="fire_radius">Απόσταση από εσάς</string>
     <string name="weather_alerts">Προειδοποιήσεις ΕΜΥ</string>
     <string name="weather_alerts_sub">Για την περιοχή προειδοποιήσεων όπου βρίσκεστε</string>
@@ -451,4 +451,7 @@
     <string name="bch_fav_remove">Αφαίρεση από τις αγαπημένες</string>
     <string name="map_layers">Επίπεδα χάρτη</string>
     <string name="map_layers_title">Τι να δείχνει ο χάρτης</string>
+    <string name="n_fire_text_where">Περιοχή: %1$s</string>
+    <string name="fire_info_all">Εστίες φωτιάς που είδαν οι δορυφόροι τις τελευταίες 24 ώρες. Όσο πιο κόκκινο το εικονίδιο, τόσο πιο δυνατή η φωτιά (MW). Ειδοποίηση για δυνατές φωτιές σε όλη την Ελλάδα.</string>
+    <string name="all_greece_chip">Όλη η Ελλάδα</string>
 </resources>

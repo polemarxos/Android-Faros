@@ -412,6 +412,12 @@ class CoreTests {
         org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "h"))))
         org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "85"))))
         org.junit.Assert.assertTrue("small spots hidden by default", com.polemarxos.faros.data.Settings().hideSmallFires)
+        // alerts for all of Greece by default; a fire far away then matches even without a position
+        val all = com.polemarxos.faros.data.Settings()
+        org.junit.Assert.assertEquals(0, all.quakeRadiusKm); org.junit.Assert.assertEquals(0, all.fireRadiusKm)
+        org.junit.Assert.assertTrue(w.fireMatches(f(20.0, lat = 35.3), all, null))
+        org.junit.Assert.assertFalse(w.fireMatches(f(20.0, lat = 35.3), all.copy(fireRadiusKm = 30), com.polemarxos.faros.data.LatLon(38.0, 23.7)))
+        org.junit.Assert.assertTrue(com.polemarxos.faros.work.Push.topics(all, null).containsAll(com.polemarxos.faros.data.EmyRegion.entries.map { "faros_f_${it.name}" }))
         val t = com.polemarxos.faros.ui.Texts
         // redder (less green) as the power grows
         val g = listOf(10.0, 25.0, 50.0, 100.0, 300.0, 1000.0).map { android.graphics.Color.green(t.fireColor(it)) }

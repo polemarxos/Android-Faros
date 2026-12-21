@@ -44,7 +44,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -272,19 +272,17 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
 
     Box(Modifier.fillMaxSize()) {
         AndroidView({ map }, Modifier.fillMaxSize())
-        // Layers (chosen "X2", like Google Maps): the current layer's name on the left, a Layers button on the right
-        // that opens a sheet with all eight layers at once.
+        // Layers: the current layer's name top left; tapping it opens a sheet with all eight layers at once.
         var sheet by remember { mutableStateOf(startSheet) }
         Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = MaterialTheme.shapes.extraLarge, tonalElevation = 3.dp, shadowElevation = 3.dp, onClick = { sheet = true }) {
-                Row(Modifier.padding(start = 6.dp, end = 14.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(start = 6.dp, end = 8.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     LayerBadge(layer, 28.dp)
                     androidx.compose.foundation.layout.Spacer(Modifier.width(8.dp))
                     Text(stringResource(HomeSections.title(layerTab(layer))), style = MaterialTheme.typography.titleSmall)
+                    Icon(Icons.Default.ArrowDropDown, stringResource(R.string.map_layers), Modifier.padding(start = 2.dp))
                 }
             }
-            androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
-            SmallFloatingActionButton(onClick = { sheet = true }) { Icon(Icons.Default.Layers, stringResource(R.string.map_layers)) }
         }
         if (sheet) LayerSheet(layer, { layer = it; picked = null; sheet = false }) { sheet = false }
         SmallFloatingActionButton(
@@ -325,15 +323,6 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     IconButton(onClick = { picked = null }, modifier = Modifier.align(Alignment.TopEnd).size(36.dp)) {
                         Icon(Icons.Default.Close, stringResource(R.string.close))
                     }
-                }
-            }
-        }
-        if (layer == Layer.FIRES && picked == null) {
-            Surface(Modifier.align(Alignment.BottomCenter).padding(bottom = 64.dp), shape = MaterialTheme.shapes.medium, tonalElevation = 3.dp) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 12.dp)) {
-                    Text(com.polemarxos.faros.work.Alerts.shown(data.fires.items, settings.hideSmallFires).size.let { n -> androidx.compose.ui.res.pluralStringResource(R.plurals.fires_count, n, n) }, style = MaterialTheme.typography.labelLarge)
-                    Spacer(Modifier.size(8.dp))
-                    TextButton(onClick = { actions.openUrl(com.polemarxos.faros.net.Sources.FIRE_RISK_PAGE) }) { Text(stringResource(R.string.fire_risk_map)) }
                 }
             }
         }

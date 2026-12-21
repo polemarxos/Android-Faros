@@ -16,11 +16,11 @@ data class Settings(
     val quakeAlerts: Boolean = true,
     val quakeMinMag: Double = 4.0,
     /** 0 = all of Greece */
-    val quakeRadiusKm: Int = 200,
+    val quakeRadiusKm: Int = 0,   // 0 = all of Greece
     val imOkPrompt: Boolean = true,
     // Fires
     val fireAlerts: Boolean = true,
-    val fireRadiusKm: Int = 30,
+    val fireRadiusKm: Int = 0,    // 0 = all of Greece
     val hideSmallFires: Boolean = true,   // small spots hidden unless the user turns them on
     // Weather warnings (EMY)
     val weatherAlerts: Boolean = true,
@@ -66,10 +66,10 @@ object Prefs {
         state.value = Settings(
             quakeAlerts = p.getBoolean("quakeAlerts", d.quakeAlerts),
             quakeMinMag = p.getFloat("quakeMinMag", d.quakeMinMag.toFloat()).toDouble(),
-            quakeRadiusKm = p.getInt("quakeRadiusKm", d.quakeRadiusKm),
+            quakeRadiusKm = p.getInt("quakeRadiusKm", d.quakeRadiusKm).let { if (!p.getBoolean("allGreece2", false) && it == 200) 0 else it },
             imOkPrompt = p.getBoolean("imOkPrompt", d.imOkPrompt),
             fireAlerts = p.getBoolean("fireAlerts", d.fireAlerts),
-            fireRadiusKm = p.getInt("fireRadiusKm", d.fireRadiusKm),
+            fireRadiusKm = p.getInt("fireRadiusKm", d.fireRadiusKm).let { if (!p.getBoolean("allGreece2", false) && it == 30) 0 else it },
             hideSmallFires = p.getBoolean("hideSmallFires", d.hideSmallFires),
             weatherAlerts = p.getBoolean("weatherAlerts", d.weatherAlerts),
             weatherMinLevel = p.getInt("weatherMinLevel", d.weatherMinLevel),
@@ -117,6 +117,7 @@ object Prefs {
             ?.putBoolean("imOkPrompt", s.imOkPrompt)
             ?.putBoolean("fireAlerts", s.fireAlerts)
             ?.putInt("fireRadiusKm", s.fireRadiusKm)
+            ?.putBoolean("allGreece2", true)   // old defaults (200 / 30 km) became "all of Greece" once
             ?.putBoolean("hideSmallFires", s.hideSmallFires)
             ?.putBoolean("weatherAlerts", s.weatherAlerts)
             ?.putInt("weatherMinLevel", s.weatherMinLevel)

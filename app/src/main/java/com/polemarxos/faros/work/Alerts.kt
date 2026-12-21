@@ -51,7 +51,7 @@ object Alerts {
     }
 
     fun fireMatches(f: Fire, s: Settings, me: LatLon?): Boolean =
-        s.fireAlerts && me != null && Geo.km(me, f.lat, f.lon) <= s.fireRadiusKm
+        s.fireAlerts && (s.fireRadiusKm <= 0 || (me != null && Geo.km(me, f.lat, f.lon) <= s.fireRadiusKm))   // 0 = all of Greece
 
     /** Identity of one satellite spot (≈ 1 km cell). */
     fun fireKey(f: Fire) = "%.2f,%.2f".format(java.util.Locale.US, Math.round(f.lat * 100) / 100.0, Math.round(f.lon * 100) / 100.0)
@@ -97,7 +97,7 @@ object Alerts {
         return ForYou(
             weather = warnings.count { it.regionCode in watched && it.expires > now && it.onset < now + 24 * 3600_000L },
             quakes = quakes.count { now - it.time < 24 * 3600_000L && quakeMatches(it, s, me) },
-            fires = if (me == null) 0 else clusters(fires.filter { now - it.time <= 24 * 3600_000L && fireMatches(it, s, me) }).count(::strong),
+            fires = clusters(fires.filter { now - it.time <= 24 * 3600_000L && fireMatches(it, s, me) }).count(::strong),
         )
     }
 
@@ -160,11 +160,12 @@ object Alerts {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
-    fun postFire(context: Context, f: Fire, me: LatLon, count: Int, land: List<com.polemarxos.faros.net.Land>? = null, mw: Double = f.frp) {
+    fun postFire(context: Context, f: Fire, me: LatLon?, count: Int, land: List<com.polemarxos.faros.net.Land>? = null, mw: Double = f.frp) {
         if (!allowed(context)) return
         val id = 3000 + (fireKey(f).hashCode() and 0xffff)
-        val km = Geo.km(me, f.lat, f.lon)
-        val text = context.getString(R.string.n_fire_text, Geo.formatKm(km), Texts.direction(context, me.lat, me.lon, f.lat, f.lon), Texts.townNear(context, f.lat, f.lon)) +
+        // Without a known position (alerts for all of Greece) the text says only where the fire is.
+        val text = (if (me != null) context.getString(R.string.n_fire_text, Geo.formatKm(Geo.km(me, f.lat, f.lon)), Texts.direction(context, me.lat, me.lon, f.lat, f.lon), Texts.townNear(context, f.lat, f.lon))
+            else context.getString(R.string.n_fire_text_where, Texts.townNear(context, f.lat, f.lon).ifBlank { "%.2f, %.2f".format(java.util.Locale.US, f.lat, f.lon) })) +
             "\n" + context.getString(R.string.fire_power, Texts.mw(mw)) +
             (land?.let { "\n" + Texts.landLine(context, it) } ?: "")
         val b = NotificationCompat.Builder(context, CH_FIRE)

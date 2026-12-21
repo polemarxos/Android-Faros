@@ -242,7 +242,7 @@ private fun FireList(data: AppData, settings: Settings, actions: Actions, now: L
                 }
             }
         }
-        item { Notice(Icons.Default.Info, stringResource(R.string.fire_info, settings.fireRadiusKm)) }
+        item { Notice(Icons.Default.Info, if (settings.fireRadiusKm <= 0) stringResource(R.string.fire_info_all) else stringResource(R.string.fire_info, settings.fireRadiusKm)) }
         item { SwitchRow(stringResource(R.string.hide_small_fires), null, settings.hideSmallFires) { on -> com.polemarxos.faros.data.Prefs.update { it.copy(hideSmallFires = on) } } }
         item { FeedStatus(data.fires, actions::refresh) }
         if (!data.fires.loading && groups.isEmpty()) item { Empty(stringResource(R.string.no_fires)) }

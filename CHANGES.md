@@ -1,5 +1,10 @@
 # Changes
 
+## 1.18.0
+- Earthquake and fire alerts are for all of Greece by default (fires now have an "All of Greece" choice; the old defaults 200 km / 30 km switch to it once)
+- Settings: distance choices wrap onto a second line instead of scrolling sideways
+- Map: tap the layer name (top left) to pick a layer; the extra Layers button and the fire-count bar are gone
+
 ## 1.17.0
 - Beaches: the suggestion knows which way each beach looks out to sea. Wind from the land keeps the water by the beach calm, wind from the sea brings waves onto it; the beach page says which way the beach faces and where the wind comes from, with "Wind from land" / "Waves on the shore" chips (directions worked out from Natural Earth coastlines, tools/beach_facing.py)
 - Beaches: favourites with a red heart in the list and on the beach page; favourites come first in the list

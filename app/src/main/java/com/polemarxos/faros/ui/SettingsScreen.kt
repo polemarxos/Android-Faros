@@ -67,8 +67,10 @@ internal fun SwitchRow(title: String, sub: String? = null, checked: Boolean, ena
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun <T> Choices(options: List<Pair<T, String>>, selected: T, enabled: Boolean = true, onPick: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    // Wraps onto a second line instead of scrolling sideways.
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         options.forEach { (v, label) -> FilterChip(v == selected, { onPick(v) }, label = { Text(label) }, enabled = enabled) }
     }
 }
@@ -99,7 +101,7 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
         item {
             Text(stringResource(R.string.quake_radius), style = MaterialTheme.typography.bodyLarge)
             Choices(
-                listOf(50 to "50 km", 100 to "100 km", 200 to "200 km", 400 to "400 km", 0 to stringResource(R.string.all_greece)),
+                listOf(50 to "50 km", 100 to "100 km", 200 to "200 km", 400 to "400 km", 0 to stringResource(R.string.all_greece_chip)),
                 s.quakeRadiusKm, s.quakeAlerts,
             ) { v -> Prefs.update { it.copy(quakeRadiusKm = v) } }
         }
@@ -110,7 +112,7 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
         item { SwitchRow(stringResource(R.string.fire_alerts), stringResource(R.string.fire_alerts_sub), s.fireAlerts) { on -> Prefs.update { it.copy(fireAlerts = on) } } }
         item {
             Text(stringResource(R.string.fire_radius), style = MaterialTheme.typography.bodyLarge)
-            Choices(listOf(10, 20, 30, 50, 100).map { it to "$it km" }, s.fireRadiusKm, s.fireAlerts) { v -> Prefs.update { it.copy(fireRadiusKm = v) } }
+            Choices(listOf(10, 20, 30, 50, 100).map { it to "$it km" } + (0 to stringResource(R.string.all_greece_chip)), s.fireRadiusKm, s.fireAlerts) { v -> Prefs.update { it.copy(fireRadiusKm = v) } }
         }
         item { SwitchRow(stringResource(R.string.hide_small_fires), stringResource(R.string.hide_small_fires_sub), s.hideSmallFires) { on -> Prefs.update { it.copy(hideSmallFires = on) } } }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }

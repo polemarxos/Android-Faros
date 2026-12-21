@@ -35,7 +35,8 @@ object Push {
         // Every strike, always (transport ones are in this topic too).
         t += "faros_s_all"
         if (s.weatherAlerts) Alerts.watchedRegions(s, me).forEach { t += "faros_w_$it" }
-        if (s.fireAlerts && me != null) {
+        if (s.fireAlerts && s.fireRadiusKm <= 0) EmyRegion.entries.forEach { t += "faros_f_${it.name}" }   // all of Greece
+        else if (s.fireAlerts && me != null) {
             EmyRegion.entries.filter { r -> r.anchors.any { Geo.km(me.lat, me.lon, it.first, it.second) <= s.fireRadiusKm + 70 } }
                 .ifEmpty { listOf(EmyRegion.at(me.lat, me.lon)) }
                 .forEach { t += "faros_f_${it.name}" }
@@ -108,7 +109,7 @@ object Push {
                     key in seen -> "fire already shown"
                     now - f.time > 24 * 3600_000L -> "fire older than 24 h: not shown"
                     f.frp < Alerts.STRONG_MW && n < 3 -> "small fire (${com.polemarxos.faros.ui.Texts.mw(f.frp)}): no notification"
-                    me == null || !Alerts.fireMatches(f, s, me) -> "fire ${me?.let { Geo.formatKm(Geo.km(it, f.lat, f.lon)) } ?: "?"} away: not for you"
+                    !Alerts.fireMatches(f, s, me) -> "fire ${me?.let { Geo.formatKm(Geo.km(it, f.lat, f.lon)) } ?: "?"} away: not for you"
                     else -> {
                         seen += key; Cache.setSeen("f", seen)
                         // Runs on Firebase's background thread: a short look-up of what is at the spot.
