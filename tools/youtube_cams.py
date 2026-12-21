@@ -162,6 +162,8 @@ def main():
             title, chan, cid = sn.get('title', '').strip(), sn.get('channelTitle', ''), sn.get('channelId', '')
             fx = fix.get(v['id']) or fix.get(cid) or {}
             if fx.get('hide'): skip('hidden by hand'); continue
+            # A show that switches between many cameras (e.g. Snow Report TV) is not one place; snowreport.gr streams are listed apart anyway.
+            if re.search(r'(?i)snow\s*report|snowreport|multi[- ]?cam|all cameras|όλες οι κάμερες', title + ' ' + chan): skip('multi-camera show'); continue
             if sn.get('liveBroadcastContent') != 'live' or not ls.get('actualStartTime') or ls.get('actualEndTime'): skip('not on air'); continue
             if not st.get('embeddable') or st.get('privacyStatus') != 'public': skip('not embeddable/public'); continue
             rr = (v.get('contentDetails') or {}).get('regionRestriction') or {}
