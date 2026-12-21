@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1797820951793,
+ "updated": 1797849916268,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -48,7 +48,7 @@
    "lon": 22.206544,
    "url": "https://www.snowreport.gr/snowcam/elatochori",
    "name": "Elatochori Live",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Φαλακρό Live",
@@ -168,7 +168,7 @@
    "lon": 22.182,
    "url": "https://www.snowreport.gr/snowcam/metsovo/plateia.html",
    "name": "Mestovo Square",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Μέτσοβο Kassaros",
