@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.Water
 import androidx.compose.material.icons.filled.WaterDrop
 import androidx.compose.material.icons.filled.Whatshot
-import androidx.compose.material.icons.outlined.LocalFireDepartment
-import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.Cloud
 import androidx.compose.material.icons.filled.Info
@@ -275,13 +273,10 @@ fun FireCard(f: Fire, me: LatLon?, now: Long, actions: Actions, count: Int = 1, 
     val context = LocalContext.current
     Column(if (bare) Modifier else Modifier.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            // Strong fire: flame on a filled circle. Small spot: outlined flame in a ring. Redder = more MW.
+            // Same icon for every fire: white flame on a filled circle; light yellow when small, orange → deep red by MW when strong. Redder = more MW.
             val c = Color(Texts.fireColor(f.frp, strong))
-            Box(
-                Modifier.size(44.dp).then(if (strong) Modifier.background(c, CircleShape) else Modifier.border(3.dp, c, CircleShape)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(if (strong) Icons.Default.Whatshot else Icons.Outlined.LocalFireDepartment, null, tint = if (strong) Color.White else c)
+            Box(Modifier.size(44.dp).background(c, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Whatshot, null, tint = Color.White)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {

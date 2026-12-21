@@ -21,7 +21,7 @@ data class Settings(
     // Fires
     val fireAlerts: Boolean = true,
     val fireRadiusKm: Int = 30,
-    val hideSmallFires: Boolean = false,
+    val hideSmallFires: Boolean = true,   // small spots hidden unless the user turns them on
     // Weather warnings (EMY)
     val weatherAlerts: Boolean = true,
     val weatherMinLevel: Int = 3,

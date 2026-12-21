@@ -102,27 +102,32 @@ object Texts {
     /** Fire power as text: "2,5 MW", "140 MW". */
     fun mw(v: Double): String = if (v < 10) "%.1f MW".format(java.util.Locale.getDefault(), v) else "%.0f MW".format(java.util.Locale.getDefault(), v)
 
-    /** Small spots: one quiet grey, whatever their MW (chosen by the user). */
-    const val SMALL_FIRE = 0xFF8A8A80.toInt()
+    /** Small spots (chosen by the user, "E5a"): very light yellow at 2 MW → light amber at 9 MW. */
+    private val SMALL_MW = doubleArrayOf(2.0, 5.0, 9.0)
+    private val SMALL_COL = intArrayOf(0xFFFBE58A.toInt(), 0xFFF9D66B.toInt(), 0xFFF7C548.toInt())
+
+    fun smallFireColor(mw: Double): Int = blend(mw, SMALL_MW, SMALL_COL)
+
+    private fun blend(mw: Double, at: DoubleArray, col: IntArray): Int {
+        if (mw <= at[0]) return col[0]
+        for (i in 0 until at.size - 1) if (mw <= at[i + 1]) {
+            val f = (kotlin.math.ln(mw / at[i]) / kotlin.math.ln(at[i + 1] / at[i])).toFloat()
+            return androidx.core.graphics.ColorUtils.blendARGB(col[i], col[i + 1], f)
+        }
+        return col.last()
+    }
     private val FIRE_MW = doubleArrayOf(10.0, 25.0, 50.0, 100.0, 300.0)
     private val FIRE_COL = intArrayOf(0xFFFB8C00.toInt(), 0xFFF4511E.toInt(), 0xFFE53935.toInt(), 0xFFC62828.toInt(), 0xFF8E0000.toInt())
 
     /** Colour of a strong fire by power: 10 MW orange → 25 → 50 → 100 → 300+ MW deep red, blended on a log scale. */
-    fun fireColor(mw: Double): Int {
-        if (mw <= FIRE_MW[0]) return FIRE_COL[0]
-        for (i in 0 until FIRE_MW.size - 1) if (mw <= FIRE_MW[i + 1]) {
-            val f = (kotlin.math.ln(mw / FIRE_MW[i]) / kotlin.math.ln(FIRE_MW[i + 1] / FIRE_MW[i])).toFloat()
-            return androidx.core.graphics.ColorUtils.blendARGB(FIRE_COL[i], FIRE_COL[i + 1], f)
-        }
-        return FIRE_COL.last()
-    }
+    fun fireColor(mw: Double): Int = blend(mw, FIRE_MW, FIRE_COL)
 
-    /** Icon colour for a fire group: grey when small, otherwise by its power. */
-    fun fireColor(mw: Double, strong: Boolean): Int = if (strong) fireColor(mw) else SMALL_FIRE
+    /** Icon colour for a fire group: light yellow scale when small, orange → deep red when strong. */
+    fun fireColor(mw: Double, strong: Boolean): Int = if (strong) fireColor(mw) else smallFireColor(mw)
 
-    /** Map dot size: small spots 12, strong ones 16 (10 MW) up to 32 (300 MW+). */
-    fun fireDot(mw: Double, strong: Boolean): Float = if (!strong) 12f
-        else (16 + 16 * (kotlin.math.log10(mw.coerceAtLeast(10.0) / 10.0) / kotlin.math.log10(30.0))).toFloat().coerceIn(16f, 32f)
+    /** Map dot size (with a white flame inside): small spots 22, strong ones 24 (10 MW) up to 36 (300 MW+). */
+    fun fireDot(mw: Double, strong: Boolean): Float = if (!strong) 22f
+        else (24 + 12 * (kotlin.math.log10(mw.coerceAtLeast(10.0) / 10.0) / kotlin.math.log10(30.0))).toFloat().coerceIn(24f, 36f)
 
     fun levelColor(level: Int): Int = when (level) { 4 -> 0xFFD32F2F.toInt(); 3 -> 0xFFF57C00.toInt(); else -> 0xFFFBC02D.toInt() }
 

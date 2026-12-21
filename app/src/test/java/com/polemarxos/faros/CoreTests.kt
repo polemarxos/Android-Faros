@@ -384,13 +384,16 @@ class CoreTests {
         org.junit.Assert.assertTrue(w.strong(listOf(f(1.0), f(1.0), f(1.0))))
         org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "h"))))
         org.junit.Assert.assertTrue(w.strong(listOf(f(2.0, "85"))))
+        org.junit.Assert.assertTrue("small spots hidden by default", com.polemarxos.faros.data.Settings().hideSmallFires)
         val t = com.polemarxos.faros.ui.Texts
         // redder (less green) as the power grows
         val g = listOf(10.0, 25.0, 50.0, 100.0, 300.0, 1000.0).map { android.graphics.Color.green(t.fireColor(it)) }
         org.junit.Assert.assertTrue(g.toString(), g[0] > g[1] && g[1] > g[2] && g[2] > g[3] && g[3] > g[4] && g[4] == g[5])
-        org.junit.Assert.assertEquals(t.SMALL_FIRE, t.fireColor(8.0, false))
+        org.junit.Assert.assertEquals(0xFFFBE58A.toInt(), t.fireColor(1.5, false))
+        org.junit.Assert.assertEquals(0xFFF9D66B.toInt(), t.fireColor(5.0, false))
+        org.junit.Assert.assertEquals(0xFFF7C548.toInt(), t.fireColor(9.5, false))
         org.junit.Assert.assertEquals(0xFFE53935.toInt(), t.fireColor(50.0, true))
-        org.junit.Assert.assertTrue(t.fireDot(2.0, false) < t.fireDot(10.0, true) && t.fireDot(300.0, true) == 32f)
+        org.junit.Assert.assertTrue(t.fireDot(2.0, false) == 22f && t.fireDot(10.0, true) == 24f && t.fireDot(300.0, true) == 36f)
     }
 
     @Test fun fireLand() {

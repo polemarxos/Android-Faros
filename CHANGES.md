@@ -1,5 +1,10 @@
 # Changes
 
+## 1.13.0
+- Fires: one icon for every fire (white flame on a filled circle). Small spots: very light yellow at 2 MW → light amber at 9 MW; strong fires: orange at 10 MW → red → deep red at 300+ MW
+- Map: every fire dot has a white flame inside; small spots 22 dp so they are easy to see, strong ones 24 → 36 dp by MW
+- Small spots are hidden by default (switch "Hide small spots" in the Fires list and in Settings)
+
 ## 1.12.0
 - Cameras: the YouTube tab is gone again; the Cameras tab now has three sections by provider (YouTube, mountains and ski resorts, Windy), each with its own icon and colour that the map uses too: YouTube red play, Windy blue camera, mountains green landscape (grey when off air)
 - YouTube list leaves out shows that switch between many cameras (Snow Report TV)

@@ -96,6 +96,18 @@ private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = nu
     return BitmapDrawable(context.resources, bmp)
 }
 
+/** Fire marker: coloured dot with a white edge and a white flame inside. */
+private fun fireDot(context: Context, color: Int, sizeDp: Float): BitmapDrawable {
+    val bmp = dot(context, color, sizeDp).bitmap
+    val c = Canvas(bmp)
+    val s = bmp.width
+    androidx.core.content.ContextCompat.getDrawable(context, com.polemarxos.faros.R.drawable.ic_flame)?.apply {
+        val m = (s * 0.22f).toInt()
+        setBounds(m, m, s - m, s - m); draw(c)
+    }
+    return BitmapDrawable(context.resources, bmp)
+}
+
 @Composable
 fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, focus: MapFocus?) {
     val context = LocalContext.current
@@ -168,7 +180,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                 val power = com.polemarxos.faros.work.Alerts.power(g)
                 g.forEach { f -> map.overlays += Marker(map).apply {
                     position = GeoPoint(f.lat, f.lon)
-                    icon = dot(context, Texts.fireColor(power, strong), Texts.fireDot(power, strong))
+                    icon = fireDot(context, Texts.fireColor(power, strong), Texts.fireDot(power, strong))
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.F(f); true }
                 } }

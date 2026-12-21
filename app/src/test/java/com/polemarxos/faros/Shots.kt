@@ -132,7 +132,7 @@ object Demo {
 
     val empty = AppData(locState = LocState.NO_PERMISSION)
 
-    val settings = Settings(dynamicColor = false, contacts = listOf(Contact("Μαμά", "6900000000"), Contact("Νίκος", "6911111111")),
+    val settings = Settings(dynamicColor = false, hideSmallFires = false, contacts = listOf(Contact("Μαμά", "6900000000"), Contact("Νίκος", "6911111111")),
         areas = listOf(Area("Αθήνα - Κολωνάκι", "kolonaki-athina", "ΑΤΤΙΚΗΣ")))
 
     val status = Status(notifications = true, language = "", version = "1.0.0", xiaomi = true)
