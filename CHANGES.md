@@ -1,5 +1,8 @@
 # Changes
 
+## 1.7.3
+- Strikes: the "Alerts for all strikes" switch (schools, hospitals, public sector and others, not only transport) is now also in the Strikes tab, under the alerts note; the source note no longer talks only about transport
+
 ## 1.7.2
 - Updates: Faros now looks for a new version every time it is opened or brought back to the screen (at most once an hour), not once a day; a failed check is tried again next time
 

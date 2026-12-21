@@ -14,13 +14,13 @@
     <string name="no_strikes">Δεν έχουν ανακοινωθεί απεργίες για τις επόμενες εβδομάδες.</string>
     <string name="strike_now">Τώρα</string>
     <string name="read_more">Περισσότερα</string>
-    <string name="source_strikes">Πηγή: apergia.gr (ημερολόγιο απεργιών). Επιβεβαιώστε με τον φορέα της συγκοινωνίας πριν μετακινηθείτε.</string>
+    <string name="source_strikes">Πηγή: apergia.gr (ημερολόγιο απεργιών). Επιβεβαιώστε με τον φορέα (συγκοινωνία, σχολείο, υπηρεσία) πριν μετακινηθείτε.</string>
     <string name="strike_alert_transport">Λαμβάνετε ειδοποίηση για κάθε νέα απεργία στις συγκοινωνίες και υπενθύμιση το προηγούμενο βράδυ.</string>
     <string name="strike_alert_all">Λαμβάνετε ειδοποίηση για κάθε νέα απεργία και υπενθύμιση το προηγούμενο βράδυ.</string>
     <string name="strike_alert_off">Οι ειδοποιήσεις απεργιών είναι κλειστές. Ανοίξτε τις από τις Ρυθμίσεις.</string>
     <string name="strike_alerts">Απεργίες στις συγκοινωνίες</string>
     <string name="strike_alerts_sub">Μετρό, ΗΣΑΠ, τραμ, λεωφορεία, τρένα, πλοία, ταξί, αεροπλάνα: όταν ανακοινωθούν και το προηγούμενο βράδυ</string>
-    <string name="strike_all">Όλες οι απεργίες</string>
+    <string name="strike_all">Ειδοποίηση για όλες τις απεργίες</string>
     <string name="strike_all_sub">Και σχολεία, νοσοκομεία, δημόσιο και άλλες</string>
     <string name="ch_strikes">Απεργίες</string>
     <string name="n_strike_new">Νέα απεργία: %1$s</string>

@@ -106,6 +106,12 @@ fun StrikesScreen(data: AppData, settings: Settings, actions: Actions, now: Long
                 ),
             )
         }
+        // The same switch as in Settings, here where you see the strikes.
+        item {
+            SwitchRow(stringResource(R.string.strike_all), stringResource(R.string.strike_all_sub), settings.strikeAll) { on ->
+                com.polemarxos.faros.data.Prefs.update { it.copy(strikeAll = on) }
+            }
+        }
         item { FeedStatus(data.strikes, actions::refresh) }
         val groups = strikeGroups(list, now)
         if (!data.strikes.loading && groups.isEmpty() && !data.strikes.error) item { Empty(stringResource(R.string.no_strikes)) }

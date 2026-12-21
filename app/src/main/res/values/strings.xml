@@ -16,13 +16,13 @@
     <string name="no_strikes">No strikes announced for the coming weeks.</string>
     <string name="strike_now">Now</string>
     <string name="read_more">Read more</string>
-    <string name="source_strikes">Source: apergia.gr (strike calendar). Check with the transport operator before you travel.</string>
+    <string name="source_strikes">Source: apergia.gr (strike calendar). Check with the operator (transport, school, office) before you go.</string>
     <string name="strike_alert_transport">You get an alert for every new strike in public transport and a reminder the evening before.</string>
     <string name="strike_alert_all">You get an alert for every new strike and a reminder the evening before.</string>
     <string name="strike_alert_off">Strike alerts are off. Turn them on in Settings.</string>
     <string name="strike_alerts">Public transport strikes</string>
     <string name="strike_alerts_sub">Metro, ISAP, tram, buses, trains, ships, taxis, planes: when announced and the evening before</string>
-    <string name="strike_all">All strikes</string>
+    <string name="strike_all">Alerts for all strikes</string>
     <string name="strike_all_sub">Also schools, hospitals, public sector and others</string>
     <string name="ch_strikes">Strikes</string>
     <string name="n_strike_new">New strike: %1$s</string>
