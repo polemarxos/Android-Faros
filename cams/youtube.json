@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T05:16:58+00:00",
+ "updated": "2026-12-21T05:21:27+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -25,38 +25,6 @@
    "place": "Καλάβρυτα",
    "lat": 38.0334,
    "lon": 22.1104
-  },
-  {
-   "id": "A9Ztonz1Lgs",
-   "title": "Webcam Rio de Janeiro Copacabana Posto 6",
-   "channel": "Homes in Rio",
-   "place": "Πανόραμα",
-   "lat": 40.5868,
-   "lon": 23.0319
-  },
-  {
-   "id": "mt7uE-n0YPI",
-   "title": "🔴 4K Live Cam of Ponte delle Guglie Venice - View from Hotel Leone Venezia  - Live stream ライブカメラ",
-   "channel": "I Love You Venice",
-   "place": "Πανόραμα",
-   "lat": 40.5868,
-   "lon": 23.0319
-  },
-  {
-   "id": "Li3Dvqlo5uE",
-   "title": "🔴 Destination Deutschland – 24/7 LIVE Stream Webcams Germany",
-   "channel": "feratel – your window to the world",
-   "place": "Πανόραμα",
-   "lat": 40.5868,
-   "lon": 23.0319
-  },
-  {
-   "id": "EYdVPJ_wvHo",
-   "title": "🔴 LIVE: Warnemünde – Webcam mit Leuchtturm & Hafeneinfahrt",
-   "channel": "livespotting",
-   "place": "Πανόραμα",
-   "lat": 40.5868,
-   "lon": 23.0319
   },
   {
    "id": "sE2H7IIoNPs",
