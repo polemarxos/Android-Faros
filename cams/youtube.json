@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T06:59:35+00:00",
+ "updated": "2026-12-21T07:03:16+00:00",
  "cams": [
   {
    "id": "ytpDTy7d9Ck",
@@ -43,9 +43,9 @@
    "title": "Rodos Palladium Beach Live",
    "channel": "Rodos Palladium Leisure & Wellness",
    "place": "Ρόδος",
-   "how": "town",
-   "lat": 36.4341,
-   "lon": 28.2176
+   "how": "by hand",
+   "lat": 36.36893,
+   "lon": 28.22149
   },
   {
    "id": "FJikTsEOgvc",
