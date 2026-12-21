@@ -354,14 +354,16 @@
     <string name="live_off_air">Εκτός μετάδοσης</string>
     <string name="live_show_off">Εκτός μετάδοσης τώρα (%1$d)</string>
     <string name="live_hide_off">Απόκρυψη όσων είναι εκτός</string>
-    <string name="source_live_cams">Ζωντανές μεταδόσεις από βουνά και χιονοδρομικά, όπως τις καταγράφει το snowreport.gr· ανοίγουν τη σελίδα τους. Η λίστα ενημερώνεται μόνη της κάθε ώρα. Οι κάμερες του YouTube είναι στη δική τους καρτέλα.</string>
+    <string name="source_live_cams">Ζωντανές μεταδόσεις από βουνά και χιονοδρομικά, όπως τις καταγράφει το snowreport.gr· ανοίγουν τη σελίδα τους. Η λίστα ενημερώνεται μόνη της κάθε ώρα.</string>
     <string name="fire_land_failed">Τι καίγεται: δεν βρέθηκε πληροφορία τώρα</string>
     <string name="fire_small">Μικρή εστία · συνήθως κάψιμο αγρού ή θερμότητα εργοστασίου</string>
     <string name="fire_power">Ισχύς: %1$s</string>
     <string name="hide_small_fires">Απόκρυψη μικρών εστιών</string>
     <string name="hide_small_fires_sub">Κάτω από 10 MW, συνήθως κάψιμο αγρών ή θερμότητα εργοστασίων</string>
     <string name="live_credit_youtube">Ζωντανά στο YouTube · %1$s</string>
-    <string name="tab_youtube">YouTube</string>
     <string name="youtube_none">Καμία κάμερα δεν μεταδίδει ζωντανά στο YouTube αυτή τη στιγμή.</string>
     <string name="source_youtube">Κάμερες από όλη την Ελλάδα που μεταδίδουν τώρα ζωντανά στο YouTube και επιτρέπουν να παίζουν σε εφαρμογές. Παίζουν μέσα στον Φάρο με το player του YouTube. Η λίστα ελέγχεται αυτόματα κάθε 3 ώρες.</string>
+    <string name="cams_youtube">YouTube · ζωντανά</string>
+    <string name="cams_mountain">Βουνά &amp; χιονοδρομικά</string>
+    <string name="cams_windy">Windy · φωτογραφίες &amp; time-lapse</string>
 </resources>

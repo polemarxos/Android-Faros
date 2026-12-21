@@ -47,7 +47,7 @@ class LayoutCheck {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${tab.name.lowercase()}")
             }
-            for ((i, t) in listOf(Tab.SNOW, Tab.CAMERAS, Tab.YOUTUBE).withIndex()) {
+            for ((i, t) in listOf(Tab.SNOW, Tab.CAMERAS).withIndex()) {
                 shot.show(lang, dark, 1.3f) { AppScreen(t, {}, Demo.data, Demo.settings.copy(windyKey = if (i == 1 && dark) "" else "k".repeat(20)), Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${t.name.lowercase()}")
             }

@@ -113,27 +113,34 @@ fun SnowCard(c: SnowCell, me: LatLon?) {
 fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     val me = data.loc
     var showOff by rememberSaveable { mutableStateOf(false) }
-    val live = remember(data.liveCams, me) {
-        data.liveCams.items.filter { it.youtube == null }.sortedWith(compareBy<LiveCam>({ !it.live }, { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }))
+    fun dist(c: LiveCam) = if (me != null) Geo.km(me, c.lat, c.lon) else 0.0
+    val yt = remember(data.liveCams, me) { data.liveCams.items.filter { it.youtube != null }.sortedBy(::dist) }
+    val mountain = remember(data.liveCams, me) {
+        data.liveCams.items.filter { it.youtube == null }.sortedWith(compareBy<LiveCam>({ !it.live }, ::dist))
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
-            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 39.3, me?.lon ?: 22.5, if (me != null) 8.0 else 7.0)) }, Modifier.fillMaxWidth()) {
+            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 38.5, me?.lon ?: 23.5, if (me != null) 8.0 else 7.0)) }, Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.Videocam, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cameras_on_map))
             }
         }
-        // ---- live video ----
-        item { SectionTitle(stringResource(R.string.live_cams), Modifier.padding(start = 4.dp, top = 4.dp)) }
         item { FeedStatus(data.liveCams, actions::refresh) }
-        items(live.filter { it.live }, key = { "l" + it.url }) { LiveCamCard(it, me, actions) }
-        val off = live.filter { !it.live }
+        // ---- YouTube: live, plays inside Faros ----
+        item { CamSection(CamKind.YOUTUBE, stringResource(R.string.cams_youtube)) }
+        if (data.liveCams.items.isNotEmpty() && yt.isEmpty()) item { Text(stringResource(R.string.youtube_none), style = MaterialTheme.typography.bodyMedium) }
+        items(yt, key = { "y" + it.url }) { LiveCamCard(it, me, actions) }
+        item { Source(stringResource(R.string.source_youtube)) }
+        // ---- mountains and ski resorts (snowreport.gr) ----
+        item { CamSection(CamKind.MOUNTAIN, stringResource(R.string.cams_mountain)) }
+        items(mountain.filter { it.live }, key = { "l" + it.url }) { LiveCamCard(it, me, actions) }
+        val off = mountain.filter { !it.live }
         if (off.isNotEmpty()) item {
             TextButton(onClick = { showOff = !showOff }) { Text(stringResource(if (showOff) R.string.live_hide_off else R.string.live_show_off, off.size)) }
         }
         if (showOff) items(off, key = { "o" + it.url }) { LiveCamCard(it, me, actions) }
         item { Source(stringResource(R.string.source_live_cams)) }
-        // ---- pictures (Windy) ----
-        item { SectionTitle(stringResource(R.string.picture_cams), Modifier.padding(start = 4.dp, top = 8.dp)) }
+        // ---- Windy: pictures every few minutes and time-lapse ----
+        item { CamSection(CamKind.WINDY, stringResource(R.string.cams_windy)) }
         if (settings.windyKey.isBlank()) {
             item { WindyKeyCard(actions) }
         } else {
@@ -145,23 +152,10 @@ fun CameraList(data: AppData, settings: Settings, actions: Actions) {
     }
 }
 
-/** YouTube tab: Greek webcams live on YouTube now, nearest first, each playing inside Faros. */
 @Composable
-fun YoutubeList(data: AppData, actions: Actions) {
-    val me = data.loc
-    val list = remember(data.liveCams, me) {
-        data.liveCams.items.filter { it.youtube != null }.sortedBy { if (me != null) Geo.km(me, it.lat, it.lon) else 0.0 }
-    }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        item {
-            Button(onClick = { actions.showOnMap(MapFocus(Layer.CAMERAS, me?.lat ?: 38.5, me?.lon ?: 24.0, 7.0)) }, Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Videocam, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.cameras_on_map))
-            }
-        }
-        item { FeedStatus(data.liveCams, actions::refresh) }
-        if (data.liveCams.items.isNotEmpty() && list.isEmpty()) item { Text(stringResource(R.string.youtube_none), style = MaterialTheme.typography.bodyMedium) }
-        items(list, key = { "y" + it.url }) { LiveCamCard(it, me, actions) }
-        item { Source(stringResource(R.string.source_youtube)) }
+private fun CamSection(kind: CamKind, title: String) {
+    Row(Modifier.padding(start = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        CamBadge(kind, size = 28.dp); Spacer(Modifier.width(10.dp)); SectionTitle(title)
     }
 }
 
@@ -177,10 +171,7 @@ fun LiveCamCard(c: LiveCam, me: LatLon?, actions: Actions) {
     if (play && c.youtube != null) PlayerDialog(name, Player.youtube(c.youtube), stringResource(R.string.live_credit_youtube, c.channel)) { play = false }
     PlaceCard {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clickable(enabled = c.live) { open() }) {
-            Box(
-                Modifier.size(40.dp).background(if (c.live) Color(0xFFD32F2F) else MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.CircleShape),
-                contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Default.Videocam, null, tint = if (c.live) Color.White else MaterialTheme.colorScheme.onSurfaceVariant) }
+            CamBadge(c.kind, c.live)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
@@ -222,7 +213,7 @@ fun WebcamCard(w: Webcam, me: LatLon?, key: String, actions: Actions, startOpen:
     PlaceCard {
         Column(Modifier.clickable { open = !open }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Videocam, null, tint = MaterialTheme.colorScheme.primary)
+                CamBadge(CamKind.WINDY, size = 36.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(w.title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)

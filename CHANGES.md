@@ -1,5 +1,9 @@
 # Changes
 
+## 1.12.0
+- Cameras: the YouTube tab is gone again; the Cameras tab now has three sections by provider (YouTube, mountains and ski resorts, Windy), each with its own icon and colour that the map uses too: YouTube red play, Windy blue camera, mountains green landscape (grey when off air)
+- YouTube list leaves out shows that switch between many cameras (Snow Report TV)
+
 ## 1.11.0
 - Fires: small spots are one quiet grey (list and map); strong fires go 10 MW orange → 25 → 50 → 100 → 300+ MW deep red; on the map every spot takes the colour and size of its whole fire
 - New YouTube tab (8th tab) with the Greek webcams live on YouTube, nearest first, showing their place and channel; the Cameras tab keeps the mountain streams and Windy

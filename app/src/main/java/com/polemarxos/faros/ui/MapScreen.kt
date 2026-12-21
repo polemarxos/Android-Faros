@@ -195,7 +195,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                 // (live streams are drawn after these, on top)
                 map.overlays += Marker(map).apply {
                     position = GeoPoint(w.lat, w.lon)
-                    icon = dot(context, android.graphics.Color.rgb(30, 110, 200), 16f)
+                    icon = camDot(context, CamKind.WINDY, sizeDp = 22f)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.C(w); true }
                 }
@@ -205,7 +205,7 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
         if (layer == Layer.CAMERAS) data.liveCams.items.sortedBy { it.live }.forEach { c ->
             map.overlays += Marker(map).apply {
                 position = GeoPoint(c.lat, c.lon)
-                icon = dot(context, if (c.live) android.graphics.Color.rgb(211, 47, 47) else android.graphics.Color.GRAY, 22f, "▶")
+                icon = camDot(context, c.kind, c.live, 26f)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                 setOnMarkerClickListener { _, _ -> picked = Picked.L(c); true }
             }
