@@ -322,9 +322,10 @@ class CoreTests {
     @Test fun pushTopicsAndMessages() {
         val s = Settings(quakeMinMag = 3.0, quakeRadiusKm = 200, fireRadiusKm = 30, lastLat = me.lat, lastLon = me.lon)
         val t = com.polemarxos.faros.work.Push.topics(s, me)
-        assertTrue("faros_q" in t && "faros_test" in t && "faros_w_ATTIKI" in t && "faros_f_ATTIKI" in t)
+        assertTrue("faros_q_uoa" in t && "faros_q" !in t && "faros_test" in t && "faros_w_ATTIKI" in t && "faros_f_ATTIKI" in t)
         assertFalse(t.any { it.startsWith("faros_w_KRITI") || it == "faros_f_KRITI" })
-        assertFalse("faros_q" in com.polemarxos.faros.work.Push.topics(s.copy(quakeAlerts = false), me))
+        assertFalse("faros_q_uoa" in com.polemarxos.faros.work.Push.topics(s.copy(quakeAlerts = false), me))
+        assertTrue("faros_q" in com.polemarxos.faros.work.Push.topics(s.copy(quakeSource = "emsc"), me))
         val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
         com.polemarxos.faros.data.Cache.init(ctx)
         com.polemarxos.faros.data.Prefs.setForTest(s)

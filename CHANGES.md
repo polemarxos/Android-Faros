@@ -1,5 +1,8 @@
 # Changes
 
+## 1.22.1
+- Instant earthquake alerts follow the source chosen in Settings: University of Athens (topic faros_q_uoa, new on the server) or EMSC (faros_q). The server helper must be reinstalled once to send the University of Athens alerts
+
 ## 1.22.0
 - Earthquakes: new source, the Seismological Laboratory of the University of Athens (default; last 2 days from its map page, the rest of the week from its catalogue). EMSC can be chosen in Settings → Earthquakes → Earthquake source. Plain HTTP is allowed only for that site (it has no HTTPS)
 - One colour scale by magnitude in the list and on the map: under 3 grey, 3–4 amber, 4–5 orange, 5+ red; the number is in every circle

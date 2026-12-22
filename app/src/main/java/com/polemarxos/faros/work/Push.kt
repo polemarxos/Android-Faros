@@ -31,7 +31,8 @@ object Push {
     /** Topics this phone should follow now (pure, tested). */
     fun topics(s: Settings, me: LatLon?): Set<String> {
         val t = mutableSetOf("faros_test")
-        if (s.quakeAlerts) t += "faros_q"
+        // Earthquake alerts come from the source chosen in Settings (University of Athens by default, or EMSC).
+        if (s.quakeAlerts) t += if (s.quakeSource == "emsc") "faros_q" else "faros_q_uoa"
         // Every strike, always (transport ones are in this topic too).
         t += "faros_s_all"
         if (s.weatherAlerts) Alerts.watchedRegions(s, me).forEach { t += "faros_w_$it" }

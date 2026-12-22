@@ -5,7 +5,8 @@ Runs on the user's Oracle server next to the Warhammer Survivors helper and uses
 service-account key (/etc/wsagent-fcm.json, project notifications-whs). Python standard library + openssl only.
 
 Topics (the app subscribes to the ones it needs and decides itself what to show):
-  faros_q              every Greek earthquake of magnitude 2.5 or more (checked every 30 s)
+  faros_q              every Greek earthquake of magnitude 2.5 or more, from EMSC (checked every 30 s)
+  faros_q_uoa          the same from the University of Athens Seismological Laboratory (every 60 s)
   faros_w_<AREA>       new EMY weather warnings for one of the 16 EMY areas (every 5 min)
   faros_f_<AREA>       new satellite fire spots in that area (every 20 min)
   faros_s              new public-transport strikes (apergia.gr, every 10 min) + a reminder the evening before
@@ -65,12 +66,12 @@ def area_named(name):
 STATE_F = os.path.join(VAR, 'state.json')
 try: S = json.load(open(STATE_F))
 except Exception: S = {}
-for k in ('q', 'w', 'f', 's', 'sr'): S.setdefault(k, [])
+for k in ('q', 'qu', 'w', 'f', 's', 'sr'): S.setdefault(k, [])
 S.setdefault('primed', [])
 LOCK = threading.Lock()
 def save():
     with LOCK:
-        S['q'] = S['q'][-1000:]; S['w'] = S['w'][-2000:]; S['f'] = S['f'][-6000:]; S['s'] = S['s'][-1000:]; S['sr'] = S['sr'][-1000:]
+        S['q'] = S['q'][-1000:]; S['qu'] = S['qu'][-1000:]; S['w'] = S['w'][-2000:]; S['f'] = S['f'][-6000:]; S['s'] = S['s'][-1000:]; S['sr'] = S['sr'][-1000:]
         tmp = STATE_F + '.tmp'
         json.dump(S, open(tmp, 'w')); os.replace(tmp, STATE_F)
 
@@ -142,6 +143,28 @@ def check_quakes():
         t = int(datetime.datetime.fromisoformat(p['time'].replace('Z', '+00:00')).timestamp() * 1000)
         send('faros_q', {'k': 'q', 'id': p.get('unid'), 't': t, 'la': p['lat'], 'lo': p['lon'], 'd': p.get('depth', 0),
                          'm': p.get('mag', 0), 'r': p.get('flynn_region', '')}, 6 * 3600)
+    if new or prime: save()
+
+# ---------------- earthquakes (University of Athens) ----------------
+def check_quakes_uoa():
+    """recent.html holds the last ~2 days as JSON ("events: [...]"); evid = "YYYY-MM-DD-HH-MM-SS" in UTC."""
+    page = get('http://www.geophysics.geol.uoa.gr/stations/maps/recent.html', 30)
+    i = page.find('events:')
+    if i < 0: return
+    events, _ = json.JSONDecoder().raw_decode(page[page.find('[', i):])
+    prime = first_run('qu'); seen = set(S['qu']); new = []
+    since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3)
+    for e in events:
+        try:
+            t = datetime.datetime.strptime(e['evid'], '%Y-%m-%d-%H-%M-%S').replace(tzinfo=datetime.timezone.utc)
+            lat, lon, mag = float(e['lat']), float(e['lon']), float(e.get('mag') or 0)
+        except (KeyError, ValueError, TypeError): continue
+        qid = 'uoa:' + e['evid']
+        if qid in seen or mag < 2.5 or t < since or not greek_quake(lat, lon, ''): continue
+        S['qu'].append(qid); seen.add(qid)
+        if not prime: new.append((t, qid, lat, lon, float(e.get('dep') or 0), mag))
+    for t, qid, lat, lon, dep, mag in sorted(new):
+        send('faros_q_uoa', {'k': 'q', 'id': qid, 't': int(t.timestamp() * 1000), 'la': lat, 'lo': lon, 'd': dep, 'm': mag, 'r': ''}, 6 * 3600)
     if new or prime: save()
 
 # ---------------- weather warnings (EMY via MeteoAlarm) ----------------
@@ -294,6 +317,6 @@ if __name__ == '__main__':
         print('test message sent' if ok else 'test message FAILED'); sys.exit(0 if ok else 1)
     if not os.path.exists(KEY): sys.exit('No Firebase key at %s (set FAROS_FCM)' % KEY)
     log('Φάρος push helper started, key', KEY)
-    for name, fn, every in (('quakes', check_quakes, 30), ('warnings', check_warnings, 300), ('fires', check_fires, 1200), ('strikes', check_strikes, 600)):
+    for name, fn, every in (('quakes', check_quakes, 30), ('quakes UoA', check_quakes_uoa, 60), ('warnings', check_warnings, 300), ('fires', check_fires, 1200), ('strikes', check_strikes, 600)):
         threading.Thread(target=loop, args=(name, fn, every), daemon=True).start()
     while True: time.sleep(3600)
