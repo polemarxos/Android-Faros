@@ -68,6 +68,22 @@ object Texts {
         return parts.joinToString(" · ")
     }
 
+    /** One colour scale for earthquakes, in the list and on the map: <3 grey, 3–4 amber, 4–5 orange, 5+ red. */
+    fun quakeColor(mag: Double): Int = when {
+        mag >= 5 -> 0xFFD32F2F.toInt()
+        mag >= 4 -> 0xFFE65100.toInt()
+        mag >= 3 -> 0xFFC98A1A.toInt()
+        else -> 0xFF78849A.toInt()
+    }
+
+    /** "πριν από 3 ώρες (01:48)"; the day is added when it was not today: "(21/12 11:42)". Greek time. */
+    fun agoAt(context: Context, t: Long, now: Long): String {
+        val z = Instant.ofEpochMilli(t).atZone(ATHENS)
+        val today = Instant.ofEpochMilli(now).atZone(ATHENS).toLocalDate()
+        val at = if (z.toLocalDate() == today) clock(t) else DateTimeFormatter.ofPattern("d/M HH:mm").format(z)
+        return ago(context, t, now) + " (" + at + ")"
+    }
+
     fun clock(t: Long): String = DateTimeFormatter.ofPattern("HH:mm").format(Instant.ofEpochMilli(t).atZone(ATHENS))
 
     fun dayClock(t: Long): String = DateTimeFormatter.ofPattern("d/M HH:mm").format(Instant.ofEpochMilli(t).atZone(ATHENS))

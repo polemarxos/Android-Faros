@@ -72,7 +72,7 @@ class FarosWidget : AppWidgetProvider() {
             if (q != null) {
                 v.setTextViewText(R.id.w_quake_mag, Texts.mag(q.mag))
                 v.setTextViewText(R.id.w_quake, Texts.quakePlace(context, q))
-                v.setTextViewText(R.id.w_quake_sub, Texts.ago(context, q.time, now) + (me?.let { " · " + context.getString(R.string.from_you, Geo.formatKm(Geo.km(it, q.lat, q.lon))) } ?: ""))
+                v.setTextViewText(R.id.w_quake_sub, Texts.agoAt(context, q.time, now) + (me?.let { " · " + context.getString(R.string.from_you, Geo.formatKm(Geo.km(it, q.lat, q.lon))) } ?: ""))
             } else {
                 v.setTextViewText(R.id.w_quake_mag, "–")
                 v.setTextViewText(R.id.w_quake, context.getString(R.string.w_no_quake))

@@ -137,7 +137,24 @@ object Alerts {
     }
 
     @android.annotation.SuppressLint("MissingPermission")
+    /**
+     * The same earthquake can arrive twice under different ids (University of Athens in the app, EMSC through the
+     * instant alerts): one within 2 minutes and 60 km of a quake already shown is not shown again.
+     */
+    fun alreadyShown(context: Context, q: Quake): Boolean {
+        val p = context.getSharedPreferences("quake_shown", Context.MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val list = (p.getStringSet("shown", emptySet()) ?: emptySet()).mapNotNull { e ->
+            e.split(',').mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 3 }
+        }.filter { now - it[0] < 48 * 3600_000.0 }
+        val dup = list.any { kotlin.math.abs(it[0] - q.time) < 120_000 && Geo.km(LatLon(it[1], it[2]), q.lat, q.lon) < 60 }
+        if (!dup) p.edit().putStringSet("shown", (list.map { "${it[0].toLong()},${it[1]},${it[2]}" } + "${q.time},${q.lat},${q.lon}").toSet()).apply()
+        return dup
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")   // allowed() checks the permission first
     fun postQuake(context: Context, q: Quake, me: LatLon?, s: Settings) {
+        if (alreadyShown(context, q)) { com.polemarxos.faros.data.DebugLog.add("quake ${q.mag}: same as one already shown"); return }
         if (!allowed(context)) return
         val id = 1000 + (q.id.hashCode() and 0xffff)
         val title = context.getString(R.string.n_quake_title, Texts.mag(q.mag), Texts.quakePlace(context, q))

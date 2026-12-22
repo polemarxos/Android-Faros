@@ -165,8 +165,8 @@ fun WarningCard(w: Warning, now: Long, compact: Boolean = false, highlight: Bool
 
 @Composable
 private fun QuakeList(data: AppData, settings: Settings, actions: Actions, now: Long) {
-    var all by rememberSaveable { mutableStateOf(false) }
-    val min = if (all) 0.0 else 2.5
+    // The choice is saved and also decides what the map shows.
+    val min = settings.quakeShowMin
     val list = data.quakes.items.filter { it.mag >= min }
     LazyColumn(contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
@@ -180,8 +180,11 @@ private fun QuakeList(data: AppData, settings: Settings, actions: Actions, now: 
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.FilterChip(!all, { all = false }, label = { Text("≥ 2.5") })
-                androidx.compose.material3.FilterChip(all, { all = true }, label = { Text(stringResource(R.string.all)) })
+                listOf(0.0 to stringResource(R.string.all), 3.0 to "≥ 3", 4.0 to "≥ 4", 5.0 to "≥ 5").forEach { (v, label) ->
+                    androidx.compose.material3.FilterChip(min == v, { com.polemarxos.faros.data.Prefs.update { it.copy(quakeShowMin = v) } }, label = { Text(label) })
+                }
+            }
+            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.FilterChip(false, { actions.showOnMap(MapFocus(Layer.QUAKES, 38.4, 24.0, 6.3)) },
                     label = { Text(stringResource(R.string.tab_map)) }, leadingIcon = { Icon(Icons.Default.Map, null, Modifier.size(18.dp)) })
             }
@@ -191,14 +194,14 @@ private fun QuakeList(data: AppData, settings: Settings, actions: Actions, now: 
         items(list.take(150), key = { it.id }) { q ->
             PlaceCard { QuakeCard(q, data.loc, now, actions, onMap = { actions.showOnMap(MapFocus(Layer.QUAKES, q.lat, q.lon, 9.0)) }, bare = true) }
         }
-        item { Source(stringResource(R.string.source_quakes)) }
+        item { Source(stringResource(if (settings.quakeSource == "emsc") R.string.source_quakes else R.string.source_quakes_uoa)) }
     }
 }
 
 @Composable
 fun QuakeCard(q: Quake, me: LatLon?, now: Long, actions: Actions, onMap: (() -> Unit)?, bare: Boolean = false) {
     val context = LocalContext.current
-    val color = when { q.mag >= 5 -> Tone.red; q.mag >= 4 -> Color(0xFFE65100); q.mag >= 3 -> Tone.amber; else -> Tone.grey }
+    val color = Color(Texts.quakeColor(q.mag))
     Column(if (bare) Modifier else Modifier.padding(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = if (onMap != null) Modifier.clickable { onMap() } else Modifier) {
             Box(Modifier.size(52.dp).background(color, CircleShape), contentAlignment = Alignment.Center) {
@@ -208,7 +211,7 @@ fun QuakeCard(q: Quake, me: LatLon?, now: Long, actions: Actions, onMap: (() -> 
             Column(Modifier.weight(1f)) {
                 Text(Texts.quakePlace(context, q), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(
-                    Texts.ago(context, q.time, now) + " · " + Texts.dayClock(q.time) + " · " + stringResource(R.string.depth_km, q.depth.toInt()),
+                    Texts.agoAt(context, q.time, now) + " · " + stringResource(R.string.depth_km, q.depth.toInt()),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 if (me != null) Text(

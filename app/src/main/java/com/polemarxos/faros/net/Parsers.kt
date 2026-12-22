@@ -174,6 +174,46 @@ object Parsers {
         return true
     }
 
+    // ---------- Seismological Laboratory, University of Athens (NKUA) ----------
+
+    /** recent.html: the map page holds the last ~2 days as JSON ("events: [...]"); times are UTC. */
+    fun uoaRecent(page: String): List<Quake> {
+        val i = page.indexOf("events:").takeIf { it >= 0 } ?: return emptyList()
+        val start = page.indexOf('[', i).takeIf { it >= 0 } ?: return emptyList()
+        var depth = 0; var inStr = false; var esc = false; var end = -1
+        for (k in start until page.length) {
+            val c = page[k]
+            if (inStr) { if (esc) esc = false else if (c == '\\') esc = true else if (c == '"') inStr = false; continue }
+            when (c) { '"' -> inStr = true; '[' -> depth++; ']' -> { depth--; if (depth == 0) { end = k; break } } }
+        }
+        if (end < 0) return emptyList()
+        val a = org.json.JSONArray(page.substring(start, end + 1))
+        return (0 until a.length()).mapNotNull { n ->
+            val o = a.getJSONObject(n)
+            val lat = o.optDouble("lat"); val lon = o.optDouble("lon")
+            val evid = o.optString("evid")   // "2026-12-22-01-57-30"
+            val p = evid.split('-').mapNotNull { it.toIntOrNull() }
+            if (lat.isNaN() || lon.isNaN() || p.size != 6 || !greekQuake(lat, lon, "")) return@mapNotNull null
+            val t = java.time.ZonedDateTime.of(p[0], p[1], p[2], p[3], p[4], p[5], 0, java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+            Quake("uoa:$evid", t, lat, lon, o.optDouble("dep", 0.0), o.optDouble("mag", 0.0), "")
+        }.sortedByDescending { it.time }
+    }
+
+    /** event_output2j.php?type=cat: the whole recent catalogue as text columns (Year Mo Dy Hr Mn Sec Lat Long Dep Mag …), UTC. */
+    fun uoaCatalog(text: String, since: Long): List<Quake> = text.lineSequence().mapNotNull { line ->
+        val c = line.trim().split(Regex("\\s+"))
+        if (c.size < 10) return@mapNotNull null
+        val y = c[0].toIntOrNull() ?: return@mapNotNull null
+        val mo = c[1].toIntOrNull() ?: return@mapNotNull null; val d = c[2].toIntOrNull() ?: return@mapNotNull null
+        val h = c[3].toIntOrNull() ?: return@mapNotNull null; val mi = c[4].toIntOrNull() ?: return@mapNotNull null
+        val sec = c[5].toDoubleOrNull() ?: return@mapNotNull null
+        val lat = c[6].toDoubleOrNull() ?: return@mapNotNull null; val lon = c[7].toDoubleOrNull() ?: return@mapNotNull null
+        val t = java.time.ZonedDateTime.of(y, mo, d, h, mi, sec.toInt(), 0, java.time.ZoneOffset.UTC).toInstant().toEpochMilli() + Math.round((sec - sec.toInt()) * 1000)
+        if (t < since || !greekQuake(lat, lon, "")) return@mapNotNull null
+        val id = "uoa:%04d-%02d-%02d-%02d-%02d-%02d".format(java.util.Locale.US, y, mo, d, h, mi, sec.toInt())
+        Quake(id, t, lat, lon, c[8].toDoubleOrNull() ?: 0.0, c[9].toDoubleOrNull() ?: 0.0, "")
+    }.toList()
+
     fun quakes(json: String): List<Quake> {
         if (json.isBlank()) return emptyList()
         val f = JSONObject(json).optJSONArray("features") ?: return emptyList()

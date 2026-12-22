@@ -471,4 +471,8 @@
         <item quantity="one">+ %d nearby</item>
         <item quantity="other">+ %d nearby</item>
     </plurals>
+    <string name="quake_source">Earthquake source</string>
+    <string name="quake_source_uoa">University of Athens</string>
+    <string name="quake_source_emsc">EMSC (Europe)</string>
+    <string name="source_quakes_uoa">Source: Seismological Laboratory of the National and Kapodistrian University of Athens (NKUA). Magnitudes may be revised. Greek time.</string>
 </resources>

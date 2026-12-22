@@ -458,4 +458,8 @@
         <item quantity="one">+ %d κοντινή</item>
         <item quantity="other">+ %d κοντινές</item>
     </plurals>
+    <string name="quake_source">Πηγή σεισμών</string>
+    <string name="quake_source_uoa">Πανεπιστήμιο Αθηνών</string>
+    <string name="quake_source_emsc">EMSC (Ευρώπη)</string>
+    <string name="source_quakes_uoa">Πηγή: Εργαστήριο Σεισμολογίας του Εθνικού και Καποδιστριακού Πανεπιστημίου Αθηνών (ΕΚΠΑ). Τα μεγέθη μπορεί να αναθεωρηθούν. Ώρες Ελλάδας.</string>
 </resources>

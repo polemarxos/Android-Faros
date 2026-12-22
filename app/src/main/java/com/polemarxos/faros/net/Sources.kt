@@ -166,7 +166,34 @@ object Sources {
         lists.filterNotNull().flatten() to cities.filterIndexed { i, _ -> lists[i] != null }
     }
 
-    suspend fun quakes(days: Int = 7, minMag: Double = 1.5): List<Quake> = withContext(Dispatchers.IO) {
+    const val UOA_RECENT = "http://www.geophysics.geol.uoa.gr/stations/maps/recent.html"
+    const val UOA_CATALOG = "http://www.geophysics.geol.uoa.gr/stations/gmaps3/event_output2j.php?type=cat"
+    @Volatile private var uoaCatalog: Pair<Long, List<Quake>>? = null
+
+    /** Earthquakes from the source chosen in Settings (University of Athens by default, or EMSC). */
+    suspend fun quakes(days: Int = 7, minMag: Double = 1.5, source: String = com.polemarxos.faros.data.Prefs.settings.value.quakeSource): List<Quake> =
+        if (source == "emsc") emscQuakes(days, minMag) else uoaQuakes(days, minMag)
+
+    /**
+     * University of Athens: the last ~2 days from its map page (small, every refresh); older days of the week from
+     * its catalogue (≈150 KB compressed), read at most every 6 hours.
+     */
+    suspend fun uoaQuakes(days: Int, minMag: Double): List<Quake> = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        val since = now - days * 86_400_000L
+        val recent = Parsers.uoaRecent(Http.get(UOA_RECENT))
+        val oldest = recent.minOfOrNull { it.time } ?: now
+        val older = if (oldest <= since) emptyList() else runCatching {
+            val c = uoaCatalog
+            (if (c != null && now - c.first < 6 * 3600_000L) c.second
+             else Parsers.uoaCatalog(Http.get(UOA_CATALOG, timeout = 40_000), now - 8 * 86_400_000L).also { uoaCatalog = now to it })
+        }.onFailure { com.polemarxos.faros.data.DebugLog.error("quakes UoA catalogue", it) }.getOrDefault(emptyList())
+        (recent + older.filter { it.time < oldest }).distinctBy { it.id }
+            .filter { it.time >= since && it.mag >= minMag }.sortedByDescending { it.time }
+            .also { log("quakes UoA: ${recent.size} recent + ${it.size - recent.count { q -> q.time >= since && q.mag >= minMag }} older") }
+    }
+
+    suspend fun emscQuakes(days: Int = 7, minMag: Double = 1.5): List<Quake> = withContext(Dispatchers.IO) {
         val start = ZonedDateTime.now(java.time.ZoneOffset.UTC).minusDays(days.toLong())
             .format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"))
         Parsers.quakes(

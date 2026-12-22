@@ -113,6 +113,14 @@ class MainActivity : AppCompatActivity(), Actions {
         com.polemarxos.faros.beach.BeachRepo.load(this)
         // Follow the right Firebase topics whenever the alert settings change.
         lifecycleScope.launch { Prefs.settings.collect { Push.sync(this@MainActivity) } }
+        // Another earthquake source chosen in Settings: load the list again from it.
+        lifecycleScope.launch {
+            var last: String? = null
+            Prefs.settings.collect { st ->
+                if (last != null && last != st.quakeSource) com.polemarxos.faros.data.Repo.refreshQuakes()
+                last = st.quakeSource
+            }
+        }
         refreshStatus()
         if (savedInstanceState == null) firstAsk()
         refresh()

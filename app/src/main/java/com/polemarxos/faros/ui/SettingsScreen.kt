@@ -87,6 +87,14 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
         }
         // ---- earthquakes ----
         item { SectionTitle(stringResource(R.string.quakes)) }
+        item {
+            Column {
+                Text(stringResource(R.string.quake_source), style = MaterialTheme.typography.bodyLarge)
+                Choices(listOf("uoa" to stringResource(R.string.quake_source_uoa), "emsc" to stringResource(R.string.quake_source_emsc)), s.quakeSource) { v ->
+                    Prefs.update { it.copy(quakeSource = v) }
+                }
+            }
+        }
         item { SwitchRow(stringResource(R.string.quake_alerts), null, s.quakeAlerts) { on -> Prefs.update { it.copy(quakeAlerts = on) } } }
         item {
             var mag by remember(s.quakeMinMag) { mutableFloatStateOf(s.quakeMinMag.toFloat()) }

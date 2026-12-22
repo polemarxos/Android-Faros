@@ -102,6 +102,25 @@ private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = nu
     return BitmapDrawable(context.resources, bmp)
 }
 
+/**
+ * Earthquake marker: dot in the magnitude's colour with the magnitude inside. [ring] adds a thick outline
+ * (used to blink the earthquakes of the last 24 hours); room for it is always kept so the dot doesn't move.
+ */
+private fun quakeDot(context: Context, color: Int, sizeDp: Float, label: String, ring: Boolean): BitmapDrawable {
+    val d = context.resources.displayMetrics.density
+    val pad = (5 * d).toInt()
+    val inner = dot(context, color, sizeDp, label).bitmap
+    val s = inner.width + 2 * pad
+    val bmp = Bitmap.createBitmap(s, s, Bitmap.Config.ARGB_8888)
+    val c = Canvas(bmp)
+    if (ring) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 3.5f * d; this.color = color }
+        c.drawCircle(s / 2f, s / 2f, s / 2f - 2 * d, p)
+    }
+    c.drawBitmap(inner, pad.toFloat(), pad.toFloat(), null)
+    return BitmapDrawable(context.resources, bmp)
+}
+
 /** Fire marker: coloured dot with a white edge and a white flame inside. */
 private fun fireDot(context: Context, color: Int, sizeDp: Float): BitmapDrawable {
     val bmp = dot(context, color, sizeDp).bitmap
@@ -148,9 +167,21 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
     }
 
     val primary = MaterialTheme.colorScheme.primary.toArgb()
+    // Earthquakes of the last 24 hours: (marker, icon with outline, icon without) — the outline blinks.
+    val blinking = remember { mutableListOf<Triple<Marker, android.graphics.drawable.Drawable, android.graphics.drawable.Drawable>>() }
+    LaunchedEffect(layer) {
+        var on = true
+        while (layer == Layer.QUAKES) {
+            kotlinx.coroutines.delay(650)
+            on = !on
+            blinking.toList().forEach { (m, a, b) -> m.icon = if (on) a else b }
+            if (blinking.isNotEmpty()) map.invalidate()
+        }
+    }
     // Rebuild the markers whenever the data or the layer changes.
-    LaunchedEffect(layer, data, settings.showPrivate, settings.hideSmallFires, now, beaches) {
+    LaunchedEffect(layer, data, settings.showPrivate, settings.hideSmallFires, settings.quakeShowMin, now, beaches) {
         map.overlays.clear()
+        blinking.clear()
         when (layer) {
             Layer.PHARMACIES -> data.pharmacies.items.filter { it.lat != null }.forEach { p ->
                 val st = p.state(zNow)
@@ -171,12 +202,16 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.H(h); true }
                 }
             }
-            Layer.QUAKES -> data.quakes.items.filter { it.mag >= 2.0 }.sortedBy { it.mag }.forEach { q ->
-                val hours = (now - q.time) / 3600_000.0
-                val color = when { hours < 24 -> Tone.red; hours < 72 -> Tone.amber; else -> Tone.amber.copy(alpha = 0.6f) }.toArgb()
+            // Colour = magnitude (same scale as the list), number in every circle, the filter chosen in the list;
+            // earthquakes of the last 24 hours blink with an outline.
+            Layer.QUAKES -> data.quakes.items.filter { it.mag >= settings.quakeShowMin }.sortedBy { it.mag }.forEach { q ->
+                val color = Texts.quakeColor(q.mag)
+                val size = (22 + q.mag * 4).toFloat()
+                val plain = quakeDot(context, color, size, Texts.mag(q.mag), false)
                 map.overlays += Marker(map).apply {
                     position = GeoPoint(q.lat, q.lon)
-                    icon = dot(context, color, (12 + q.mag * 6).toFloat(), if (q.mag >= 3.5) Texts.mag(q.mag) else null)
+                    icon = plain
+                    if (now - q.time < 24 * 3600_000L) blinking += Triple(this, quakeDot(context, color, size, Texts.mag(q.mag), true), plain)
                     setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     setOnMarkerClickListener { _, _ -> picked = Picked.Q(q); true }
                 }

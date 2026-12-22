@@ -46,6 +46,27 @@ class CoreTests {
 
     // ---------- time ranges ----------
 
+    @Test fun uoaQuakes() {
+        val page = """<script>const MAP_CONFIG = { lang: "en", events: [{"lat":39.7417,"lon":22.1395,"mag":1.9,"dep":10,"scid":"nkua2026yytm",
+            "evid":"2026-12-22-01-57-30","location":"26.7 km WNW of Larissa \"x\" [a]"},{"lat":36.0,"lon":31.5,"mag":3.0,"dep":5,"evid":"2026-12-22-00-00-00"}], other: [1] };</script>"""
+        val r = com.polemarxos.faros.net.Parsers.uoaRecent(page)
+        org.junit.Assert.assertEquals(1, r.size)                       // the one off Turkey's south coast is left out
+        org.junit.Assert.assertEquals("uoa:2026-12-22-01-57-30", r[0].id)
+        // 01:57:30 UTC = 03:57 Greek time in winter
+        org.junit.Assert.assertEquals("03:57", com.polemarxos.faros.ui.Texts.clock(r[0].time))
+        val cat = "Year Mo Dy Hr Mn Sec      Lat       Long      Dep  Mag           RMS\n" +
+            "2026 12 22 01 57 30.430  39.7417   22.1395   10.0  1.9          0.94\n" +
+            "2026 07 06 00 20 56.270  38.3168   22.1037    2.0  1.0          0.26\n"
+        val c = com.polemarxos.faros.net.Parsers.uoaCatalog(cat, since = r[0].time - 86_400_000L)
+        org.junit.Assert.assertEquals(listOf("uoa:2026-12-22-01-57-30"), c.map { it.id })   // same id as the map page; July is too old
+        org.junit.Assert.assertEquals(r[0].time + 430, c[0].time)
+        // summer time: 12:00 UTC on 6 July = 15:00 in Greece
+        val summer = com.polemarxos.faros.net.Parsers.uoaCatalog("2026 07 06 12 00 00.000  38.3168   22.1037    2.0  3.0  0.2\n", 0)
+        org.junit.Assert.assertEquals("15:00", com.polemarxos.faros.ui.Texts.clock(summer[0].time))
+        org.junit.Assert.assertEquals("uoa", com.polemarxos.faros.data.Settings().quakeSource)
+        org.junit.Assert.assertEquals(0xFFD32F2F.toInt(), com.polemarxos.faros.ui.Texts.quakeColor(5.1))
+    }
+
     @Test fun pharmacyAreas() {
         val pts = com.polemarxos.faros.data.PharmacyAreas.parse(
             """[{"slug":"agia-paraskeyi","name":"Αγία Παρασκευή","pe":"ΑΤΤΙΚΗΣ","lat":38.012,"lon":23.82},

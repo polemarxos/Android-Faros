@@ -1,5 +1,13 @@
 # Changes
 
+## 1.22.0
+- Earthquakes: new source, the Seismological Laboratory of the University of Athens (default; last 2 days from its map page, the rest of the week from its catalogue). EMSC can be chosen in Settings → Earthquakes → Earthquake source. Plain HTTP is allowed only for that site (it has no HTTPS)
+- One colour scale by magnitude in the list and on the map: under 3 grey, 3–4 amber, 4–5 orange, 5+ red; the number is in every circle
+- Filters "All", "≥ 3", "≥ 4", "≥ 5" (default ≥ 3); the choice is kept and the map shows the same earthquakes
+- Earthquakes of the last 24 hours blink on the map with an outline
+- "3 hours ago (01:48)": the time in Greece next to how long ago, in the list, on the map card and in the widget (the day too when it was not today)
+- The same earthquake from two sources (app and instant alerts) is notified once
+
 ## 1.21.0
 - Pharmacy areas: each area's point is now where its own pharmacies are (median of up to 6 of them on vrisko's maps; the town's map point only settles pharmacies that disagree) — 375 of 379 areas, the other 4 have no pharmacy position yet
 - The area list is rebuilt every week (workflow "Pharmacy areas") and the app downloads it once a week, so changes reach phones without a new version

@@ -18,6 +18,10 @@ data class Settings(
     /** 0 = all of Greece */
     val quakeRadiusKm: Int = 0,   // 0 = all of Greece
     val imOkPrompt: Boolean = true,
+    /** "uoa" = Seismological Laboratory of the University of Athens (default), "emsc" = EMSC. */
+    val quakeSource: String = "uoa",
+    /** Smallest magnitude shown in the earthquake list and on the map (0 = all). */
+    val quakeShowMin: Double = 3.0,
     // Fires
     val fireAlerts: Boolean = true,
     val fireRadiusKm: Int = 0,    // 0 = all of Greece
@@ -66,6 +70,8 @@ object Prefs {
         state.value = Settings(
             quakeAlerts = p.getBoolean("quakeAlerts", d.quakeAlerts),
             quakeMinMag = p.getFloat("quakeMinMag", d.quakeMinMag.toFloat()).toDouble(),
+            quakeSource = p.getString("quakeSource", d.quakeSource) ?: d.quakeSource,
+            quakeShowMin = p.getFloat("quakeShowMin", d.quakeShowMin.toFloat()).toDouble(),
             quakeRadiusKm = p.getInt("quakeRadiusKm", d.quakeRadiusKm).let { if (!p.getBoolean("allGreece2", false) && it == 200) 0 else it },
             imOkPrompt = p.getBoolean("imOkPrompt", d.imOkPrompt),
             fireAlerts = p.getBoolean("fireAlerts", d.fireAlerts),
@@ -113,6 +119,8 @@ object Prefs {
         sp?.edit()
             ?.putBoolean("quakeAlerts", s.quakeAlerts)
             ?.putFloat("quakeMinMag", s.quakeMinMag.toFloat())
+            ?.putString("quakeSource", s.quakeSource)
+            ?.putFloat("quakeShowMin", s.quakeShowMin.toFloat())
             ?.putInt("quakeRadiusKm", s.quakeRadiusKm)
             ?.putBoolean("imOkPrompt", s.imOkPrompt)
             ?.putBoolean("fireAlerts", s.fireAlerts)
