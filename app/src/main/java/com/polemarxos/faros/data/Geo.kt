@@ -103,6 +103,10 @@ object Geo {
     fun inZone(lat: Double, lon: Double): Boolean =
         if (zone.isEmpty()) inBox(lat, lon) else inBox(lat, lon) && (zone.any { inside(it, lat, lon) } || onLand(lat, lon))
 
+    /** The nearest of the well-known cities only (used for earthquakes: "87 km ΝΔ από Κω"). */
+    fun nearestCity(lat: Double, lon: Double): Pair<Town, Double>? =
+        towns.filter { it.city }.map { it to km(lat, lon, it.lat, it.lon) }.minByOrNull { it.second }
+
     fun nearestTown(lat: Double, lon: Double, citiesFirstKm: Double = 25.0): Pair<Town, Double>? {
         if (towns.isEmpty()) return null
         val all = towns.map { it to km(lat, lon, it.lat, it.lon) }

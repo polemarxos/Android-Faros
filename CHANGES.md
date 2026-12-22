@@ -1,5 +1,8 @@
 # Changes
 
+## 1.22.2
+- Earthquakes are described from the nearest well-known city (54 cities), not the nearest village: "87 km ΝΔ από Κω" instead of "57 km ΝΔ από Κέφαλος"; city names in the right Greek form after "από"
+
 ## 1.22.1
 - Instant earthquake alerts follow the source chosen in Settings: University of Athens (topic faros_q_uoa, new on the server) or EMSC (faros_q). The server helper must be reinstalled once to send the University of Athens alerts
 

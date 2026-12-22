@@ -25,12 +25,20 @@ object Texts {
         context.getString(DIRS[Geo.octant(Geo.bearing(fromLat, fromLon, toLat, toLon))])
 
     /** "12 km ΝΔ of Zakynthos" */
+    /** Earthquakes are described from the nearest well-known city: "87 km ΝΔ από Κω" (user's choice). */
     fun quakePlace(context: Context, q: Quake): String {
-        val t = Geo.nearestTown(q.lat, q.lon) ?: return q.region
+        val t = Geo.nearestCity(q.lat, q.lon) ?: return q.region
         val (town, km) = t
         if (km < 3) return town.name
-        return context.getString(R.string.place_from, Geo.formatKm(km), direction(context, town.lat, town.lon, q.lat, q.lon), town.name)
+        val name = if (context.resources.configuration.locales[0].language == "el") ACCUSATIVE[town.name] ?: town.name else town.name
+        return context.getString(R.string.place_from, Geo.formatKm(km), direction(context, town.lat, town.lon, q.lat, q.lon), name)
     }
+
+    /** "από …" takes the accusative in Greek; only the city names that change are listed. */
+    private val ACCUSATIVE = mapOf(
+        "Κως" to "Κω", "Ρόδος" to "Ρόδο", "Βόλος" to "Βόλο", "Πειραιάς" to "Πειραιά", "Κόρινθος" to "Κόρινθο",
+        "Πύργος" to "Πύργο", "Άγιος Νικόλαος" to "Άγιο Νικόλαο",
+    )
 
     fun land(context: Context, l: com.polemarxos.faros.net.Land): String = context.getString(
         when (l) {

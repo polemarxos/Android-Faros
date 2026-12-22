@@ -46,6 +46,15 @@ class CoreTests {
 
     // ---------- time ranges ----------
 
+    @Test fun quakeCity() {
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+        com.polemarxos.faros.data.Geo.init(ctx)
+        // 19/12 quake south-west of Kos (University of Athens catalogue point)
+        val q = com.polemarxos.faros.data.Quake("t", 0, 36.43, 26.63, 126.0, 4.1, "")
+        val c = com.polemarxos.faros.data.Geo.nearestCity(q.lat, q.lon)!!
+        org.junit.Assert.assertEquals("Κως", c.first.name)
+    }
+
     @Test fun uoaQuakes() {
         val page = """<script>const MAP_CONFIG = { lang: "en", events: [{"lat":39.7417,"lon":22.1395,"mag":1.9,"dep":10,"scid":"nkua2026yytm",
             "evid":"2026-12-22-01-57-30","location":"26.7 km WNW of Larissa \"x\" [a]"},{"lat":36.0,"lon":31.5,"mag":3.0,"dep":5,"evid":"2026-12-22-00-00-00"}], other: [1] };</script>"""
