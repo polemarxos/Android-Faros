@@ -1,16 +1,7 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-21T16:08:22+00:00",
+ "updated": "2026-12-23T10:50:09+00:00",
  "cams": [
-  {
-   "id": "ytpDTy7d9Ck",
-   "title": "🔴 Zakynthos LIVE Webcam 24/7 🇬🇷 | Palm Beach Vasilikos, Greece | Zante Live Camera",
-   "channel": "Palm Beach Channel",
-   "place": "Ζάκυνθος",
-   "how": "exact",
-   "lat": 37.71522,
-   "lon": 20.98267
-  },
   {
    "id": "NCl9a0abd0g",
    "title": "Ηράκλειο webcam - Ελ.Πλ.Βενιζέλου",
