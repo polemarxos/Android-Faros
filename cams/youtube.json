@@ -1,7 +1,16 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-26T01:43:13+00:00",
+ "updated": "2026-12-26T10:34:29+00:00",
  "cams": [
+  {
+   "id": "Nr7_vS6Q-Ys",
+   "title": "🔴 Zakynthos LIVE Webcam 24/7 🇬🇷 | Palm Beach Vasilikos, Greece | Zante Live Camera",
+   "channel": "Palm Beach Channel",
+   "place": "Ζάκυνθος",
+   "how": "exact",
+   "lat": 37.71522,
+   "lon": 20.98267
+  },
   {
    "id": "NCl9a0abd0g",
    "title": "Ηράκλειο webcam - Ελ.Πλ.Βενιζέλου",
@@ -28,15 +37,6 @@
    "how": "exact",
    "lat": 39.74924,
    "lon": 19.65427
-  },
-  {
-   "id": "qXA6iOstC1Y",
-   "title": "📡 Live Κάμερα Μπελοκομίτης – Λίμνη Πλαστήρα | Ζωντανή Μετάδοση 24/7",
-   "channel": "Μορφωτικός Σύλλογος Μπελοκομίτη",
-   "place": "Καρδίτσα",
-   "how": "exact",
-   "lat": 39.29321,
-   "lon": 21.75306
   },
   {
    "id": "sE2H7IIoNPs",
