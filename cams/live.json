@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798291131409,
+ "updated": 1798308646944,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -192,7 +192,7 @@
    "lon": 22.59611,
    "url": "https://www.snowreport.gr/snowcam/parnassos/parking.html",
    "name": "Parnassos Aiolos",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Παρνασσός Αράχωβα",
@@ -240,7 +240,7 @@
    "lon": 21.52572,
    "url": "https://www.snowreport.gr/snowcam/pertouli/live.html",
    "name": "Pertouli Live",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Πήλιο Βάση",
