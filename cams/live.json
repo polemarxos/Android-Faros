@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798228512528,
+ "updated": 1798243765057,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -176,7 +176,7 @@
    "lon": 21.113208,
    "url": "https://www.snowreport.gr/snowcam/metsovo",
    "name": "Metsovo Kassaros",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Ολυμπος",
