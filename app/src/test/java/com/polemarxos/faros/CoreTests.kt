@@ -46,6 +46,20 @@ class CoreTests {
 
     // ---------- time ranges ----------
 
+    /** A page read from the browser's DOM (fallback when fetch() is refused) parses like the raw page. */
+    @Test fun domPagesParseLikeRaw() {
+        val day = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Athens"))
+        val raw = Parsers.pharmacies(res("raw_pharm_agia_paraskevi.html"), "Αγία Παρασκευή", day)
+        val dom = Parsers.pharmacies(res("dom_pharm_agia_paraskevi.html"), "Αγία Παρασκευή", day)
+        assertTrue(raw.isNotEmpty())
+        assertEquals(raw.map { it.id to it.name }, dom.map { it.id to it.name })
+        assertEquals(raw.map { it.phone }, dom.map { it.phone })
+        val hr = Parsers.hospitals(res("raw_hosp_athina_now.html"), day)
+        val hd = Parsers.hospitals(res("dom_hosp_athina.html"), day)
+        assertTrue(hr.isNotEmpty())
+        assertEquals(hr.map { it.name }, hd.map { it.name })
+    }
+
     @Test fun quakeCity() {
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         com.polemarxos.faros.data.Geo.init(ctx)

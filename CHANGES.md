@@ -1,5 +1,8 @@
 # Changes
 
+## 1.22.3
+- Pharmacies and hospitals: on phones or networks where vrisko.gr refuses the app's in-page requests (HTTP 403) but opens its pages normally, the app now opens each page itself in its hidden browser and reads it from there
+
 ## 1.22.2
 - Earthquakes are described from the nearest well-known city (54 cities), not the nearest village: "87 km ΝΔ από Κω" instead of "57 km ΝΔ από Κέφαλος"; city names in the right Greek form after "από"
 

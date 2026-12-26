@@ -35,6 +35,8 @@ object Browser {
     private val lock = Mutex()
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<Pair<Int, String>>>()
     private val ids = AtomicInteger()
+    /** Set once fetch() was refused on this phone: pages are then opened directly (see [visit]). */
+    @Volatile private var visitOnly = false
 
     /** Off in unit tests (no WebView there): then the plain HTTP client is used. */
     val enabled get() = app != null && android.os.Build.FINGERPRINT != "robolectric"
@@ -94,6 +96,7 @@ object Browser {
     /** GET or POST [url] (on vrisko.gr) from inside the open page. Returns the body; throws on errors. */
     suspend fun request(url: String, post: Boolean = false): String {
         lock.withLock { if (!loaded) open() }
+        if (visitOnly && !post) return lock.withLock { visit(url) }
         var result = send(url, post)
         if (result.first == 403) {
             // The cookies expired: open the page again and retry once.
@@ -101,8 +104,47 @@ object Browser {
             lock.withLock { loaded = false; open() }
             result = send(url, post)
         }
+        if (result.first == 403 && !post) {
+            // Some phones/networks: Akamai refuses fetch() from inside the page, but lets a normal page visit
+            // through (the home page opens with 200). So open the page itself, like a browser tab, and read it.
+            DebugLog.add("webview: fetch refused, opening the page itself")
+            return lock.withLock { visit(url) }.also { visitOnly = true }
+        }
         if (result.first != 200) throw IOException("HTTP ${result.first}")
         return result.second
+    }
+
+    /** Loads [url] as the page (top-level navigation) and returns its HTML. Call with [lock] held. */
+    private suspend fun visit(url: String): String {
+        val done = CompletableDeferred<Int>()
+        var status = 200
+        val t0 = System.currentTimeMillis()
+        withContext(Dispatchers.Main) {
+            web!!.webViewClient = object : WebViewClient() {
+                override fun onPageStarted(view: WebView, u: String, favicon: Bitmap?) { status = 200 }
+                override fun onReceivedHttpError(view: WebView, request: WebResourceRequest, response: WebResourceResponse) {
+                    if (request.isForMainFrame) status = response.statusCode
+                }
+                override fun onPageFinished(view: WebView, u: String) {
+                    if (!done.isCompleted) done.complete(if (u.contains("/Blocked")) 451 else status)
+                }
+            }
+            web!!.loadUrl(url)
+        }
+        val code = withTimeout(30_000) { done.await() }
+        val html = if (code != 200) "" else {
+            delay(300)
+            val got = CompletableDeferred<String>()
+            withContext(Dispatchers.Main) {
+                web!!.evaluateJavascript("document.documentElement.outerHTML") { v ->
+                    got.complete(runCatching { org.json.JSONTokener(v).nextValue() as? String }.getOrNull() ?: "")
+                }
+            }
+            withTimeout(10_000) { got.await() }
+        }
+        DebugLog.add("${if (code == 200) "" else "✗ "}web page vrisko.gr${url.substringAfter("vrisko.gr").take(70)} → $code, ${html.length / 1024} KB, ${System.currentTimeMillis() - t0} ms")
+        if (code != 200 || html.isEmpty()) throw IOException("HTTP $code")
+        return html
     }
 
     private suspend fun send(url: String, post: Boolean): Pair<Int, String> {

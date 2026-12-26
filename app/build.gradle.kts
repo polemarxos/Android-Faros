@@ -4,8 +4,8 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val appVersion = "1.22.2"
-val appVersionCode = 10629
+val appVersion = "1.22.3"
+val appVersionCode = 10630
 
 android {
     namespace = "com.polemarxos.faros"
