@@ -129,6 +129,7 @@ def main():
                        "alerts for earthquakes (from the magnitude you choose) and for high-intensity wildfires, all over Greece or near you; "
                        "weather warnings for floods, snow, heat and wind, all with maps; all Blue Flag beaches with the wind in Beaufort, "
                        "waves and a suggestion of where to swim (wind from land or sea, favourites); strikes with an alert for every strike; "
+                       "planned power cuts (HEDNO) and water cuts (EYDAP, EYATH) near you, with a map layer and an alert the evening before and 2 hours before; "
                        "the fuelGR map of fuel prices; a snow map; and live cameras from all over Greece. Instant alerts through Firebase. "
                        "SOS numbers, an \"I'm OK\" SMS, a preparedness guide and a Home Screen widget. Greek and English.",
     }
