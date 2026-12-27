@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-26T10:34:29+00:00",
+ "updated": "2026-12-27T06:28:32+00:00",
  "cams": [
   {
    "id": "Nr7_vS6Q-Ys",
@@ -19,15 +19,6 @@
    "how": "exact",
    "lat": 35.33914,
    "lon": 25.133
-  },
-  {
-   "id": "HbByJkvGovg",
-   "title": "🔴 LIVE from Crete: Panoramic Sea & Sunrise View | Greece 24/7",
-   "channel": "ExpatOverland | Jimny2Crete",
-   "place": "Ηράκλειο",
-   "how": "exact",
-   "lat": 35.36525,
-   "lon": 25.02021
   },
   {
    "id": "CcnlJI_UXyM",
@@ -91,15 +82,6 @@
    "how": "exact",
    "lat": 37.53701,
    "lon": 25.16159
-  },
-  {
-   "id": "PAK2GoHG7Hs",
-   "title": "Tinos live: Το λιμάνι της Τήνου - port of Tinos",
-   "channel": "Tinos Web Tv",
-   "place": "Τήνος",
-   "how": "town",
-   "lat": 37.5378,
-   "lon": 25.1612
   }
  ]
 }
