@@ -1,6 +1,6 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-27T06:28:32+00:00",
+ "updated": "2026-12-27T13:56:28+00:00",
  "cams": [
   {
    "id": "Nr7_vS6Q-Ys",
@@ -19,6 +19,15 @@
    "how": "exact",
    "lat": 35.33914,
    "lon": 25.133
+  },
+  {
+   "id": "dBkYm3hreXs",
+   "title": "🔴 LIVE from Crete: Panoramic Sea & Sunrise View | Greece 24/7",
+   "channel": "ExpatOverland | Jimny2Crete",
+   "place": "Ηράκλειο",
+   "how": "exact",
+   "lat": 35.36525,
+   "lon": 25.02021
   },
   {
    "id": "CcnlJI_UXyM",
