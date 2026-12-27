@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798322256612,
+ "updated": 1798361788138,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -56,7 +56,7 @@
    "lon": 24.068206,
    "url": "https://www.snowreport.gr/snowcam/falakro",
    "name": "Falakro Live",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Χελμός  Πανόραμα",
@@ -216,7 +216,7 @@
    "lon": 22.59056,
    "url": "https://www.snowreport.gr/snowcam/parnassos/fterolakatop.html",
    "name": "Parnassos Fterolaka Top",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Παρνασσός Κελάρια Live",
@@ -272,7 +272,7 @@
    "lon": 21.267222,
    "url": "https://www.snowreport.gr/snowcam/pisoderi/live.html",
    "name": "Pisoderi  Live Chalet",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Σέλι Βάση",
