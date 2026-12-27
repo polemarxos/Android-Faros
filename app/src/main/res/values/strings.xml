@@ -475,4 +475,29 @@
     <string name="quake_source_uoa">University of Athens</string>
     <string name="quake_source_emsc">EMSC (Europe)</string>
     <string name="source_quakes_uoa">Source: Seismological Laboratory of the National and Kapodistrian University of Athens (NKUA). Magnitudes may be revised. Greek time.</string>
+    <!-- Power / water -->
+    <string name="tab_outages">Power / Water</string>
+    <string name="tab_outages_short">Power / Water</string>
+    <string name="outage_power">Power</string>
+    <string name="outage_water">Water</string>
+    <string name="outage_all">All</string>
+    <string name="outage_emergency">Unplanned</string>
+    <string name="outage_until_est">until %1$s (estimate)</string>
+    <string name="outage_no_end">no end time given</string>
+    <string name="outage_now">Now</string>
+    <string name="outage_later">Later</string>
+    <string name="outage_town_point">On the map: centre of the municipality (street not found)</string>
+    <string name="no_outages">No power or water cut announced near you or in your areas.</string>
+    <string name="outages_no_place">Turn on location or pick an area in Pharmacies to see what applies near you.</string>
+    <string name="outage_alert_note">Alerts for cuts near you or in your areas: power the evening before and 2 hours before, water as soon as it is announced.</string>
+    <string name="outage_alert_off">Power and water alerts are off. Turn them on in Settings.</string>
+    <string name="source_outages">Sources: HEDNO (planned power cuts, all of Greece) and EYDAP (water, Attica). Sudden power faults are not published as a list.</string>
+    <string name="ch_outages">Power / water cuts</string>
+    <string name="n_outage_power">No power %1$s</string>
+    <string name="n_outage_water">No water · %1$s</string>
+    <string name="power_alerts">Power cut alerts</string>
+    <string name="power_alerts_sub">Near you and in your areas: the evening before and 2 hours before</string>
+    <string name="water_alerts">Water cut alerts</string>
+    <string name="water_alerts_sub">Attica (EYDAP): as soon as it is announced</string>
+    <string name="tab_outages_title">Power / Water</string>
 </resources>

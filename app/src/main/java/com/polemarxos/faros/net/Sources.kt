@@ -28,7 +28,9 @@ object Http {
 
     private fun short(u: URL) = u.host.removePrefix("www.") + u.path.take(70)
 
-    fun get(url: String, post: Boolean = false, timeout: Int = 20_000): String {
+    /** GET [url], or POST when [post] (empty body) or [form] (url-encoded body) is given. */
+    fun get(url: String, post: Boolean = false, timeout: Int = 20_000, form: String? = null): String {
+        @Suppress("NAME_SHADOWING") val post = post || form != null
         var u = URL(url)
         var hops = 0
         var busy = 0
@@ -52,8 +54,13 @@ object Http {
             if (post) {
                 c.requestMethod = "POST"
                 c.doOutput = true
-                c.setFixedLengthStreamingMode(0)
-                c.outputStream.close()
+                val bytes = form.orEmpty().toByteArray(Charsets.UTF_8)
+                if (form != null) {
+                    c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+                    c.setRequestProperty("X-Requested-With", "XMLHttpRequest")
+                }
+                c.setFixedLengthStreamingMode(bytes.size)
+                c.outputStream.use { it.write(bytes) }
             }
             try {
                 val code = c.responseCode

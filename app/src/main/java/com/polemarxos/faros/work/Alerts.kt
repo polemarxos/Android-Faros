@@ -29,6 +29,7 @@ object Alerts {
     const val CH_FIRE = "fires"
     const val CH_WEATHER = "weather"
     const val CH_STRIKES = "strikes"
+    const val CH_OUTAGES = "outages"
 
     fun channels(context: Context) {
         val nm = context.getSystemService(NotificationManager::class.java)
@@ -38,6 +39,7 @@ object Alerts {
                 NotificationChannel(CH_FIRE, context.getString(R.string.ch_fires), NotificationManager.IMPORTANCE_HIGH),
                 NotificationChannel(CH_WEATHER, context.getString(R.string.ch_weather), NotificationManager.IMPORTANCE_DEFAULT),
                 NotificationChannel(CH_STRIKES, context.getString(R.string.ch_strikes), NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CH_OUTAGES, context.getString(R.string.ch_outages), NotificationManager.IMPORTANCE_DEFAULT),
             )
         )
     }
@@ -217,6 +219,29 @@ object Alerts {
                     PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                 )
             )
+        NotificationManagerCompat.from(context).notify(id, b.build())
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    fun postOutage(context: Context, o: com.polemarxos.faros.data.Outage, reminder: Boolean, now: Long) {
+        if (!allowed(context)) return
+        val id = 8000 + ((if (reminder) "r" else "n") + o.id).hashCode().and(0xffff)
+        val title = Texts.outageTitle(context, o, now)
+        val text = (if (o.water) Texts.outageTime(context, o, now) else o.place) + (if (o.where.isNotBlank()) " · " + o.where.lineSequence().first() else "")
+        val b = NotificationCompat.Builder(context, CH_OUTAGES)
+            .setSmallIcon(R.drawable.ic_stat_warning)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText((if (o.water) Texts.outageTime(context, o, now) + "\n" else "") + o.place + "\n" + o.where + (if (o.reason.isNotBlank()) "\n" + o.reason else "")))
+            .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context, id,
+                    Intent(context, MainActivity::class.java).setAction(MainActivity.ACTION_OUTAGES).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                )
+            )
+        if (o.lat != null && o.lon != null) b.addAction(0, context.getString(R.string.map), open(context, id + 1, MainActivity.TARGET_OUTAGE, o.lat, o.lon))
         NotificationManagerCompat.from(context).notify(id, b.build())
     }
 

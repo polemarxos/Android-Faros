@@ -1,5 +1,11 @@
 # Changes
 
+## 1.23.0
+- New section "Ηλεκτροδότηση / Υδροδότηση" (Home tile "Ρεύμα / Νερό"): HEDNO's planned power cuts (all of Greece, the prefectures of your place and areas) and EYDAP's water cuts (Attica), near you and your areas, grouped Today / Tomorrow / Later, with a filter All / Power / Water
+- New map layer: amber bolt for power, blue drop for water; the pin sits on the street when the phone's geocoder finds it, otherwise at the municipality's centre
+- Notifications for cuts near you or your areas: power the evening before (up to 20 h) and 2 hours before, water as soon as it is announced; two switches in Settings
+- tools/power_areas.py builds the list of HEDNO prefectures and municipalities with map points (assets/power_areas.json)
+
 ## 1.22.3
 - Pharmacies and hospitals: on phones or networks where vrisko.gr refuses the app's in-page requests (HTTP 403) but opens its pages normally, the app now opens each page itself in its hidden browser and reads it from there
 

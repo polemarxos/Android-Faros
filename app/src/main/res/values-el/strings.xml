@@ -462,4 +462,29 @@
     <string name="quake_source_uoa">Πανεπιστήμιο Αθηνών</string>
     <string name="quake_source_emsc">EMSC (Ευρώπη)</string>
     <string name="source_quakes_uoa">Πηγή: Εργαστήριο Σεισμολογίας του Εθνικού και Καποδιστριακού Πανεπιστημίου Αθηνών (ΕΚΠΑ). Τα μεγέθη μπορεί να αναθεωρηθούν. Ώρες Ελλάδας.</string>
+    <!-- Ηλεκτροδότηση / Υδροδότηση -->
+    <string name="tab_outages">Ηλεκτροδότηση / Υδροδότηση</string>
+    <string name="tab_outages_short">Ρεύμα / Νερό</string>
+    <string name="outage_power">Ηλεκτροδότηση</string>
+    <string name="outage_water">Υδροδότηση</string>
+    <string name="outage_all">Όλα</string>
+    <string name="outage_emergency">Έκτακτη</string>
+    <string name="outage_until_est">έως %1$s (εκτίμηση)</string>
+    <string name="outage_no_end">χωρίς ώρα επαναφοράς</string>
+    <string name="outage_now">Τώρα</string>
+    <string name="outage_later">Αργότερα</string>
+    <string name="outage_town_point">Στον χάρτη: κέντρο του δήμου (δεν βρέθηκε ο δρόμος)</string>
+    <string name="no_outages">Δεν έχει ανακοινωθεί διακοπή ηλεκτροδότησης ή υδροδότησης κοντά σου ή στις περιοχές σου.</string>
+    <string name="outages_no_place">Άνοιξε την τοποθεσία ή διάλεξε περιοχή στα Φαρμακεία, για να δεις τι ισχύει κοντά σου.</string>
+    <string name="outage_alert_note">Ειδοποίηση για όσα είναι κοντά σου ή στις περιοχές σου: για το ρεύμα το προηγούμενο απόγευμα και 2 ώρες πριν, για το νερό μόλις ανακοινωθεί.</string>
+    <string name="outage_alert_off">Οι ειδοποιήσεις για ηλεκτροδότηση και υδροδότηση είναι κλειστές. Άνοιξέ τες στις Ρυθμίσεις.</string>
+    <string name="source_outages">Πηγές: ΔΕΔΔΗΕ (προγραμματισμένες διακοπές ρεύματος, όλη η Ελλάδα) και ΕΥΔΑΠ (νερό, Αττική). Οι ξαφνικές βλάβες ρεύματος δεν δημοσιεύονται σε λίστα.</string>
+    <string name="ch_outages">Ηλεκτροδότηση / Υδροδότηση</string>
+    <string name="n_outage_power">%1$s χωρίς ρεύμα</string>
+    <string name="n_outage_water">Χωρίς νερό · %1$s</string>
+    <string name="power_alerts">Ειδοποίηση για διακοπή ηλεκτροδότησης</string>
+    <string name="power_alerts_sub">Κοντά σου και στις περιοχές σου: το προηγούμενο απόγευμα και 2 ώρες πριν</string>
+    <string name="water_alerts">Ειδοποίηση για διακοπή υδροδότησης</string>
+    <string name="water_alerts_sub">Αττική (ΕΥΔΑΠ): μόλις ανακοινωθεί</string>
+    <string name="tab_outages_title">Ηλεκτροδότηση /\nΥδροδότηση</string>
 </resources>

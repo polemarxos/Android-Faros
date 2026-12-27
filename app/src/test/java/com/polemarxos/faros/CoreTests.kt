@@ -47,6 +47,126 @@ class CoreTests {
     // ---------- time ranges ----------
 
     /** A page read from the browser's DOM (fallback when fetch() is refused) parses like the raw page. */
+    // ---------------- power / water cuts ----------------
+
+    private fun powerAreas(): List<com.polemarxos.faros.data.PowerAreas.Pref> =
+        com.polemarxos.faros.data.PowerAreas.load(ApplicationProvider.getApplicationContext())
+
+    @Test fun powerAreasAsset() {
+        val p = powerAreas()
+        assertTrue(p.size >= 45)
+        assertTrue(p.sumOf { it.munis.size } >= 1000)
+        val attica = p.first { it.id == 10 }
+        val athens = com.polemarxos.faros.data.PowerAreas.find(attica, "ΑΘΗΝΑΙΩΝ")!!
+        assertEquals("Αθήνα", athens.shown)
+        assertTrue(Geo.km(37.9755, 23.7348, athens.lat!!, athens.lon!!) < 5)
+        // Points that are given must be inside Greece and near the prefecture's other points.
+        p.forEach { pr -> pr.munis.filter { it.lat != null }.forEach { m -> assertTrue("${pr.name} ${m.name}", Geo.inBox(m.lat!!, m.lon!!)) } }
+    }
+
+    @Test fun namesByStem() {
+        val n = com.polemarxos.faros.data.Names
+        assertTrue(n.sameStem("ΑΘΗΝΑΙΩΝ", "Αθήνα"))
+        assertTrue(n.sameStem("ΙΛΙΟΥ", "Ίλιον"))
+        assertTrue(n.sameStem("ΗΛΙΟΥΠΟΛΕΩΣ", "Ηλιούπολη"))
+        assertTrue(n.sameStem("ΑΤΤΙΚΗΣ", "ΑΤΤΙΚΗΣ"))
+        assertTrue(n.sameStem("ΔΩΔΕΚΑΝΗΣΟΥ", "ΔΩΔΕΚΑΝΗΣΩΝ"))
+        assertFalse(n.sameStem("ΒΟΥΛΙΑΓΜΕΝΗΣ", "Βούλα"))
+        assertFalse(n.sameStem("ΑΛΙΜΟΥ", "Αλιβέρι"))
+        assertFalse(n.sameStem("ΚΕΡΑΤΣΙΝΙΟΥ", "Κερατέα"))
+        assertEquals("ΑΛΕΞΑΝΔΡΟΥΠΟΛΗΣ", n.plain("ΑΛΕΞΑΝΔΡOYΠΟΛHΣ"))   // Latin O, Y, H in HEDNO's list
+    }
+
+    @Test fun deddieTable() {
+        val attica = powerAreas().first { it.id == 10 }
+        val list = com.polemarxos.faros.net.OutageSources.deddie(res("deddie_attica.html"), attica)
+        assertEquals(8, list.size)
+        val first = list.first()
+        assertFalse(first.water)
+        assertEquals("Αθήνα", first.place)
+        assertEquals(10, first.prefecture)
+        assertEquals("ΚΙΑΦΑΣ από ΖΩΟΔ. ΠΗΓΗΣ έως ΑΚΑΔΗΜΙΑΣ", first.where)
+        assertEquals("Λειτουργία", first.reason)
+        val z = java.time.Instant.ofEpochMilli(first.from!!).atZone(ATHENS)
+        assertEquals(8, z.hour); assertEquals(28, z.dayOfMonth)
+        assertEquals(10, java.time.Instant.ofEpochMilli(first.to!!).atZone(ATHENS).hour)
+        // 12:00:00 μμ is noon, 1:00:00 μμ is 13:00
+        assertTrue(list.any { java.time.Instant.ofEpochMilli(it.to!!).atZone(ATHENS).hour == 12 })
+        assertTrue(list.any { java.time.Instant.ofEpochMilli(it.to!!).atZone(ATHENS).hour == 13 })
+        assertTrue(list.all { it.lat != null })   // every municipality in this table has a point
+        assertEquals("Παλαιό Φάληρο", list.first { it.where.startsWith("ΤΕΡΨΙΧΟΡΗΣ") }.place)
+        assertEquals(list.size, list.map { it.id }.toSet().size)
+    }
+
+    @Test fun deddieTimes() {
+        val t = com.polemarxos.faros.net.OutageSources
+        fun h(s: String) = java.time.Instant.ofEpochMilli(t.deddieTime(s)!!).atZone(ATHENS).let { it.hour * 60 + it.minute }
+        assertEquals(8 * 60, h("28/12/2026 8:00:00 πμ"))
+        assertEquals(12 * 60, h("28/12/2026 12:00:00 μμ"))
+        assertEquals(0, h("28/12/2026 12:00:00 πμ"))
+        assertEquals(15 * 60 + 30, h("28/12/2026 3:30:00 μμ"))
+        assertEquals("ΜΟΥΣΩΝ από ΤΕΡΨΙΧΟΡΗΣ έως ΑΜΦΙΤΡΙΤΗΣ",
+            t.deddieWhere("Μονά/Ζυγά οδός:ΜΟΥΣΩΝ απο κάθετο: ΤΕΡΨΙΧΟΡΗΣ έως κάθετο: ΑΜΦΙΤΡΙΤΗΣ από: 08:00 πμ έως: 12:00 μμ"))
+    }
+
+    @Test fun eydapList() {
+        val places = listOf(
+            com.polemarxos.faros.net.OutageSources.Place("Αθήνα", 37.9756, 23.7348),
+            com.polemarxos.faros.net.OutageSources.Place("Ίλιον", 38.0302, 23.7036),
+            com.polemarxos.faros.net.OutageSources.Place("Χαλάνδρι", 38.0213, 23.7983),
+        )
+        val list = com.polemarxos.faros.net.OutageSources.eydap(res("eydap.html"), places)
+        assertTrue(list.isNotEmpty())
+        assertTrue(list.all { it.water && it.where.isNotBlank() && it.place.isNotBlank() })
+        assertEquals(list.size, list.map { it.id }.toSet().size)
+        // "Εκτιμώμενος χρόνος επαναφοράς … έως τις 3:00μμ" → until 15:00, no start (already running)
+        list.filter { it.to != null }.forEach { assertTrue(java.time.Instant.ofEpochMilli(it.to!!).atZone(ATHENS).hour in 0..23) }
+        list.firstOrNull { it.place.startsWith("Ίλιον") }?.let { assertEquals(38.0302, it.lat!!, 1e-6) }
+    }
+
+    @Test fun outageAlerts() {
+        val L = com.polemarxos.faros.data.OutageLogic
+        val me = LatLon(37.9755, 23.7348)
+        val now = 1_800_000_000_000L
+        val H = 3600_000L
+        fun power(id: String, startIn: Long, lat: Double = 37.976, exact: Boolean = true) =
+            com.polemarxos.faros.data.Outage(id, false, now + startIn, now + startIn + 3 * H, "Αθήνα", "ΚΙΑΦΑΣ", "", false, lat, 23.7348, 10, exact)
+        val water = com.polemarxos.faros.data.Outage("w", true, null, now + 4 * H, "Αθήνα", "Τροίας και Κώ", "", true, 37.98, 23.735, exact = true)
+        val s = Settings()
+        val seen = HashSet<String>()
+        val list = listOf(power("tomorrow", 15 * H), power("far", 15 * H, lat = 38.2), power("later", 30 * H), power("soon", H), water)
+        val first = L.pick(list, s, listOf(me), now, seen)
+        assertEquals(setOf("tomorrow", "soon", "w"), first.map { it.outage.id }.toSet())
+        assertTrue(first.none { it.reminder })   // "soon": one notification, not two
+        assertTrue(L.pick(list, s, listOf(me), now, seen).isEmpty())   // nothing twice
+        // 13 hours later "tomorrow" starts in 2 hours: a reminder; "later" now within 20 hours: its first one.
+        val again = L.pick(list, s, listOf(me), now + 13 * H, seen)
+        assertEquals(listOf("tomorrow" to true, "later" to false), again.map { it.outage.id to it.reminder })
+        // Off in settings → nothing
+        assertTrue(L.pick(list.map { it.copy(id = it.id + "2") }, s.copy(powerAlerts = false, waterAlerts = false), listOf(me), now, HashSet()).isEmpty())
+        // Only the municipality known: 3 km
+        assertTrue(L.concerns(power("t", H, lat = 37.9755 + 0.022, exact = false), listOf(me), false))
+        assertFalse(L.concerns(power("t", H, lat = 37.9755 + 0.022), listOf(me), true))
+    }
+
+    @Test fun outagePrefectures() {
+        val prefs = powerAreas()
+        val areas = com.polemarxos.faros.data.PharmacyAreas.load(ApplicationProvider.getApplicationContext())
+        val athens = com.polemarxos.faros.data.OutageLogic.prefectures(prefs, areas, listOf(LatLon(37.9755, 23.7348)))
+        assertEquals(10, athens.first().id)
+        val patra = com.polemarxos.faros.data.OutageLogic.prefectures(prefs, areas, listOf(LatLon(38.2466, 21.7346)))
+        assertEquals("ΑΧΑΙΑΣ", patra.first().name)
+        assertTrue(com.polemarxos.faros.net.OutageSources.inAttica(athens))
+        assertFalse(com.polemarxos.faros.net.OutageSources.inAttica(patra))
+    }
+
+    @Test fun outageStreetQuery() {
+        val o = com.polemarxos.faros.data.Outage("x", false, 0, 1, "Αθήνα", "ΚΙΑΦΑΣ από ΖΩΟΔ. ΠΗΓΗΣ έως ΑΚΑΔΗΜΙΑΣ\nΑΛΛΗ", "", false)
+        assertEquals("ΚΙΑΦΑΣ, Αθήνα", com.polemarxos.faros.data.OutageRepo.streetQuery(o))
+        val w = o.copy(water = true, place = "Αθήνα · Πατήσια", where = "Τροίας και Κώ")
+        assertEquals("Τροίας & Κώ, Αθήνα", com.polemarxos.faros.data.OutageRepo.streetQuery(w))
+    }
+
     @Test fun domPagesParseLikeRaw() {
         val day = java.time.LocalDate.now(java.time.ZoneId.of("Europe/Athens"))
         val raw = Parsers.pharmacies(res("raw_pharm_agia_paraskevi.html"), "Αγία Παρασκευή", day)

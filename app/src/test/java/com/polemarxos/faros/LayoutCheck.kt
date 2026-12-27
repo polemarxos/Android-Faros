@@ -49,7 +49,7 @@ class LayoutCheck {
             }
             shot.show(lang, dark, 1.3f) { AppScreen(Tab.BEACHES, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches, beachOpen = Demo.beachList.first().id) }
             shot.save("$lang-${if (dark) "dark" else "light"}-beach")
-            for (tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.STRIKES, Tab.SETTINGS)) {
+            for (tab in listOf(Tab.PHARMACIES, Tab.HOSPITALS, Tab.FUEL, Tab.STRIKES, Tab.OUTAGES, Tab.SETTINGS)) {
                 shot.show(lang, dark, 1.3f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
                 shot.save("$tag-${tab.name.lowercase()}")
             }
@@ -87,6 +87,8 @@ class LayoutCheck {
             shot.show("el", dark, 1.3f) { AppScreen(Tab.MAP, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, mapSheet = true) }
             shot.save("el-${if (dark) "dark" else "light"}-map")
             shot.saveDialog("el-${if (dark) "dark" else "light"}-map-layers")
+            shot.show("el", dark, 1.3f) { AppScreen(Tab.MAP, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, focus = com.polemarxos.faros.ui.MapFocus(com.polemarxos.faros.ui.Layer.OUTAGES, 37.97, 23.73, 13.0)) }
+            shot.save("el-${if (dark) "dark" else "light"}-map-outages")
         }
     }
 

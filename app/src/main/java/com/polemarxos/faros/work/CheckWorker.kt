@@ -97,6 +97,21 @@ object Checker {
         return Found(outQ, outF, outW)
     }
 
+    /** Power and water cuts near you and your areas: asked every 30 minutes, checked against the saved list in between. */
+    private suspend fun outages(context: Context, s: Settings, me: LatLon?) {
+        val places = com.polemarxos.faros.data.OutageRepo.places(context, s, me)
+        if (places.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val list = if (now - Cache.lastFetch("outages") >= 30 * 60_000L) {
+            com.polemarxos.faros.data.OutageRepo.load(context, s, places).also { Cache.saveOutages(it); Cache.setLastFetch("outages", now) }
+        } else Cache.loadOutages()
+        val seen = Cache.seen("o")
+        val alerts = com.polemarxos.faros.data.OutageLogic.pick(list, s, places, now, seen)
+        Cache.setSeen("o", seen)
+        com.polemarxos.faros.data.DebugLog.add("check: outages ${list.size} → alerts ${alerts.size}")
+        alerts.forEach { Alerts.postOutage(context, it.outage, it.reminder, now) }
+    }
+
     /** Satellite fire files are big in summer: fetch them every 2 hours in May–October, every 6 hours otherwise. */
     fun fireInterval(now: Long): Long {
         val month = java.time.Instant.ofEpochMilli(now).atZone(com.polemarxos.faros.data.ATHENS).monthValue
@@ -131,6 +146,7 @@ object Checker {
             Alerts.postFire(context, f, me!!, n, land)
         }
         found.warnings.forEach { Alerts.postWarning(context, it) }
+        if (s.powerAlerts || s.waterAlerts) runCatching { outages(context, s, me) }.onFailure { com.polemarxos.faros.data.DebugLog.error("check outages", it) }
         Cache.setLastCheck(System.currentTimeMillis())
     }
 }

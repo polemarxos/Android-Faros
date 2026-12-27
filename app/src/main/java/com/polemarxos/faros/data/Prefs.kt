@@ -36,6 +36,9 @@ data class Settings(
     // Strikes (apergia.gr), through Firebase only
     val strikeAlerts: Boolean = true,
     val strikeAll: Boolean = false,
+    // Power and water cuts near you and your areas (HEDNO, EYDAP)
+    val powerAlerts: Boolean = true,
+    val waterAlerts: Boolean = true,
     /** Windy Webcams API key (free at api.windy.com/keys); empty = cameras off. */
     val windyKey: String = "",
     /** Extra EMY areas to watch besides the one you are in (EmyRegion names). */
@@ -85,6 +88,8 @@ object Prefs {
             windAlerts = p.getBoolean("windAlerts", d.windAlerts),
             strikeAlerts = p.getBoolean("strikeAlerts", d.strikeAlerts),
             strikeAll = p.getBoolean("strikeAll", d.strikeAll),
+            powerAlerts = p.getBoolean("powerAlerts", d.powerAlerts),
+            waterAlerts = p.getBoolean("waterAlerts", d.waterAlerts),
             windyKey = p.getString("windyKey", d.windyKey).orEmpty(),
             extraRegions = p.getStringSet("extraRegions", emptySet())!!.toSet(),
             areas = runCatching {
@@ -135,6 +140,8 @@ object Prefs {
             ?.putBoolean("windAlerts", s.windAlerts)
             ?.putBoolean("strikeAlerts", s.strikeAlerts)
             ?.putBoolean("strikeAll", s.strikeAll)
+            ?.putBoolean("powerAlerts", s.powerAlerts)
+            ?.putBoolean("waterAlerts", s.waterAlerts)
             ?.putString("windyKey", s.windyKey.trim())
             ?.putStringSet("extraRegions", s.extraRegions)
             ?.putString("areas", JSONArray(s.areas.map { JSONObject().put("n", it.name).put("s", it.slug).put("p", it.prefecture) }).toString())

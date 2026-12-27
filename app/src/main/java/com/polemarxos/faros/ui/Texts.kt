@@ -181,6 +181,34 @@ object Texts {
         else day.format(a).replaceFirstChar { it.uppercase(loc) } + " – " + day.format(b)
     }
 
+    /** Power: "Αύριο 08:00–10:30", "Σήμερα 08:00–12:00", "Τετάρτη 30/12 08:00–14:00". Water: "έως 15:00 (εκτίμηση)". */
+    fun outageTime(context: Context, o: com.polemarxos.faros.data.Outage, now: Long): String {
+        val loc = context.resources.configuration.locales[0]
+        val today = Instant.ofEpochMilli(now).atZone(ATHENS).toLocalDate()
+        fun day(t: Long): String {
+            val d = Instant.ofEpochMilli(t).atZone(ATHENS).toLocalDate()
+            return when (d) {
+                today -> context.getString(R.string.today)
+                today.plusDays(1) -> context.getString(R.string.tomorrow)
+                else -> DateTimeFormatter.ofPattern("EEEE d/M", loc).format(d).replaceFirstChar { it.uppercase(loc) }
+            }
+        }
+        val from = o.from
+        val to = o.to
+        return when {
+            from != null && to != null -> day(from) + " " + clock(from) + "–" + clock(to) +
+                if (Instant.ofEpochMilli(to).atZone(ATHENS).toLocalDate() != Instant.ofEpochMilli(from).atZone(ATHENS).toLocalDate()) " (" + day(to) + ")" else ""
+            from != null -> day(from) + " " + clock(from)
+            to != null -> context.getString(R.string.outage_until_est, clock(to)).let { if (Instant.ofEpochMilli(to).atZone(ATHENS).toLocalDate() == today) it else day(to) + " " + it }
+            else -> context.getString(R.string.outage_no_end)
+        }
+    }
+
+    /** Notification title: "Αύριο 08:00–10:30 χωρίς ρεύμα", "Χωρίς νερό · Ίλιον". */
+    fun outageTitle(context: Context, o: com.polemarxos.faros.data.Outage, now: Long): String =
+        if (o.water) context.getString(R.string.n_outage_water, o.place)
+        else context.getString(R.string.n_outage_power, outageTime(context, o, now))
+
     fun isGreek(context: Context): Boolean = context.resources.configuration.locales[0].language == "el"
 
     fun mapsLink(lat: Double, lon: Double) = "https://maps.google.com/?q=%.5f,%.5f".format(Locale.US, lat, lon)

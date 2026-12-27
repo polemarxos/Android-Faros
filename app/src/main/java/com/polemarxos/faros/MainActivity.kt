@@ -154,14 +154,16 @@ class MainActivity : AppCompatActivity(), Actions {
                     TARGET_QUAKE -> Layer.QUAKES
                     TARGET_FIRE -> Layer.FIRES
                     TARGET_WEATHER -> Layer.WEATHER
+                    TARGET_OUTAGE -> Layer.OUTAGES
                     else -> Layer.PHARMACIES
                 }
-                val zoom = when (layer) { Layer.WEATHER -> 6.5; Layer.QUAKES -> 8.5; else -> 12.0 }
+                val zoom = when (layer) { Layer.WEATHER -> 6.5; Layer.QUAKES -> 8.5; Layer.OUTAGES -> 15.0; else -> 12.0 }
                 showOnMap(MapFocus(layer, intent.getDoubleExtra(EXTRA_LAT, 38.4), intent.getDoubleExtra(EXTRA_LON, 23.8), zoom))
             }
             ACTION_IM_OK -> imOk()
             ACTION_PHARMACIES -> tab = Tab.PHARMACIES
             ACTION_STRIKES -> tab = Tab.STRIKES
+            ACTION_OUTAGES -> tab = Tab.OUTAGES
             else -> return
         }
         intent.action = null
@@ -221,6 +223,7 @@ class MainActivity : AppCompatActivity(), Actions {
                 launch { Repo.refreshPharmacies(this@MainActivity, quick) },
             ) else emptyList()
             val loc = Repo.locate(this@MainActivity)
+            launch { Repo.refreshOutages(this@MainActivity) }
             Push.sync(this@MainActivity)
             val moved = quick == null || loc == null || com.polemarxos.faros.data.Geo.km(quick, loc.lat, loc.lon) > 1.5
             if (moved || lists.isEmpty()) launch { Repo.refreshHospitals(this@MainActivity, loc) }
@@ -401,11 +404,13 @@ class MainActivity : AppCompatActivity(), Actions {
         const val ACTION_IM_OK = "com.polemarxos.faros.IM_OK"
         const val ACTION_PHARMACIES = "com.polemarxos.faros.PHARMACIES"
         const val ACTION_STRIKES = "com.polemarxos.faros.STRIKES"
+        const val ACTION_OUTAGES = "com.polemarxos.faros.OUTAGES"
         const val EXTRA_TARGET = "target"
         const val EXTRA_LAT = "lat"
         const val EXTRA_LON = "lon"
         const val TARGET_QUAKE = "quake"
         const val TARGET_FIRE = "fire"
         const val TARGET_WEATHER = "weather"
+        const val TARGET_OUTAGE = "outage"
     }
 }

@@ -51,9 +51,9 @@ import com.polemarxos.faros.data.AppData
 import com.polemarxos.faros.data.Area
 import com.polemarxos.faros.data.Settings
 
-enum class Tab { HOME, PHARMACIES, HOSPITALS, WEATHER, QUAKES, FIRES, CAMERAS, BEACHES, FUEL, SNOW, STRIKES, MAP, PREPARE, SETTINGS, GUIDE }
+enum class Tab { HOME, PHARMACIES, HOSPITALS, WEATHER, QUAKES, FIRES, CAMERAS, BEACHES, FUEL, SNOW, STRIKES, OUTAGES, MAP, PREPARE, SETTINGS, GUIDE }
 
-enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, SNOW, CAMERAS, BEACHES }
+enum class Layer { PHARMACIES, HOSPITALS, QUAKES, FIRES, WEATHER, SNOW, CAMERAS, BEACHES, OUTAGES }
 
 /** Where the map should look (set by a notification or a tap on a list item). */
 data class MapFocus(val layer: Layer, val lat: Double, val lon: Double, val zoom: Double = 11.0, val stamp: Long = System.nanoTime())
@@ -128,7 +128,13 @@ fun AppScreen(
                     if (tab != Tab.HOME) IconButton(onClick = back) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                 },
                 title = {
-                    Text(
+                    // "Ηλεκτροδότηση / Υδροδότηση" does not fit beside SOS: two lines, smaller if needed, never cut mid-word.
+                    if (tab == Tab.OUTAGES) androidx.compose.foundation.text.BasicText(
+                        stringResource(R.string.tab_outages_title),
+                        style = MaterialTheme.typography.titleMedium.copy(color = MaterialTheme.colorScheme.onSurface, lineHeight = 20.sp),
+                        maxLines = 2, softWrap = false,
+                        autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 11.sp, maxFontSize = MaterialTheme.typography.titleMedium.fontSize, stepSize = 0.5.sp),
+                    ) else Text(
                         when (tab) {
                             Tab.HOME -> stringResource(R.string.app_name)
                             Tab.BEACHES -> beaches.beaches.firstOrNull { it.id == beachOpen }?.name(Texts.isGreek(context)) ?: stringResource(R.string.tab_beaches)
@@ -166,6 +172,7 @@ fun AppScreen(
                 Tab.FUEL -> FuelScreen()
                 Tab.MAP -> MapScreen(data, settings, actions, now, focus, beaches, mapSheet)
                 Tab.STRIKES -> StrikesScreen(data, settings, actions, now)
+                Tab.OUTAGES -> OutagesScreen(data, settings, actions, now)
                 Tab.SNOW -> SnowList(data, actions)
                 Tab.CAMERAS -> CameraList(data, settings, actions)
                 Tab.SETTINGS -> SettingsScreen(settings, status, actions)

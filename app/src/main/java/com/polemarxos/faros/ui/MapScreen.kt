@@ -50,6 +50,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.polemarxos.faros.R
 import com.polemarxos.faros.data.ATHENS
@@ -80,6 +81,7 @@ private sealed interface Picked {
     data class C(val cam: com.polemarxos.faros.data.Webcam) : Picked
     data class L(val cam: com.polemarxos.faros.data.LiveCam) : Picked
     data class B(val beach: com.polemarxos.faros.beach.Beach) : Picked
+    data class O(val list: List<com.polemarxos.faros.data.Outage>) : Picked
 }
 
 private fun dot(context: Context, color: Int, sizeDp: Float, label: String? = null): BitmapDrawable {
@@ -255,6 +257,18 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                     setOnMarkerClickListener { _, _ -> picked = Picked.B(b); true }
                 }
             }
+            Layer.OUTAGES -> com.polemarxos.faros.data.OutageLogic.shown(data.outages.items, data.outagePlaces.ifEmpty { listOfNotNull(data.loc) }, now)
+                .filter { it.lat != null && it.lon != null }
+                // Cuts at the same point (one municipality, one street) share a marker; tapping it lists them all.
+                .groupBy { "%.4f,%.4f,%b".format(java.util.Locale.US, it.lat, it.lon, it.water) }.values.forEach { g ->
+                    val o = g.first()
+                    map.overlays += Marker(map).apply {
+                        position = GeoPoint(o.lat!!, o.lon!!)
+                        icon = outageDot(context, o.water, if (g.any { it.running(now) }) 30f else 26f)
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setOnMarkerClickListener { _, _ -> picked = Picked.O(g); true }
+                    }
+                }
             Layer.CAMERAS -> data.webcams.items.forEach { w ->
                 // (live streams are drawn after these, on top)
                 map.overlays += Marker(map).apply {
@@ -350,6 +364,9 @@ fun MapScreen(data: AppData, settings: Settings, actions: Actions, now: Long, fo
                             is Picked.C -> WebcamCard(pk.cam, data.loc, settings.windyKey, actions)
                             is Picked.L -> LiveCamCard(pk.cam, data.loc, actions)
                             is Picked.B -> BeachMapCard(pk.beach, beaches.copy(loc = data.loc), now, actions)
+                            is Picked.O -> Column(Modifier.padding(top = 6.dp)) {
+                                pk.list.forEach { OutageCard(it, data.outagePlaces.ifEmpty { listOfNotNull(data.loc) }, now, actions, onMap = false) }
+                            }
                             is Picked.W -> Column(Modifier.padding(14.dp)) {
                                 Text(if (Texts.isGreek(context)) pk.region.el else pk.region.en, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                                 pk.list.forEach { WarningCard(it, now, compact = true) }
@@ -396,6 +413,7 @@ fun layerTab(l: Layer): Tab = when (l) {
     Layer.SNOW -> Tab.SNOW
     Layer.CAMERAS -> Tab.CAMERAS
     Layer.BEACHES -> Tab.BEACHES
+    Layer.OUTAGES -> Tab.OUTAGES
 }
 
 @Composable
@@ -406,7 +424,7 @@ private fun LayerBadge(l: Layer, size: androidx.compose.ui.unit.Dp) {
     }
 }
 
-/** All eight layers in a 4 × 2 grid; the current one has a ring. */
+/** All nine layers in rows of four; the current one has a ring. */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 private fun LayerSheet(current: Layer, onPick: (Layer) -> Unit, onDismiss: () -> Unit) {
@@ -416,6 +434,7 @@ private fun LayerSheet(current: Layer, onPick: (Layer) -> Unit, onDismiss: () ->
             listOf(
                 Layer.PHARMACIES, Layer.HOSPITALS, Layer.WEATHER, Layer.QUAKES,
                 Layer.FIRES, Layer.SNOW, Layer.CAMERAS, Layer.BEACHES,
+                Layer.OUTAGES,
             ).chunked(4).forEach { row ->
                 Row(Modifier.fillMaxWidth().padding(bottom = 14.dp)) {
                     row.forEach { l ->
@@ -430,14 +449,18 @@ private fun LayerSheet(current: Layer, onPick: (Layer) -> Unit, onDismiss: () ->
                                 ).padding(4.dp),
                                 contentAlignment = Alignment.Center,
                             ) { LayerBadge(l, 48.dp) }
-                            Text(
-                                stringResource(HomeSections.title(layerTab(l))), Modifier.padding(top = 6.dp),
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                            androidx.compose.foundation.text.BasicText(
+                                stringResource(HomeSections.title(layerTab(l))), Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    fontWeight = if (on) androidx.compose.ui.text.font.FontWeight.Bold else null,
+                                ),
                                 maxLines = 1, softWrap = false,
+                                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = MaterialTheme.typography.labelMedium.fontSize, stepSize = 0.5.sp),
                             )
                         }
                     }
+                    repeat(4 - row.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
                 }
             }
         }

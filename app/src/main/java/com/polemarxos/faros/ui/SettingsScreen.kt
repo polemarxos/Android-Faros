@@ -161,6 +161,11 @@ fun SettingsScreen(s: Settings, status: Status, actions: Actions, startLog: Bool
             }
         }
         item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
+        // ---- power / water ----
+        item { SectionTitle(stringResource(R.string.tab_outages)) }
+        item { SwitchRow(stringResource(R.string.power_alerts), stringResource(R.string.power_alerts_sub), s.powerAlerts) { on -> Prefs.update { it.copy(powerAlerts = on) } } }
+        item { SwitchRow(stringResource(R.string.water_alerts), stringResource(R.string.water_alerts_sub), s.waterAlerts) { on -> Prefs.update { it.copy(waterAlerts = on) } } }
+        item { HorizontalDivider(Modifier.padding(vertical = 8.dp)) }
         // ---- pharmacies & hospitals ----
         item { SectionTitle(stringResource(R.string.places)) }
         item { SwitchRow(stringResource(R.string.area_auto_switch), stringResource(R.string.area_auto_sub), s.autoArea) { on -> Prefs.update { it.copy(autoArea = on) }; actions.refresh() } }

@@ -54,6 +54,9 @@ data class AppData(
     val fires: Feed<Fire> = Feed(),
     val warnings: Feed<Warning> = Feed(),
     val strikes: Feed<Strike> = Feed(),
+    /** Power and water cuts near you and your areas; [outagePlaces] are those places. */
+    val outages: Feed<Outage> = Feed(),
+    val outagePlaces: List<LatLon> = emptyList(),
     val snow: Feed<SnowCell> = Feed(),
     val webcams: Feed<Webcam> = Feed(),
     val liveCams: Feed<LiveCam> = Feed(),
@@ -282,6 +285,7 @@ object Repo {
         val hosp = Cache.loadHospitals()
         val quakes = Cache.loadQuakes()
         val strikes = Cache.loadStrikes().filter { it.to > System.currentTimeMillis() }
+        val outages = Cache.loadOutages().filter { !it.over(System.currentTimeMillis()) }
         update { d ->
             d.copy(
                 loc = d.loc ?: Prefs.current().last,
@@ -291,6 +295,7 @@ object Repo {
                 dutyCities = if (d.dutyCities.isEmpty() && hosp != null) hosp.second else d.dutyCities,
                 quakes = if (d.quakes.items.isEmpty() && quakes.isNotEmpty()) d.quakes.copy(items = quakes) else d.quakes,
                 strikes = if (d.strikes.items.isEmpty() && strikes.isNotEmpty()) d.strikes.copy(items = strikes) else d.strikes,
+                outages = if (d.outages.items.isEmpty() && outages.isNotEmpty()) d.outages.copy(items = outages) else d.outages,
             )
         }
     }
@@ -360,6 +365,24 @@ object Repo {
             if (e is kotlinx.coroutines.CancellationException) throw e
             DebugLog.error("strikes", e)
             update { it.copy(strikes = it.strikes.failed()) }
+        }
+    }
+
+    /** Power cuts (HEDNO, at most every 30 minutes) and water cuts (EYDAP) near you and your areas. */
+    suspend fun refreshOutages(context: Context) {
+        val places = OutageRepo.places(context, Prefs.current(), state.value.loc ?: Prefs.current().last)
+        if (places.isEmpty()) { update { it.copy(outages = Feed(time = System.currentTimeMillis()), outagePlaces = emptyList()) }; return }
+        val o = state.value.outages
+        if (o.items.isNotEmpty() && places == state.value.outagePlaces && System.currentTimeMillis() - o.time < 10 * 60_000L) return
+        update { it.copy(outages = it.outages.start(), outagePlaces = places) }
+        try {
+            val list = OutageRepo.load(context, Prefs.current(), places)
+            withContext(Dispatchers.IO) { Cache.saveOutages(list); Cache.setLastFetch("outages", System.currentTimeMillis()) }
+            update { it.copy(outages = it.outages.done(list)) }
+        } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            DebugLog.error("outages", e)
+            update { it.copy(outages = it.outages.failed()) }
         }
     }
 

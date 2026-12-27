@@ -145,6 +145,34 @@ object Cache {
         }
     }.getOrDefault(emptyList())
 
+    // ---- power / water cuts ----
+
+    fun saveOutages(list: List<Outage>) {
+        val a = JSONArray()
+        list.forEach { o ->
+            a.put(JSONObject().put("i", o.id).put("w", o.water).put("f", o.from ?: -1L).put("t", o.to ?: -1L).put("p", o.place)
+                .put("x", o.where).put("r", o.reason).put("e", o.emergency).put("pr", o.prefecture).put("x2", o.exact)
+                .apply { if (o.lat != null && o.lon != null) put("a", o.lat).put("o", o.lon) })
+        }
+        sp?.edit()?.putString("outages", a.toString())?.apply()
+    }
+
+    fun loadOutages(): List<Outage> = runCatching {
+        val a = JSONArray(sp?.getString("outages", "[]") ?: "[]")
+        (0 until a.length()).map { a.getJSONObject(it) }.map {
+            Outage(it.getString("i"), it.getBoolean("w"), it.getLong("f").takeIf { v -> v >= 0 }, it.getLong("t").takeIf { v -> v >= 0 },
+                it.getString("p"), it.optString("x"), it.optString("r"), it.optBoolean("e"),
+                if (it.has("a")) it.getDouble("a") else null, if (it.has("o")) it.getDouble("o") else null, it.optInt("pr"), it.optBoolean("x2"))
+        }
+    }.getOrDefault(emptyList())
+
+    fun lastFetch(kind: String): Long = sp?.getLong("lastFetch_$kind", 0L) ?: 0L
+    fun setLastFetch(kind: String, t: Long) { sp?.edit()?.putLong("lastFetch_$kind", t)?.apply() }
+
+    /** Places found by the phone's geocoder (street corners, municipalities): query → "lat,lon", or "" when not found. */
+    fun geo(query: String): String? = sp?.getString("geo_$query", null)
+    fun setGeo(query: String, value: String) { sp?.edit()?.putString("geo_$query", value)?.apply() }
+
     // ---- alerts already shown ----
 
     @Synchronized

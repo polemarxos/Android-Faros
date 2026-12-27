@@ -137,11 +137,21 @@ object Demo {
             LocalDate.of(2026, 12, 22).atStartOfDay(ATHENS).toInstant().toEpochMilli(), LocalDate.of(2026, 12, 23).atStartOfDay(ATHENS).toInstant().toEpochMilli()),
     )
 
+    // Power and water cuts near Syntagma (the demo place)
+    private fun t(d: Int, h: Int, m: Int = 0) = LocalDateTime.of(2026, 12, d, h, m).atZone(ATHENS).toInstant().toEpochMilli()
+    val outages = listOf(
+        com.polemarxos.faros.data.Outage("w1", true, null, t(16, 23, 30), "Αθήνα · Κυψέλη", "Σπετσών και Ευβοίας", "", true, 37.9990, 23.7400, exact = true),
+        com.polemarxos.faros.data.Outage("p1", false, t(17, 8), t(17, 10, 30), "Αθήνα", "ΚΙΑΦΑΣ από ΖΩΟΔ. ΠΗΓΗΣ έως ΑΚΑΔΗΜΙΑΣ", "Λειτουργία", false, 37.9822, 23.7330, 10, exact = true),
+        com.polemarxos.faros.data.Outage("p2", false, t(17, 8, 30), t(17, 13), "Παλαιό Φάληρο", "ΤΕΡΨΙΧΟΡΗΣ από ΤΡΙΤΩΝΟΣ έως ΜΟΥΣΩΝ\nΜΟΥΣΩΝ από ΤΕΡΨΙΧΟΡΗΣ έως ΑΜΦΙΤΡΙΤΗΣ", "Κατασκευές", false, 37.9290, 23.7000, 10),
+        com.polemarxos.faros.data.Outage("p3", false, t(18, 9), t(18, 14), "Βύρωνας", "ΚΑΡΑΟΛΗ ΔΗΜΗΤΡΙΟΥ από ΚΥΠΡΟΥ έως ΦΙΛΟΛΑΟΥ", "Συντήρηση", false, 37.9600, 23.7530, 10, exact = true),
+    )
+
     val data = AppData(
         loc = me, locState = LocState.OK, autoArea = Area("Αθήνα - Σύνταγμα", "syntagma-athina", "ΑΤΤΙΚΗΣ", "Σύνταγμα"),
         pharmacies = Feed(pharmacies, time = now), hospitals = Feed(hospitals, time = now), dutyCities = listOf("ATHINA"),
         quakes = Feed(quakes, time = now), fires = Feed(fires, time = now), warnings = Feed(warnings, time = now),
         strikes = Feed(strikes, time = now),
+        outages = Feed(outages, time = now), outagePlaces = listOf(me),
         snow = Feed(listOf(
             com.polemarxos.faros.data.SnowCell(38.1, 23.7, 4.0, 6.0), com.polemarxos.faros.data.SnowCell(40.3, 21.8, 35.0, 12.0),
             com.polemarxos.faros.data.SnowCell(39.6, 21.2, 60.0, 0.0), com.polemarxos.faros.data.SnowCell(38.5, 22.5, 0.0, 3.0),

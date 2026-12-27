@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.AcUnit
 import androidx.compose.material.icons.filled.BeachAccess
 import androidx.compose.material.icons.filled.DoNotDisturbOn
@@ -56,7 +57,7 @@ object HomeSections {
         Tab.PHARMACIES, Tab.HOSPITALS, Tab.WEATHER,
         Tab.QUAKES, Tab.FIRES, Tab.CAMERAS,
         Tab.BEACHES, Tab.FUEL, Tab.SNOW,
-        Tab.STRIKES, Tab.MAP, Tab.PREPARE,
+        Tab.STRIKES, Tab.OUTAGES, Tab.MAP, Tab.PREPARE,
     )
 
     fun color(t: Tab): Color = Color(
@@ -70,6 +71,7 @@ object HomeSections {
             Tab.FUEL -> 0xFFEF6C00
             Tab.SNOW -> 0xFF1565C0
             Tab.STRIKES -> 0xFF616161
+            Tab.OUTAGES -> OutageColors.POWER
             Tab.MAP -> 0xFF0277BD
             else -> 0xFF388E3C
         },
@@ -86,6 +88,7 @@ object HomeSections {
         Tab.FUEL -> R.string.tab_fuel
         Tab.SNOW -> R.string.tab_snow
         Tab.STRIKES -> R.string.tab_strikes
+        Tab.OUTAGES -> R.string.tab_outages_short
         Tab.MAP -> R.string.tab_map
         Tab.PREPARE -> R.string.prepare
         Tab.SETTINGS -> R.string.settings
@@ -107,6 +110,7 @@ object HomeSections {
                 Tab.FUEL -> Icons.Default.LocalGasStation
                 Tab.SNOW -> Icons.Default.AcUnit
                 Tab.STRIKES -> Icons.Default.DoNotDisturbOn
+                Tab.OUTAGES -> Icons.Default.Bolt
                 Tab.MAP -> Icons.Default.Map
                 else -> Icons.Default.VerifiedUser
             },
@@ -114,16 +118,20 @@ object HomeSections {
     }
 }
 
-/** Home (H1 + S3, chosen by the user): 12 sections, three in a row, white icons on coloured rounded squares, a number where something concerns you. */
+/** Home (H1 + S3, chosen by the user): 13 sections, three in a row, white icons on coloured rounded squares, a number where something concerns you. */
 @Composable
 fun HomeScreen(data: AppData, settings: Settings, now: Long, onTab: (Tab) -> Unit) {
     val mine = remember(data, settings, now / 60_000) { Alerts.forYou(settings, data.loc, data.quakes.items, data.fires.items, data.warnings.items, now) }
     val strikes = data.strikes.items.count { it.from < now + 36 * 3600_000L && it.to > now }
+    val outages = remember(data.outages, data.outagePlaces, now / 60_000) {
+        data.outages.items.count { !it.over(now) && (it.from ?: 0L) < now + 36 * 3600_000L && com.polemarxos.faros.data.OutageLogic.concerns(it, data.outagePlaces, it.exact) }
+    }
     fun badge(t: Tab) = when (t) {
         Tab.WEATHER -> mine.weather
         Tab.QUAKES -> mine.quakes
         Tab.FIRES -> mine.fires
         Tab.STRIKES -> strikes
+        Tab.OUTAGES -> outages
         else -> 0
     }
     LazyVerticalGrid(
