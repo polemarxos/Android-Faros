@@ -78,9 +78,9 @@ object OutageRepo {
         return listOfNotNull(me) + mine
     }
 
-    /** Places to put water cuts on ("Ίλιον", "Πατήσια"): the pharmacy areas of Attica ("Αθήνα - Άνω Πατήσια" → both names) and the towns. */
-    fun waterPlaces(context: Context): List<OutageSources.Place> =
-        PharmacyAreas.load(context).filter { Names.sameStem(it.area.prefecture, "ΑΤΤΙΚΗΣ") }.flatMap { p ->
+    /** Places to put water cuts on ("Ίλιον", "Πατήσια", "Καλαμαριά"): the pharmacy areas of the prefecture ("Αθήνα - Άνω Πατήσια" → both names). */
+    fun waterPlaces(context: Context, prefecture: String = "ΑΤΤΙΚΗΣ"): List<OutageSources.Place> =
+        PharmacyAreas.load(context).filter { Names.sameStem(it.area.prefecture, prefecture) }.flatMap { p ->
             p.area.name.split(" - ").map { OutageSources.Place(it.trim(), p.lat, p.lon) }.let { names ->
                 if (names.size > 1) names.drop(1) + OutageSources.Place(names.last().name.removePrefix("Άνω ").removePrefix("Κάτω "), p.lat, p.lon) else names
             }
@@ -91,7 +91,8 @@ object OutageRepo {
         DebugLog.add("outages: prefectures ${prefs.joinToString { it.name }}")
         var failed = 0
         val power = prefs.flatMap { p -> runCatching { com.polemarxos.faros.net.OutageSources.power(p) }.onFailure { failed++; DebugLog.error("power ${p.name}", it) }.getOrDefault(emptyList()) }
-        val water = if (OutageSources.inAttica(prefs)) runCatching { OutageSources.water(waterPlaces(context)) }.onFailure { failed++; DebugLog.error("water", it) }.getOrDefault(emptyList()) else emptyList()
+        val water = (if (OutageSources.inAttica(prefs)) runCatching { OutageSources.water(waterPlaces(context)) }.onFailure { failed++; DebugLog.error("water EYDAP", it) }.getOrDefault(emptyList()) else emptyList()) +
+            (if (OutageSources.inThessaloniki(prefs)) runCatching { OutageSources.waterThessaloniki(waterPlaces(context, "ΘΕΣΣΑΛΟΝΙΚΗΣ")) }.onFailure { failed++; DebugLog.error("water EYATH", it) }.getOrDefault(emptyList()) else emptyList())
         if (failed > 0 && power.isEmpty() && water.isEmpty()) throw java.io.IOException("outages: no answer")
         val placed = locate(context, power + water, prefs, places)
         DebugLog.add("outages: ${power.size} power, ${water.size} water, ${placed.count { it.lat != null }} on the map, ${placed.count { it.exact }} on their street")
@@ -108,7 +109,7 @@ object OutageRepo {
         return list.map { o0 ->
             var o = o0
             if (o.lat == null && asked < 20) {
-                val q = (if (o.water) o.place.substringBefore(" · ") else "Δήμος " + o.place) + ", " + (if (o.water) "Αττική" else prefName(prefs, o.prefecture)) + ", Ελλάδα"
+                val q = (if (o.water) o.place.substringBefore(" · ") else "Δήμος " + o.place) + ", " + (if (o.water) (if (o.source == "ΕΥΑΘ") "Θεσσαλονίκη" else "Αττική") else prefName(prefs, o.prefecture)) + ", Ελλάδα"
                 if (Cache.geo(q) == null) asked++
                 geocode(context, q, null)?.let { o = o.copy(lat = it.lat, lon = it.lon) }
             }
@@ -129,7 +130,8 @@ object OutageRepo {
         val town = o.place.substringBefore(" · ")
         val first = o.where.lineSequence().firstOrNull()?.trim().orEmpty()
         if (first.isEmpty()) return null
-        val street = if (o.water) first.split(Regex("\\s+και\\s+")).take(2).joinToString(" & ")
+        val street = if (o.source == "ΕΥΑΘ") first.substringBefore(",").substringBefore(" και παρακείμενες").trim()
+            else if (o.water) first.split(Regex("\\s+και\\s+")).take(2).joinToString(" & ")
             else first.substringBefore(" από ").substringBefore(",").trim()
         if (street.length < 3) return null
         return "$street, $town"

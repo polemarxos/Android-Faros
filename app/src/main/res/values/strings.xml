@@ -491,13 +491,13 @@
     <string name="outages_no_place">Turn on location or pick an area in Pharmacies to see what applies near you.</string>
     <string name="outage_alert_note">Alerts for cuts near you or in your areas: power the evening before and 2 hours before, water as soon as it is announced.</string>
     <string name="outage_alert_off">Power and water alerts are off. Turn them on in Settings.</string>
-    <string name="source_outages">Sources: HEDNO (planned power cuts, all of Greece) and EYDAP (water, Attica). Sudden power faults are not published as a list.</string>
+    <string name="source_outages">Sources: HEDNO (planned power cuts, all of Greece) and EYDAP and EYATH (water, Attica and Thessaloniki). Sudden power faults are not published as a list.</string>
     <string name="ch_outages">Power / water cuts</string>
     <string name="n_outage_power">No power %1$s</string>
     <string name="n_outage_water">No water · %1$s</string>
     <string name="power_alerts">Power cut alerts</string>
     <string name="power_alerts_sub">Near you and in your areas: the evening before and 2 hours before</string>
     <string name="water_alerts">Water cut alerts</string>
-    <string name="water_alerts_sub">Attica (EYDAP): as soon as it is announced</string>
+    <string name="water_alerts_sub">Attica (EYDAP) and Thessaloniki (EYATH): as soon as it is announced</string>
     <string name="tab_outages_title">Power / Water</string>
 </resources>

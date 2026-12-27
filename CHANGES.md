@@ -1,5 +1,9 @@
 # Changes
 
+## 1.23.1
+- Water cuts in Thessaloniki too: EYATH's public list (the JSON behind its customer portal), with estimated start/end, streets and planned/unplanned; asked when you or one of your areas is in the Thessaloniki prefecture
+- Store screenshots updated (Home with the new tile)
+
 ## 1.23.0
 - New section "Ηλεκτροδότηση / Υδροδότηση" (Home tile "Ρεύμα / Νερό"): HEDNO's planned power cuts (all of Greece, the prefectures of your place and areas) and EYDAP's water cuts (Attica), near you and your areas, grouped Today / Tomorrow / Later, with a filter All / Power / Water
 - New map layer: amber bolt for power, blue drop for water; the pin sits on the street when the phone's geocoder finds it, otherwise at the municipality's centre

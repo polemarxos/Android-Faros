@@ -28,6 +28,9 @@ data class Outage(
     /** The point is on the street (the phone's geocoder found it), not only the municipality's centre. */
     val exact: Boolean = false,
 ) {
+    /** Who announced it: HEDNO for power, EYDAP (Attica) or EYATH (Thessaloniki) for water. */
+    val source: String get() = when (id.firstOrNull()) { 'y' -> "ΕΥΑΘ"; 'w' -> "ΕΥΔΑΠ"; else -> "ΔΕΔΔΗΕ" }
+
     fun running(now: Long) = (from == null || from <= now) && (to == null || to > now)
     fun over(now: Long) = to != null && to <= now
 }

@@ -13,13 +13,16 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Power cuts: HEDNO's public list of planned outages (siteapps.deddie.gr/Outages2Public), one prefecture per request.
- * Water cuts: EYDAP's list of water cuts in Attica (eydap.gr/DealWithIssue/LeaksUpdate).
+ * Water cuts: EYDAP's list of water cuts in Attica (eydap.gr/DealWithIssue/LeaksUpdate) and EYATH's in Thessaloniki
+ * (the JSON its customer portal portal.eyath.gr/#/guest/damages reads).
  */
 object OutageSources {
     const val DEDDIE = "https://siteapps.deddie.gr/Outages2Public/?Length=4"
     const val EYDAP = "https://www.eydap.gr/DealWithIssue/LeaksUpdate/"
-    /** HEDNO's id of Attica: EYDAP is asked only when it is one of the user's prefectures. */
+    const val EYATH = "https://gateway.portal.eyath.gr/api/damage/public"
+    /** HEDNO's ids of Attica and Thessaloniki: EYDAP / EYATH are asked only when one of them is a user's prefecture. */
     const val ATTICA = 10
+    const val THESSALONIKI = 23
 
     /** A place with a known point, to put water cuts on the map ("Ίλιον", "Πατήσια"). */
     data class Place(val name: String, val lat: Double, val lon: Double)
@@ -127,6 +130,45 @@ object OutageSources {
         }.distinctBy { it.id }
     }
 
+    // ---------------- EYATH ----------------
+
+    /** EYATH writes Athens local time with a "Z" ("2026-12-27T12:00:00.000Z" for "έως τις 12:00"), so the Z is ignored. */
+    fun eyathTime(s: String?): Long? {
+        if (s.isNullOrBlank() || s == "null") return null
+        return runCatching { LocalDateTime.parse(s.substringBefore('.').removeSuffix("Z").take(19)).atZone(ATHENS).toInstant().toEpochMilli() }.getOrNull()
+    }
+
+    /** " ΔΙΑΚΟΠΗ ΥΔΡΟΔΟΤΗΣΗΣ // ΟΔΟΣ ΧΟΥΡΜΟΥΖΗ ΜΙΧΑΗΛ // ΠΑΡΑΚΕΙΜΕΝΕΣ ΟΔΟΙ // ΑΠΟΚΑΤΑΣΤΑΣΗ ΕΩΣ ΤΙΣ 12:00" → "ΧΟΥΡΜΟΥΖΗ ΜΙΧΑΗΛ και παρακείμενες οδοί". */
+    fun eyathWhere(s: String): String {
+        val parts = s.split("//").map { clean(it) }.filter { it.isNotEmpty() }
+            .filterNot { p -> Names.plain(p).let { it.startsWith("ΔΙΑΚΟΠΗ ΥΔΡΟΔΟΤΗΣΗΣ") || it.startsWith("ΑΠΟΚΑΤΑΣΤΑΣΗ") || it.startsWith("ΕΚΤΙΜΩΜΕΝ") } }
+            .map { it.replace(Regex("""^(ΟΔΟΣ|ΟΔΟΙ|ΟΔ\.)\s+"""), "") }
+        val near = parts.filter { Names.plain(it).startsWith("ΠΑΡΑΚΕΙΜΕΝ") }
+        val streets = parts - near.toSet()
+        return streets.joinToString(", ") + if (near.isNotEmpty()) " και παρακείμενες οδοί" else ""
+    }
+
+    fun eyath(json: String, places: List<Place>): List<Outage> {
+        val a = org.json.JSONArray(json)
+        return (0 until a.length()).mapNotNull { i ->
+            val o = a.getJSONObject(i)
+            if (Names.plain(o.optString("statusName")).contains("ΟΛΟΚΛΗΡ")) return@mapNotNull null   // finished
+            val muni = clean(o.optString("municipalName"))
+            val desc = o.optString("externalDescription")
+            val from = eyathTime(o.optString("estimateDateFrom"))
+            val to = eyathTime(o.optString("estimateDateTo"))
+            val place = waterPlace(muni, emptyList(), places)
+            Outage(
+                id = "y" + "${o.optString("publicationDate")}|$muni|$desc".hashCode().toUInt().toString(36),
+                water = true, from = from, to = to,
+                place = place?.name ?: Names.title(muni),
+                where = eyathWhere(desc), reason = "",
+                emergency = o.optInt("scheduledValue", 0) == 0 || Names.plain(o.optString("scheduledName")).contains("ΕΚΤΑΚΤ"),
+                lat = place?.lat, lon = place?.lon,
+            )
+        }.distinctBy { it.id }
+    }
+
     // ---------------- fetching ----------------
 
     suspend fun power(pref: PowerAreas.Pref): List<Outage> = withContext(Dispatchers.IO) {
@@ -135,8 +177,11 @@ object OutageSources {
 
     suspend fun water(places: List<Place>): List<Outage> = withContext(Dispatchers.IO) { eydap(Http.get(EYDAP), places) }
 
-    /** Water cuts are only in Attica: EYDAP is asked when one of the user's places is there. */
+    suspend fun waterThessaloniki(places: List<Place>): List<Outage> = withContext(Dispatchers.IO) { eyath(Http.get(EYATH), places) }
+
+    /** EYDAP is asked when one of the user's places is in Attica, EYATH when one is in Thessaloniki. */
     fun inAttica(prefs: List<PowerAreas.Pref>) = prefs.any { it.id == ATTICA }
+    fun inThessaloniki(prefs: List<PowerAreas.Pref>) = prefs.any { it.id == THESSALONIKI }
 
     @Suppress("unused")
     fun nearestKm(o: Outage, places: List<LatLon>): Double? =

@@ -164,8 +164,7 @@ fun OutageCard(o: Outage, places: List<com.polemarxos.faros.data.LatLon>, now: L
                     km?.let { Tag(Geo.formatKm(it), MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
                 if (o.where.isNotBlank()) Text(o.where, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 6.dp))
-                val src = if (o.water) "ΕΥΔΑΠ" else "ΔΕΔΔΗΕ"
-                Text(listOf(src, o.reason).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                Text(listOf(o.source, o.reason).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 if (o.lat != null && !o.exact) Text(stringResource(R.string.outage_town_point), style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)

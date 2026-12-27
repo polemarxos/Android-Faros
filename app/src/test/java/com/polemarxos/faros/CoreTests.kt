@@ -124,6 +124,34 @@ class CoreTests {
         list.firstOrNull { it.place.startsWith("Ίλιον") }?.let { assertEquals(38.0302, it.lat!!, 1e-6) }
     }
 
+    @Test fun eyathList() {
+        val S = com.polemarxos.faros.net.OutageSources
+        val places = listOf(com.polemarxos.faros.net.OutageSources.Place("Θεσσαλονίκη", 40.6403, 22.9439), com.polemarxos.faros.net.OutageSources.Place("Καλαμαριά", 40.5826, 22.9506))
+        val real = S.eyath(res("eyath.json"), places)
+        assertTrue(real.all { it.water && it.source == "ΕΥΑΘ" && it.place.isNotBlank() })
+        val json = """[{"estimateDateFrom":null,"estimateDateTo":"2026-12-27T12:00:00.000Z","externalDescription":" ΔΙΑΚΟΠΗ ΥΔΡΟΔΟΤΗΣΗΣ // ΟΔΟΣ ΧΟΥΡΜΟΥΖΗ ΜΙΧΑΗΛ // ΠΑΡΑΚΕΙΜΕΝΕΣ ΟΔΟΙ // ΑΠΟΚΑΤΑΣΤΑΣΗ ΕΩΣ ΤΙΣ 12:00  \n","municipalName":"ΘΕΣΣΑΛΟΝΙΚΗ","publicationDate":"2026-12-26T22:00:00.000Z","scheduledName":"ΕΚΤΑΚΤΗ","scheduledValue":0,"statusName":"Σε εξέλιξη"},
+            {"estimateDateFrom":"2026-12-29T08:00:00.000Z","estimateDateTo":"2026-12-29T14:00:00.000Z","externalDescription":"ΔΙΑΚΟΠΗ ΥΔΡΟΔΟΤΗΣΗΣ // ΟΔΟΣ ΕΘΝ. ΑΝΤΙΣΤΑΣΕΩΣ","municipalName":"ΚΑΛΑΜΑΡΙΑ","publicationDate":"2026-12-27T08:00:00.000Z","scheduledName":"ΠΡΟΓΡΑΜΜΑΤΙΣΜΕΝΗ","scheduledValue":1,"statusName":"Προγραμματισμένη"},
+            {"estimateDateFrom":null,"estimateDateTo":"2026-12-20T12:00:00.000Z","externalDescription":"x","municipalName":"ΘΕΣΣΑΛΟΝΙΚΗ","publicationDate":"2026-12-20T08:00:00.000Z","scheduledName":"ΕΚΤΑΚΤΗ","scheduledValue":0,"statusName":"Ολοκληρώθηκε"}]"""
+        val l = S.eyath(json, places)
+        assertEquals(2, l.size)
+        val a = l[0]
+        assertEquals("Θεσσαλονίκη", a.place)
+        assertEquals("ΧΟΥΡΜΟΥΖΗ ΜΙΧΑΗΛ και παρακείμενες οδοί", a.where)
+        assertTrue(a.emergency)
+        assertNull(a.from)
+        // "…Z" is Athens time: "έως τις 12:00"
+        assertEquals(12, java.time.Instant.ofEpochMilli(a.to!!).atZone(ATHENS).hour)
+        val b = l[1]
+        assertEquals("Καλαμαριά", b.place)
+        assertFalse(b.emergency)
+        assertEquals(8, java.time.Instant.ofEpochMilli(b.from!!).atZone(ATHENS).hour)
+        assertEquals(40.5826, b.lat!!, 1e-6)
+        assertEquals("ΧΟΥΡΜΟΥΖΗ ΜΙΧΑΗΛ, Θεσσαλονίκη", com.polemarxos.faros.data.OutageRepo.streetQuery(a))
+        val thess = com.polemarxos.faros.data.OutageLogic.prefectures(powerAreas(),
+            com.polemarxos.faros.data.PharmacyAreas.load(ApplicationProvider.getApplicationContext()), listOf(LatLon(40.6403, 22.9439)))
+        assertTrue(S.inThessaloniki(thess))
+    }
+
     @Test fun outageAlerts() {
         val L = com.polemarxos.faros.data.OutageLogic
         val me = LatLon(37.9755, 23.7348)
