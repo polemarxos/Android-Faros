@@ -43,6 +43,9 @@ class StoreScreenshots {
             shot.show("el", false, 1f) { AppScreen(tab, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now, beaches = Demo.beaches) }
             shot.save("${i + 8}")
         }
+        // 10 Power / water cuts
+        shot.show("el", false, 1f) { AppScreen(Tab.OUTAGES, {}, Demo.data, Demo.settings, Demo.status, Actions.None, Demo.now) }
+        shot.save("10")
         val icon = ContextCompat.getDrawable(ctx, R.mipmap.ic_launcher)!!
         val bmp = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
         icon.setBounds(0, 0, 512, 512)
