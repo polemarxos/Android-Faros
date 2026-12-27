@@ -1,5 +1,12 @@
 # Changes
 
+## 1.23.2
+- Power cuts: HEDNO shows 8 cuts a page and only the first page was read (Attica had 67 cuts, the app showed 8) → all pages are read now
+- HEDNO's free-text locations ("ΕΠΗΡΕΑΖΟΝΤΑΙ ΟΙ ΠΑΡΟΧΕΣ …") are no longer looked up as a street (they stay at the municipality's centre)
+- Water: area names with their accents ("Αθήνα · Αμπελόκηποι", not "Αθηνα · Αμπελοκηποι")
+- Cut notifications have their own tag, so they never replace a quake or fire notification
+- The geocoder answers kept on the phone are capped (600)
+
 ## 1.23.1
 - Water cuts in Thessaloniki too: EYATH's public list (the JSON behind its customer portal), with estimated start/end, streets and planned/unplanned; asked when you or one of your areas is in the Thessaloniki prefecture
 - Store screenshots updated (Home with the new tile)

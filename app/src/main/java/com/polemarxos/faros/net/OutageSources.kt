@@ -98,6 +98,9 @@ object OutageSources {
         return null
     }
 
+    private fun accented(name: String, places: List<Place>): String =
+        (places.firstOrNull { Names.plain(it.name) == Names.plain(name) } ?: places.firstOrNull { Names.sameStem(it.name, name) })?.name ?: Names.title(name)
+
     fun eydap(html: String, places: List<Place>): List<Outage> {
         val blocks = html.split("class=\"damageTitle\">").drop(1)
         return blocks.mapNotNull { b ->
@@ -122,7 +125,8 @@ object OutageSources {
             Outage(
                 id = "w" + "$date|$title|$txt".hashCode().toUInt().toString(36),
                 water = true, from = from, to = to,
-                place = (place?.name?.takeIf { Names.sameStem(it, title) } ?: Names.title(title)) + (sub?.let { " · " + Names.title(it) } ?: ""),
+                // Accented names from the known places ("ΑΘΗΝΑ, ΑΜΠΕΛΟΚΗΠΟΙ" → "Αθήνα · Αμπελόκηποι"), else plain title case.
+                place = accented(title, places) + (sub?.let { " · " + accented(it, places) } ?: ""),
                 where = streets, reason = "",
                 emergency = Names.plain(head).contains("ΕΚΤΑΚΤ"),
                 lat = place?.lat, lon = place?.lon,
@@ -161,7 +165,7 @@ object OutageSources {
             Outage(
                 id = "y" + "${o.optString("publicationDate")}|$muni|$desc".hashCode().toUInt().toString(36),
                 water = true, from = from, to = to,
-                place = place?.name ?: Names.title(muni),
+                place = accented(muni, places),
                 where = eyathWhere(desc), reason = "",
                 emergency = o.optInt("scheduledValue", 0) == 0 || Names.plain(o.optString("scheduledName")).contains("ΕΚΤΑΚΤ"),
                 lat = place?.lat, lon = place?.lon,
@@ -171,8 +175,22 @@ object OutageSources {
 
     // ---------------- fetching ----------------
 
+    /** HEDNO shows 8 cuts a page; the other pages come from OutagesPartial?page=N (Attica often has 9 or more). */
+    const val PAGE = "https://siteapps.deddie.gr/Outages2Public/Home/OutagesPartial?page=%d&municipalityID=&prefectureID=%d"
+    const val MAX_PAGES = 20
+
+    /** The last page number in the table's pager (1 when there is no pager). */
+    fun deddiePages(html: String): Int =
+        Regex("""OutagesPartial\?page=(\d+)""").findAll(html).maxOfOrNull { it.groupValues[1].toInt() }?.coerceAtLeast(1) ?: 1
+
     suspend fun power(pref: PowerAreas.Pref): List<Outage> = withContext(Dispatchers.IO) {
-        deddie(Http.get(DEDDIE, form = "PrefectureID=${pref.id}&MunicipalityID="), pref)
+        val first = Http.get(DEDDIE, form = "PrefectureID=${pref.id}&MunicipalityID=")
+        val pages = deddiePages(first).coerceAtMost(MAX_PAGES)
+        val rest = (2..pages).flatMap { n ->
+            runCatching { deddie(Http.get(PAGE.format(n, pref.id), form = "X-Requested-With=XMLHttpRequest"), pref) }
+                .onFailure { com.polemarxos.faros.data.DebugLog.error("power ${pref.name} page $n", it) }.getOrDefault(emptyList())
+        }
+        (deddie(first, pref) + rest).distinctBy { it.id }
     }
 
     suspend fun water(places: List<Place>): List<Outage> = withContext(Dispatchers.IO) { eydap(Http.get(EYDAP), places) }

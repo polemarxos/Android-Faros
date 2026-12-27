@@ -96,6 +96,12 @@ class CoreTests {
         assertTrue(list.all { it.lat != null })   // every municipality in this table has a point
         assertEquals("Παλαιό Φάληρο", list.first { it.where.startsWith("ΤΕΡΨΙΧΟΡΗΣ") }.place)
         assertEquals(list.size, list.map { it.id }.toSet().size)
+        // 8 a page: the pager says how many pages there are, page 2 parses the same way
+        assertEquals(9, com.polemarxos.faros.net.OutageSources.deddiePages(res("deddie_attica.html")))
+        val p2 = com.polemarxos.faros.net.OutageSources.deddie(res("deddie_attica_p2.html"), attica)
+        assertEquals(8, p2.size)
+        assertTrue(p2.none { a -> list.any { it.id == a.id } })
+        assertEquals(1, com.polemarxos.faros.net.OutageSources.deddiePages(""))
     }
 
     @Test fun deddieTimes() {
@@ -193,6 +199,7 @@ class CoreTests {
         assertEquals("ΚΙΑΦΑΣ, Αθήνα", com.polemarxos.faros.data.OutageRepo.streetQuery(o))
         val w = o.copy(water = true, place = "Αθήνα · Πατήσια", where = "Τροίας και Κώ")
         assertEquals("Τροίας & Κώ, Αθήνα", com.polemarxos.faros.data.OutageRepo.streetQuery(w))
+        assertNull(com.polemarxos.faros.data.OutageRepo.streetQuery(o.copy(where = "ΕΠΗΡΕΑΖΟΝΤΑΙ ΟΙ ΠΑΡΟΧΕΣ ΣΤΗΝ ΟΔΟ ΜΠΟΥΓΙΟΥΚΛΗ Νο 20 - 22")))
     }
 
     @Test fun domPagesParseLikeRaw() {

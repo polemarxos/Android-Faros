@@ -17,6 +17,27 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class LiveCheck {
+    /** Every HEDNO prefecture, all pages: rows parsed, municipalities found, times sane; EYDAP and EYATH. */
+    @Test fun outages() = runBlocking {
+        assumeTrue(System.getProperty("live") == "true")
+        val ctx = ApplicationProvider.getApplicationContext<android.content.Context>()
+        val prefs = com.polemarxos.faros.data.PowerAreas.load(ctx)
+        var rows = 0; var named = 0; var pointed = 0
+        for (p in prefs) {
+            val l = com.polemarxos.faros.net.OutageSources.power(p)
+            rows += l.size
+            named += l.count { com.polemarxos.faros.data.PowerAreas.find(p, it.place) != null || it.lat != null }
+            pointed += l.count { it.lat != null }
+            l.forEach { o -> assertTrue("${p.name} ${o.place}", o.from != null && (o.to == null || o.to!! > o.from!!)) }
+            if (l.isNotEmpty()) println("power ${p.name}: ${l.size}, with point ${l.count { it.lat != null }}")
+        }
+        println("power: $rows cuts, $named municipality known, $pointed with a point")
+        val w = com.polemarxos.faros.net.OutageSources.water(com.polemarxos.faros.data.OutageRepo.waterPlaces(ctx))
+        println("EYDAP: ${w.size}, with point ${w.count { it.lat != null }}: ${w.take(3).map { it.place + " | " + it.where }}")
+        val y = com.polemarxos.faros.net.OutageSources.waterThessaloniki(com.polemarxos.faros.data.OutageRepo.waterPlaces(ctx, "ΘΕΣΣΑΛΟΝΙΚΗΣ"))
+        println("EYATH: ${y.size}, with point ${y.count { it.lat != null }}: ${y.take(3).map { it.place + " | " + it.where }}")
+    }
+
     @Test fun sources() = runBlocking {
         assumeTrue(System.getProperty("live") == "true")
         Geo.init(ApplicationProvider.getApplicationContext())

@@ -171,7 +171,12 @@ object Cache {
 
     /** Places found by the phone's geocoder (street corners, municipalities): query → "lat,lon", or "" when not found. */
     fun geo(query: String): String? = sp?.getString("geo_$query", null)
-    fun setGeo(query: String, value: String) { sp?.edit()?.putString("geo_$query", value)?.apply() }
+    fun setGeo(query: String, value: String) {
+        val p = sp ?: return
+        // Kept small: past 600 answers they are all forgotten and asked again when needed.
+        if (p.all.keys.count { it.startsWith("geo_") } > 600) p.edit().apply { p.all.keys.filter { it.startsWith("geo_") }.forEach { remove(it) } }.apply()
+        p.edit().putString("geo_$query", value).apply()
+    }
 
     // ---- alerts already shown ----
 

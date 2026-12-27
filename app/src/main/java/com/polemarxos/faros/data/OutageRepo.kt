@@ -129,7 +129,8 @@ object OutageRepo {
     fun streetQuery(o: Outage): String? {
         val town = o.place.substringBefore(" · ")
         val first = o.where.lineSequence().firstOrNull()?.trim().orEmpty()
-        if (first.isEmpty()) return null
+        // HEDNO sometimes writes free text ("ΕΠΗΡΕΑΖΟΝΤΑΙ ΟΙ ΠΑΡΟΧΕΣ ΣΤΗΝ ΟΔΟ …"): no street to look for, the municipality stays.
+        if (first.isEmpty() || Names.plain(first).startsWith("ΕΠΗΡΕΑΖ")) return null
         val street = if (o.source == "ΕΥΑΘ") first.substringBefore(",").substringBefore(" και παρακείμενες").trim()
             else if (o.water) first.split(Regex("\\s+και\\s+")).take(2).joinToString(" & ")
             else first.substringBefore(" από ").substringBefore(",").trim()

@@ -242,7 +242,8 @@ object Alerts {
                 )
             )
         if (o.lat != null && o.lon != null) b.addAction(0, context.getString(R.string.map), open(context, id + 1, MainActivity.TARGET_OUTAGE, o.lat, o.lon))
-        NotificationManagerCompat.from(context).notify(id, b.build())
+        // Own tag, so a cut's notification never replaces a quake or fire one with the same number.
+        NotificationManagerCompat.from(context).notify("outage", id, b.build())
     }
 
     @android.annotation.SuppressLint("MissingPermission")
