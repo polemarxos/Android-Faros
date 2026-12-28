@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798420571850,
+ "updated": 1798445768819,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -8,7 +8,7 @@
    "lon": 21.967565,
    "url": "https://www.snowreport.gr/snowcam/pigadia/live.html",
    "name": "3-5 Pigadia Live Stream",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Αγόριανη Παρνασσός",
@@ -56,7 +56,7 @@
    "lon": 24.068206,
    "url": "https://www.snowreport.gr/snowcam/falakro",
    "name": "Falakro Live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Χελμός  Πανόραμα",
@@ -144,7 +144,7 @@
    "lon": 23.60512,
    "url": "https://www.snowreport.gr/snowcam/lailias/live.html",
    "name": "Lailias live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Μαίναλο  Αρκτούρος",
@@ -240,7 +240,7 @@
    "lon": 21.52572,
    "url": "https://www.snowreport.gr/snowcam/pertouli/live.html",
    "name": "Pertouli Live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Πήλιο Βάση",
