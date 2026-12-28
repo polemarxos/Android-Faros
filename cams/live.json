@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798445768819,
+ "updated": 1798485012537,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -8,7 +8,7 @@
    "lon": 21.967565,
    "url": "https://www.snowreport.gr/snowcam/pigadia/live.html",
    "name": "3-5 Pigadia Live Stream",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Αγόριανη Παρνασσός",
@@ -192,7 +192,7 @@
    "lon": 22.59611,
    "url": "https://www.snowreport.gr/snowcam/parnassos/parking.html",
    "name": "Parnassos Aiolos",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Παρνασσός Αράχωβα",
@@ -256,7 +256,7 @@
    "lon": 23.081218,
    "url": "https://www.snowreport.gr/snowcam/pilio/index.html",
    "name": "Pilio",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Πήλιο Χάνια",
@@ -320,7 +320,7 @@
    "lon": 21.083122,
    "url": "https://www.snowreport.gr/snowcam/vasilitsa/live5.html",
    "name": "Vasilitsa Megas Alexandros",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Καταφύγιο Βελούχι",
