@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798485012537,
+ "updated": 1798511354109,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -320,7 +320,7 @@
    "lon": 21.083122,
    "url": "https://www.snowreport.gr/snowcam/vasilitsa/live5.html",
    "name": "Vasilitsa Megas Alexandros",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Καταφύγιο Βελούχι",
