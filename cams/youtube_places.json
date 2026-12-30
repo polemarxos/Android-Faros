@@ -1,4 +1,11 @@
 {
+ "-DggsajndZs": {
+  "how": "town",
+  "lat": 37.5378,
+  "lon": 25.1612,
+  "place": "Τήνος",
+  "v": 4
+ },
  "0b9LQPWSOQc": {
   "how": "exact",
   "lat": 37.71522,
@@ -11,6 +18,13 @@
   "lat": 37.53701,
   "lon": 25.16159,
   "place": "Τήνος",
+  "v": 4
+ },
+ "8q-7SGojong": {
+  "how": "exact",
+  "lat": 38.00707,
+  "lon": 23.72275,
+  "place": "Αθήνα",
   "v": 4
  },
  "8vPA4y9j3Js": {
