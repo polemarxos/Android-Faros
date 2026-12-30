@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798617541102,
+ "updated": 1798647269921,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -56,7 +56,7 @@
    "lon": 24.068206,
    "url": "https://www.snowreport.gr/snowcam/falakro",
    "name": "Falakro Live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Χελμός  Πανόραμα",
@@ -136,7 +136,7 @@
    "lon": 21.80516,
    "url": "https://www.snowreport.gr/snowcam/karpenissi/live.html",
    "name": "Karpenissi  Takis Flegkas",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Λαιλιας live",
