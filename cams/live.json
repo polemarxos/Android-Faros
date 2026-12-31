@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798715377854,
+ "updated": 1798743070380,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -83,6 +83,14 @@
    "live": true
   },
   {
+   "nameEl": "Καλάβρυτα Chalet 360°",
+   "lat": 38.00698,
+   "lon": 22.19639,
+   "url": "https://www.snowreport.gr/snowcam/kalavrita/360.html",
+   "name": "Kalavrita Chalet 360",
+   "live": true
+  },
+  {
    "nameEl": "Καλάβρυτα Grand Chalet",
    "lat": 38.0911,
    "lon": 22.17,
@@ -120,7 +128,7 @@
    "lon": 22.193222,
    "url": "https://www.snowreport.gr/snowcam/kalavrita/vatheialaka.html",
    "name": "Kalavrita Vatheia Laka",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Καλάβρυτα Κάτω Λουσοί",
@@ -176,7 +184,7 @@
    "lon": 21.113208,
    "url": "https://www.snowreport.gr/snowcam/metsovo",
    "name": "Metsovo Kassaros",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Ολυμπος",
