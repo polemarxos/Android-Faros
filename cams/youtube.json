@@ -1,16 +1,7 @@
 {
  "source": "YouTube (embeddable live streams)",
- "updated": "2026-12-30T23:59:32+00:00",
+ "updated": "2026-12-31T07:15:10+00:00",
  "cams": [
-  {
-   "id": "8q-7SGojong",
-   "title": "TAXI CAM Athens Greece, Real Streets - 4K 60fps ASMR Road Sounds",
-   "channel": "The Relaxed Driver",
-   "place": "Αθήνα",
-   "how": "exact",
-   "lat": 38.00707,
-   "lon": 23.72275
-  },
   {
    "id": "NCl9a0abd0g",
    "title": "Ηράκλειο webcam - Ελ.Πλ.Βενιζέλου",
