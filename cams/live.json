@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798668709089,
+ "updated": 1798715377854,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -240,7 +240,7 @@
    "lon": 21.52572,
    "url": "https://www.snowreport.gr/snowcam/pertouli/live.html",
    "name": "Pertouli Live",
-   "live": false
+   "live": true
   },
   {
    "nameEl": "Πήλιο Βάση",
