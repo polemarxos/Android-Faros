@@ -83,6 +83,13 @@
   "place": "Τήνος",
   "v": 4
  },
+ "XpubziI-Y4c": {
+  "how": "exact",
+  "lat": 37.71522,
+  "lon": 20.98267,
+  "place": "Ζάκυνθος",
+  "v": 4
+ },
  "dBkYm3hreXs": {
   "how": "exact",
   "lat": 35.36525,
@@ -102,6 +109,13 @@
   "lat": 36.4341,
   "lon": 28.2176,
   "place": "Ρόδος",
+  "v": 4
+ },
+ "lUVNyqBwxpM": {
+  "how": "exact",
+  "lat": 35.36525,
+  "lon": 25.02021,
+  "place": "Ηράκλειο",
   "v": 4
  },
  "qXA6iOstC1Y": {
