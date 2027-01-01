@@ -1,6 +1,6 @@
 {
  "source": "snowreport.gr",
- "updated": 1798743070380,
+ "updated": 1798824717022,
  "cams": [
   {
    "nameEl": "3-5 Πηγάδια Live Stream",
@@ -56,7 +56,7 @@
    "lon": 24.068206,
    "url": "https://www.snowreport.gr/snowcam/falakro",
    "name": "Falakro Live",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Χελμός  Πανόραμα",
@@ -184,7 +184,7 @@
    "lon": 21.113208,
    "url": "https://www.snowreport.gr/snowcam/metsovo",
    "name": "Metsovo Kassaros",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Ολυμπος",
@@ -264,7 +264,7 @@
    "lon": 23.081218,
    "url": "https://www.snowreport.gr/snowcam/pilio/index.html",
    "name": "Pilio",
-   "live": true
+   "live": false
   },
   {
    "nameEl": "Πήλιο Χάνια",
